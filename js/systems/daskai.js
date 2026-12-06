@@ -220,8 +220,6 @@
       if (!d.role || !D.roles[d.role]) { d.role = d.boss ? 'equilibrado' : api.rollRole(); api.touch(); }
       return D.roles[d.role];
     },
-    /** ¿Tiene rasgo? */
-    hasRole(d) { return api.roleOf(d).id !== 'equilibrado'; },
     /** Atributo base de ESTE daskai: el de su especie con sus genes y su rasgo. */
     baseOf(d, k) {
       // v5.18: base «al estilo Pokémon»: el total de su forma (config.statModel.tiers) repartido como su especie
@@ -256,16 +254,6 @@
       if (d.forms) return { total: d.forms, now: d.form || 0 };
       const line = api.lineOf(d.species);
       return { total: Math.min(4, line.length), now: Math.min(3, Math.max(0, line.indexOf(d.species))) };
-    },
-    /** Multiplicador de la base por su forma: fuerza de la forma ÷ fuerza de su especie en la línea. */
-    formMult(d) {
-      if (!d.forms) return 1;
-      const tot = (sid) => Object.values(D.species[sid].base).reduce((a, b) => a + b, 0);
-      const root = api.lineOf(d.species)[0];
-      const want = DK.config.forms.power[d.forms][Math.min(d.form || 0, d.forms - 1)];
-      const m = want / (tot(d.species) / tot(root));
-      // Los rivales salvajes lo notan a medias (para no disparar la dificultad); al reclutarlos, entero
-      return d.wild && m > 1 ? Math.sqrt(m) : m;
     },
     /** Etapa del dibujo de una forma: { st, final }. */
     visual(d, form) {
@@ -435,6 +423,9 @@
       if (d.elite) m *= k === 'hp' ? C.eliteHpMult : C.eliteStatMult;
       // Dificultad: los rivales son más (o menos) fuertes
       if ((d.wild || d.boss) && DK.rules) m *= DK.rules.enemyMult();
+      // v5.61.2: rivales de nivel bajo más suaves (C.lowLevelEase): ×min a Nv. 1 → ×1 a Nv. `until` (el arranque con el inicial solo)
+      const LE = C.lowLevelEase;
+      if ((d.wild || d.boss) && LE && (d.level || 1) < LE.until) m *= LE.min + (1 - LE.min) * ((d.level || 1) - 1) / (LE.until - 1);
       // v5.0: los rivales escalan con su nivel (C.enemyScale)
       if ((d.wild || d.boss) && C.enemyScale) m *= C.enemyScale.base + C.enemyScale.perLevel * (d.level || 1);
       // Final del juego: corrupción, pesadilla y abismo hacen más fuertes a los rivales
@@ -464,8 +455,6 @@
       statCache.set(d, { key, val });
       return Object.assign({}, val);
     },
-    /** Vacía la caché de atributos. */
-    clearStatCache() { statCache = new WeakMap(); rev++; Object.keys(shareCache).forEach((x) => delete shareCache[x]); Object.keys(factorCache).forEach((x) => delete factorCache[x]); },
   };
 
   /*
@@ -690,9 +679,6 @@
       return true;
     },
     removeMove(d, index) { if (d.moves.length > 1) d.moves.splice(index, 1); },
-
-    /** Próximos ataques que aprenderá: [[nivel, ataque]] */
-    upcoming(d) { return learnList(d.species, d.house2, d.house1).filter(([lv]) => lv > d.level); },
     /** v5.53: casa principal (la de la especie, o la que le dio una esencia: d.house1). */
     house(d) { return d && d.house1 && D.houses[d.house1] ? d.house1 : D.species[d.species].house; },
     /** v4.71: casas del daskai (1 o 2): [principal, segunda]. */

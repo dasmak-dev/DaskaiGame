@@ -273,6 +273,7 @@
       const st = DK.store.state;
       const items = [
         st ? { icon: 'user', label: DK.t('nav.profile'), run: () => DK.router.reset('profile') } : null,
+        st && DK.online && DK.online.enabled() && DK.views.leaderboard ? { icon: 'trophy', label: DK.t('online.boardsBtn'), run: () => DK.views.leaderboard() } : null,
         { icon: 'search', label: DK.t('top.search'), hotkey: 'Ctrl K', run: () => DK.palette.open() },
         { icon: 'help', label: DK.t('top.help'), hotkey: '?', run: () => DK.help.open() },
         { icon: 'settings', label: DK.t('top.settings'), run: () => DK.settingsPanel.open() },
@@ -318,7 +319,9 @@
         if (this._offComm) this._offComm();
         this._offComm = DK.on('online:clan', updC); updC();
       }
-      actionsEl.replaceChildren(...[comm, mail, bell, menu].filter(Boolean));
+      // v5.61.4: clasificaciones a un clic (antes sólo desde Batalla, el perfil o el resumen de la expedición)
+      const ranks = mail && DK.views.leaderboard ? btn({ icon: 'trophy', label: DK.t('online.boardsBtn'), variant: 'ghost', cls: 'topbar-bell topbar-ranks hud-icon', tip: DK.t('online.boardsBtn'), onClick: () => DK.views.leaderboard() }) : null;
+      actionsEl.replaceChildren(...[ranks, comm, mail, bell, menu].filter(Boolean));
       if (DK.netStatus) DK.netStatus.draw(); // v5.49: marca de «sin conexión» en el buzón y la comunidad
     },
 

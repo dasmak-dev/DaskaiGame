@@ -709,12 +709,7 @@ button.sum-goals { display: flex; align-items: center; gap: 14px; width: 100%; t
 .bmove.is-ko { box-shadow: 0 0 0 1px color-mix(in srgb, #ef4444 55%, transparent) inset; }
 .bmove-dmg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 
-.quest-chip { gap: 5px; }
-.quest-chip b { font-variant-numeric: tabular-nums; }
-.quest-chip.good { background: color-mix(in srgb, #22c55e 18%, var(--surface-2)); color: #86efac; border-color: color-mix(in srgb, #22c55e 40%, var(--border)); }
-.quest-chip.bad { background: color-mix(in srgb, #ef4444 14%, var(--surface-2)); color: #fca5a5; border-color: color-mix(in srgb, #ef4444 35%, var(--border)); }
 .hud-quest { background: none; border: 0; padding: 0; font: inherit; cursor: var(--cur-pointer); border-radius: 999px; }
-.hud-quest.on .quest-chip { outline: 2px solid var(--primary); outline-offset: 1px; }
 .quest-card { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); }
 .quest-card.good { border-color: color-mix(in srgb, #22c55e 45%, var(--border)); }
 .quest-card.bad { border-color: color-mix(in srgb, #ef4444 40%, var(--border)); }
@@ -728,7 +723,6 @@ button.sum-goals { display: flex; align-items: center; gap: 14px; width: 100%; t
 
 @media (max-width: 600px) {
   .bmove-top .badge.eff { font-size: 0; gap: 0; padding: 2px 4px; }
-  .quest-chip .quest-name { display: none; }
   .pv-tag { font-size: .64rem; padding: 1px 4px; }
 }
 

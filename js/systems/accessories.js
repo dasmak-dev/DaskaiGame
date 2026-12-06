@@ -64,7 +64,8 @@
     /** Monedas por quitarle el de nacimiento (0 si ya se ve). null si no tiene. */
     stripCost(d) { const n = this.natural(d); if (!n || !def(n.id)) return null; return n.visible ? 0 : Math.max(0, DK.config.accShop.strip[def(n.id).rarity] | 0); },
     /** v5.52: colores que se pueden elegir (giro de tono en grados; -1 = plateado). */
-    HUES: [0, 30, 70, 120, 170, 210, 250, 290, 330, -1],
+    // v5.57: colores (0 = el original). Antes eran giros de tono y no servían con lo negro, blanco o gris
+    HUES: [0, '#ef4444', '#f97316', '#facc15', '#22c55e', '#14b8a6', '#3b82f6', '#8b5cf6', '#ec4899', '#f8fafc', '#334155'],
     hue(d, id) { return ((d && d.look && d.look.ah) || {})[id] || 0; },
     /**
      * v5.52: borrador del vestidor. Todo se prueba sobre él y sólo se guarda al pulsar «Guardar cambios».
@@ -141,28 +142,35 @@
       if (left <= 0) left += 864e5;
       return left;
     },
-    /** Lo que hay a la venta hoy (igual para todos: sale de la fecha). */
+    /**
+     * v5.61.5: semilla propia de cada partida (state.accSeed, sale una vez): la tienda de cada jugador es distinta.
+     * Cambia cada día a las 21:00 (la fecha forma parte de la semilla) y con cada uno de los 2 cambios diarios.
+     */
+    salt() { const s = st(); if (!s) return ''; if (!s.accSeed) { s.accSeed = Math.random().toString(36).slice(2, 10); DK.store.save(); } return s.accSeed; },
+    /** Lo que hay a la venta hoy en tu tienda (tu semilla + la fecha + los cambios usados). */
     /** v5.52: cambios de tienda usados hoy (máx. REROLLS); lo que ya salió hoy no se repite al cambiar. */
     REROLLS: 2,
     rolls(key = this.dayKey()) { const s = st(); return s && s.accRoll && s.accRoll.day === key ? s.accRoll.n | 0 : 0; },
     rerollsLeft() { return Math.max(0, this.REROLLS - this.rolls()); },
     reroll() { const s = st(), key = this.dayKey(); if (!s || this.rolls(key) >= this.REROLLS) return 'max'; s.accRoll = { day: key, n: this.rolls(key) + 1 }; DK.store.save(); DK.emit('accshop:reroll', {}); return 'ok'; },
     items(ms = this.time()) {
-      const key = this.dayKey(ms);
+      const key = this.dayKey(ms), salt = this.salt(), sk = salt ? key + '-' + salt : key;
       const pickN = (rnd, pool, n) => { const a = pool.slice(), out = []; while (out.length < n && a.length) { const tot = a.reduce((s, id) => s + D.accRarity[def(id).rarity].weight, 0); let r = rnd() * tot, i = 0; for (; i < a.length - 1; i++) { r -= D.accRarity[def(a[i]).rarity].weight; if (r <= 0) break; } out.push(a.splice(i, 1)[0]); } return out; };
       const all = Object.keys(D.accessories).filter((id) => !def(id).event && !def(id).exclusive); // v5.56: los exclusivos no se venden
       const pool = all.filter((id) => ['comun', 'raro', 'epico'].includes(def(id).rarity));
-      // La tienda base es la misma para todos; cada cambio saca 12 que no hayan salido antes ese día (si quedan)
+      // Cada jugador tiene la suya (semilla propia); cada cambio saca 12 que no hayan salido antes ese día (si quedan)
       const seen = new Set(); let normal = [];
       for (let k = 0; k <= this.rolls(key); k++) {
-        const rk = DK.util.seeded('accshop-' + key + (k ? '-r' + k : '')), fresh = pool.filter((id) => !seen.has(id));
+        const rk = DK.util.seeded('accshop-' + sk + (k ? '-r' + k : '')), fresh = pool.filter((id) => !seen.has(id));
         normal = pickN(rk, fresh, NORMAL); if (normal.length < NORMAL) normal = normal.concat(pickN(rk, all.filter((id) => def(id).rarity === 'legendario' && !seen.has(id)), NORMAL - normal.length)); if (normal.length < NORMAL) normal = normal.concat(pickN(rk, pool.filter((id) => !normal.includes(id)), NORMAL - normal.length));
         normal.forEach((id) => seen.add(id));
       }
-      const rnd = DK.util.seeded('accshop-' + key + '-ev');
+      const rnd = DK.util.seeded('accshop-' + sk + '-ev');
       const fest = DK.festival && DK.festival.active(ms);
       const evId = fest ? fest.def.id : null;
-      const evList = evId ? Object.keys(D.accessories).filter((id) => def(id).event === evId).slice(0, EVENT) : [];
+      // v5.58: si el festival tiene más de EVENT accesorios, cada día salen EVENT distintos (al azar del día)
+      const evAll = evId ? Object.keys(D.accessories).filter((id) => def(id).event === evId) : [];
+      const evList = evAll.length > EVENT ? pickN(DK.util.seeded('accshop-' + sk + '-fest'), evAll, EVENT) : evAll;
       const event = evList.length ? evList : pickN(rnd, all.filter((id) => !normal.includes(id) && ['epico', 'legendario'].includes(def(id).rarity)), EVENT);
       return { key, normal, event, eventId: evList.length ? evId : null, special: !evList.length, roll: this.rolls(key) };
     },

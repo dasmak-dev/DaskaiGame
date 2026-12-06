@@ -138,23 +138,6 @@
       next <= DK.config.maxLevel ? h('p', { class: 'muted small' }, DK.icon('clock', 12), ' ', t('talent.next', { n: next })) : null);
   };
 
-  /** Atributos ahora y con cada opción (la mayor mejora resaltada). */
-  V.talentCompare = (d, tier, ...ids) => {
-    const withT = (id) => { const c = JSON.parse(JSON.stringify(d)); c.talents = Object.assign({}, c.talents, { [tier]: id }); return DK.daskai.stats(c); };
-    const now = DK.daskai.stats(d), all = ids.map(withT);
-    const keys = D.statKeys.filter((k) => all.some((s) => s[k] !== now[k]));
-    if (!keys.length) return null;
-    return h('div', { class: 'tl-cmp-wrap' }, h('table', { class: 'tc-table tl-cmp' },
-      h('thead', null, h('tr', null, h('th', null, t('talent.compare')), h('th', null, t('talent.now')),
-        ids.map((id) => h('th', { style: { color: D.talents[id].color } }, DK.icon(D.talents[id].icon, 13), h('span', null, t(`talent.${id}.name`)))))),
-      h('tbody', null, keys.map((k) => {
-        const deltas = all.map((s) => s[k] - now[k]), max = Math.max(...deltas);
-        return h('tr', null, h('td', { class: 'tc-k' }, DK.icon(D.stats[k].icon, 14), DK.tr('stats', D.stats[k], 'short')), h('td', { class: 'tc-v' }, h('b', null, String(now[k]))),
-          all.map((s, i) => h('td', { class: 'tc-v' + (deltas[i] > 0 && deltas[i] === max ? ' best' : '') }, h('b', null, String(s[k])),
-            deltas[i] ? h('small', { class: deltas[i] > 0 ? 'up' : 'down' }, (deltas[i] > 0 ? '+' : '') + deltas[i]) : null)));
-      }))));
-  };
-
   /** Ventana para elegir los talentos pendientes (rediseñada en la v4.96). */
   V.talentDialog = async (d) => {
     queue.delete(d.uid);

@@ -139,16 +139,31 @@
     return uses ? t('craft.usedInShort', { n: uses }) : D.rarities[it.rarity] ? DK.tr('rarities', D.rarities[it.rarity]) : '';
   }
 
-  /** Cabecera en expedición: qué es la mochila y el botín que se entrega al volver. */
+  /**
+   * Cabecera en expedición: qué es la mochila y el botín que se entrega al volver.
+   * v5.61.4: el botín en una rejilla de fichas (icono, nombre, cantidad y color de rareza) que llena el ancho.
+   */
   function packHead(e) {
-    const items = Object.entries(e.loot.items);
+    const count = V.lootCount(e);
     return h('div', { class: 'card inv-pack-head' },
       h('div', { class: 'row gap' }, h('span', { class: 'pack-head-icon' }, DK.icon('bag', 22)),
         h('div', { class: 'grow' }, h('b', null, t('nav.pack')), h('p', { class: 'muted small' }, t('pack.inExp')))),
-      h('div', { class: 'pack-loot' }, h('span', { class: 'muted small' }, DK.icon('gift', 13), ' ', t('pack.loot')), V.coins(e.loot.coins),
-        items.length || (e.loot.gear || []).length ? h('div', { class: 'chips' }, items.map(([id, n]) => h('span', { class: 'chip', tip: t('pack.lootTip') }, DK.icon(D.items[id].icon, 13), `${D.items[id].name} x${n}`)),
-          (e.loot.gear || []).map((p) => h('span', { class: 'chip gear-chip', style: { '--g': D.gear.rarities[p.rarity].color }, tip: t('gear.rarity.' + p.rarity) }, DK.icon(D.items[p.base].icon, 13), DK.gear.name(p)))) : h('span', { class: 'muted small' }, t('exp.lootEmpty'))));
+      h('div', { class: 'pack-loot' },
+        h('div', { class: 'pl-head', tip: t('pack.lootTip') }, h('span', { class: 'pl-title' }, DK.icon('gift', 14), t('pack.loot')), V.coins(e.loot.coins),
+          count ? h('span', { class: 'pl-count' }, t('pack.lootCount', { n: count })) : null),
+        count ? V.lootGrid(e) : h('p', { class: 'muted small pl-empty' }, t('exp.lootEmpty'))));
   }
+  /** v5.61.4: botín de la expedición (objetos y equipo) en rejilla de fichas; también en la barra de estado del mapa. */
+  V.lootCount = (e) => Object.values(e.loot.items || {}).reduce((x, n) => x + n, 0) + (e.loot.gear || []).length;
+  V.lootGrid = (e) => {
+    const RO = (r) => (D.rarities[r] && D.rarities[r].order) || 0;
+    const items = Object.entries(e.loot.items || {}).filter(([id]) => D.items[id])
+      .sort(([a], [b]) => RO(D.items[b].rarity) - RO(D.items[a].rarity) || D.items[a].name.localeCompare(D.items[b].name));
+    const tile = (cls, style, ico, name, n, extra) => h('div', Object.assign({}, extra, { class: 'pl-it ' + cls + (extra && extra.class ? ' ' + extra.class : ''), style }), h('span', { class: 'pl-ico' }, ico), h('span', { class: 'pl-name' }, name), n > 1 ? h('b', { class: 'pl-n' }, '×' + n) : null);
+    return h('div', { class: 'pl-grid' },
+      items.map(([id, n]) => { const it = D.items[id]; return tile('r-' + it.rarity, null, V.itemIcon ? V.itemIcon(it, 26) : DK.icon(it.icon, 20), it.name, n, V.infoProps ? V.infoProps('item', id) : {}); }),
+      (e.loot.gear || []).map((p) => tile('gear', { '--rc': D.gear.rarities[p.rarity].color }, V.gearIcon ? V.gearIcon(p, 26) : DK.icon(D.items[p.base].icon, 20), DK.gear.name(p), 1, V.infoProps ? V.infoProps('gear', p) : {})));
+  };
 
   /**
    * Vista previa de usar un objeto en un daskai (sin usarlo):

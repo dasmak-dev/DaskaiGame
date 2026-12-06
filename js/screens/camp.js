@@ -71,44 +71,6 @@
     render() { setTimeout(() => DK.router.reset('hub'), 0); return h('div'); },
   });
 
-  /**
-   * Tarjeta de un pacto o una reliquia por desbloquear (pestañas Pactos y
-   * Reliquias). Desbloqueados, pueden salir al empezar las expediciones.
-   */
-  function unlockCard(kind, id, refresh) {
-    const D = DK.data;
-    const own = DK.camp.isUnlocked(kind, id), cost = DK.camp.unlockCost(kind, id), canPay = DK.camp.emblems() >= cost;
-    const r = kind === 'relic' ? D.relics[id] : null, c = kind === 'curse' ? D.curses[id] : null;
-    const name = r ? r.name : t('curse.' + id + '.name');
-    const buy = () => {
-      if (!DK.camp.unlock(kind, id)) { DK.audio.sfx('error'); DK.ui.toast(t('camp.noEmblems'), { icon: 'emblem', kind: 'bad' }); return; }
-      DK.audio.sfx('levelup'); DK.ui.toast(t('camp.unlocked', { name }), { icon: r ? r.icon : c.icon, kind: 'good' });
-      DK.app.renderNav(); refresh();
-    };
-    const reward = c ? [c.reward.coins ? t('curse.rewardCoins', { n: Math.round(c.reward.coins * 100) }) : null, c.reward.relic ? t('curse.rewardRelic', { n: c.reward.relic }) : null].filter(Boolean).join(' · ') : '';
-    return h('div', { class: 'card unlock-card ' + (r ? 'r-' + r.rarity : 'is-curse') + (own ? ' owned' : ' locked') },
-      h('span', { class: 'unlock-icon' }, r ? V.relicIcon(r, 32) : DK.icon(c.icon, 26), own ? null : h('span', { class: 'unlock-lock' }, DK.icon('lock', 11))),
-      h('div', { class: 'unlock-body' },
-        h('div', { class: 'row gap-s wrap' }, h('b', null, name), r ? V.rarity(r.rarity) : null),
-        h('p', { class: 'small' }, r ? DK.views.relicText(r) : t('curse.' + id + '.desc')),
-        c ? h('span', { class: 'curse-reward small' }, DK.icon('gift', 13), reward) : null),
-      own && r && DK.engrave.can(id) ? engraveCtl(id, refresh)
-      : own ? h('span', { class: 'badge good unlock-done' }, DK.icon('check', 13), t('camp.unlockedTag'))
-        : btn({ icon: 'emblem', label: t('camp.unlock', { n: cost }), size: 'sm', variant: canPay ? 'primary' : 'tone', disabled: !canPay, tip: canPay ? null : t('camp.missing', { n: cost - DK.camp.emblems() }), onClick: buy }));
-  }
-
-  /** Grabar una reliquia épica: sale siempre al empezar la expedición (DK.engrave). */
-  function engraveCtl(id, refresh) {
-    const E = DK.engrave, cost = DK.data.endgame.engrave.cost;
-    if (E.has(id)) return h('div', { class: 'engrave-ctl' }, h('span', { class: 'badge engraved' }, DK.icon('amulet', 12), t('engrave.done')),
-      btn({ icon: 'x', label: t('engrave.remove'), size: 'sm', variant: 'ghost', onClick: () => { E.remove(id); DK.audio.sfx('click'); refresh(); } }));
-    const full = E.list().length >= E.slots(), pay = DK.camp.emblems() >= cost;
-    return h('div', { class: 'engrave-ctl' }, h('span', { class: 'badge good unlock-done' }, DK.icon('check', 13), t('camp.unlockedTag')),
-      btn({ icon: 'amulet', label: t('engrave.button', { n: cost }), size: 'sm', variant: pay && !full ? 'primary' : 'tone', disabled: !pay || full,
-        tip: full ? t('engrave.full', { n: E.slots() }) : pay ? t('engrave.tip') : t('camp.missing', { n: cost - DK.camp.emblems() }),
-        onClick: () => { if (E.engrave(id)) { DK.audio.sfx('levelup'); DK.ui.toast(t('engrave.engraved', { name: DK.data.relics[id].name }), { icon: 'amulet', kind: 'good' }); refresh(); } } }));
-  }
-
   /* ======================================================================
    * v5.46: menú de Mejoras como ventana moderna y concisa (V.upgradeMenu).
    * Cabecera con tus emblemas · pestañas Mejoras / Reliquias / Pactos · tarjetas compactas:

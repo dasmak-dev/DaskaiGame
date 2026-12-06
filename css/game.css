@@ -680,17 +680,6 @@ h1, h2, .panel-head h3, .modal-head h3, .card > h3, .dk-name, .tile-label { font
 .shop-tab.on { color: var(--text); background: color-mix(in srgb, var(--primary) 18%, var(--surface)); border-color: color-mix(in srgb, var(--primary) 60%, transparent); }
 .shop-tab small { font-weight: 600; font-variant-numeric: tabular-nums; }
 .shop-tab-dot { position: absolute; top: -6px; right: -4px; min-width: 20px; height: 20px; padding: 0 5px; display: grid; place-items: center; border-radius: 999px; background: #eab308; color: #422006; font-size: .7rem; font-weight: 800; border: 2px solid var(--surface); }
-.unlock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
-.unlock-card { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 8px 12px; align-items: start; padding: 12px; }
-.unlock-card > .btn, .unlock-card > .unlock-done { grid-column: 1 / -1; justify-self: stretch; justify-content: center; }
-.unlock-icon { position: relative; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: radial-gradient(circle at 35% 30%, var(--rc, #94a3b8), color-mix(in srgb, var(--rc, #94a3b8) 35%, #0b1020)); border: 2px solid rgba(0, 0, 0, .45); }
-.unlock-card.r-comun { --rc: #94a3b8; } .unlock-card.r-raro { --rc: #3b82f6; } .unlock-card.r-epico { --rc: #a855f7; } .unlock-card.is-curse { --rc: #dc2626; }
-.unlock-lock { position: absolute; bottom: -6px; right: -6px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; background: #1e293b; color: #e2e8f0; border: 2px solid var(--surface); }
-.unlock-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.unlock-body p { margin: 0; }
-.unlock-card.locked .unlock-icon { filter: grayscale(.6) brightness(.8); }
-.unlock-card.owned { border-color: color-mix(in srgb, var(--rc) 55%, var(--border)); }
-.unlock-done { display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 600px) { .shop-tab { flex-direction: column; gap: 0; font-size: .78rem; min-height: 50px; } .unlock-grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* =============================================================

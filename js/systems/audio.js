@@ -396,7 +396,6 @@
     playing: () => !!seq && !!ctx && ctx.state === 'running',
     /** Lista de efectos disponibles (para la guía y pruebas). */
     list: () => Object.keys(SFX),
-    registerSfx(name, fn) { SFX[name] = fn; },
     registerTrack(name, def) { TRACKS[name] = def; },
     helpers: { tone, noise, midi },
   };

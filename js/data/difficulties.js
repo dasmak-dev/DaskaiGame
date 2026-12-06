@@ -20,6 +20,8 @@
     dificil: { id: 'dificil', icon: 'skull', permadeath: true, retreat: true, fixedRest: true, enemyMult: 1, revives: 1, keepPack: true },
     pesadilla: { id: 'pesadilla', icon: 'flame', permadeath: true, retreat: false, fixedRest: false, enemyMult: 1.12, revives: 0, keepPack: false },
   };
-  /** Dificultad por defecto (y la de las partidas antiguas). */
-  DK.data.defaultDifficulty = 'dificil';
+  /** Dificultad por defecto al crear una partida (v5.61.3: Normal; antes Difícil). */
+  DK.data.defaultDifficulty = 'normal';
+  /** La de las partidas antiguas que no la guardaban (se crearon en Difícil). */
+  DK.data.legacyDifficulty = 'dificil';
 })();

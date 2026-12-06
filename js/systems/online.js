@@ -265,7 +265,7 @@
     removeFriend(tid) { return this.srpc('friend_remove', Object.assign(this.auth(), { p_tid: tid })); },
     /** v5.40: rechazar una solicitud de amistad (aceptar = addFriend) */
     rejectFriend(tid) { return this.srpc('friend_reject', Object.assign(this.auth(), { p_tid: tid })); },
-    async inbox() { const r = await this.rpc('inbox_fetch', this.auth()); const list = Array.isArray(r) ? r : []; const me = this.me(); const muted = me.muted || []; return list.filter((m) => !muted.includes(m.from_tid)); },
+    async inbox() { const r = await this.rpc('inbox_fetch', this.auth()); const list = Array.isArray(r) ? r : []; const me = this.me() || {}; const muted = me.muted || []; return list.filter((m) => !muted.includes(m.from_tid)); },
     send(tid, kind, body) { return this.srpc('inbox_send', Object.assign(this.auth(), { p_to: tid, p_kind: kind, p_body: body || {} })); },
     take(id) { return this.srpc('inbox_take', Object.assign(this.auth(), { p_msg: id })); },
     /** Recoge un regalo (sólo se cobra si el servidor confirma que no se había recogido ya). */
@@ -297,14 +297,14 @@
     },
     /** Ids de las noticias cuyo regalo ya has recogido (lo sabe el servidor; también se recuerda aquí) */
     async newsClaimed() {
-      const me = this.me(), local = me.newsClaimed || [];
+      const me = this.me() || {}, local = me.newsClaimed || [];
       if (!this.ready() || !me.registered) return local;
       try { const r = await this.rpc('news_claimed', this.auth()); return Array.from(new Set(local.concat(Array.isArray(r) ? r.map(Number) : []))); } catch (e) { return local; }
     },
     async claimNews(n) {
       const r = await this.srpc('news_claim', Object.assign(this.auth(), { p_news: n.id }));
       const me = this.me();
-      if (r === 'claimed' || r === 'gone') { me.newsClaimed = Array.from(new Set((me.newsClaimed || []).concat([n.id]))).slice(-200); DK.store.save(); }
+      if (me && (r === 'claimed' || r === 'gone')) { me.newsClaimed = Array.from(new Set((me.newsClaimed || []).concat([n.id]))).slice(-200); DK.store.save(); }
       return r === 'claimed' ? this.applyGift(n.gift) : r;
     },
     /** v5.41: ¿se puede mostrar esta imagen? (sólo https) */
@@ -313,7 +313,7 @@
     support(text) { return this.srpc('support_send', Object.assign(this.auth(), { p_text: text })); },
     async supportThread() { const r = await this.rpc('support_fetch', this.auth()); return (Array.isArray(r) ? r : []).reverse(); },
     report(tid, reason) { return this.srpc('report_player', Object.assign(this.auth(), { p_tid: tid, p_reason: reason || '' })); },
-    mute(tid, on = true) { const me = this.me(); me.muted = (me.muted || []).filter((x) => x !== tid); if (on) me.muted.push(tid); DK.store.save(); },
+    mute(tid, on = true) { const me = this.me(); if (!me) return; me.muted = (me.muted || []).filter((x) => x !== tid); if (on) me.muted.push(tid); DK.store.save(); },
     /* ---------- Chat entre amigos (v5.42) ---------- */
     dmSend(tid, text) { return this.srpc('dm_send', Object.assign(this.auth(), { p_to: tid, p_text: text })); },
     /** Mensajes con un amigo (más antiguos primero). after = sólo los posteriores a ese id. */
@@ -322,8 +322,8 @@
     dmSeen(tid) { return ((this.me() || {}).dmSeen || {})[tid] || 0; },
     /** ¿Tiene mensajes sin leer esta conversación? (según la última comprobación) */
     dmUnread(tid) { const P = this.last || {}; return ((P.dm || {})[tid] || 0) > this.dmSeen(tid); },
-    markDm(tid, id) { const me = this.me(); me.dmSeen = me.dmSeen || {}; if ((id | 0) > (me.dmSeen[tid] || 0)) { me.dmSeen[tid] = id | 0; DK.store.save(); } this.recount(); },
-    markSupport(id) { const me = this.me(); if ((id | 0) > (me.supportSeen || 0)) { me.supportSeen = id | 0; DK.store.save(); } this.recount(); },
+    markDm(tid, id) { const me = this.me(); if (!me) return; me.dmSeen = me.dmSeen || {}; if ((id | 0) > (me.dmSeen[tid] || 0)) { me.dmSeen[tid] = id | 0; DK.store.save(); } this.recount(); },
+    markSupport(id) { const me = this.me(); if (!me) return; if ((id | 0) > (me.supportSeen || 0)) { me.supportSeen = id | 0; DK.store.save(); } this.recount(); },
 
     /* ---------- Novedades ---------- */
     unread: 0, last: null, _inboxN: 0, _newsN: 0,
@@ -370,7 +370,7 @@
       } catch (e) { return this.unread; } finally { this._polling = false; }
     },
     markSeen(list, news) {
-      const me = this.me();
+      const me = this.me(); if (!me) return; // (la partida se cerró mientras llegaba la respuesta)
       me.inboxSeen = Math.max(me.inboxSeen || 0, ...(list || []).map((m) => +m.id || 0));
       me.newsSeen = Math.max(me.newsSeen || 0, ...(news || []).map((m) => +m.id || 0));
       this._inboxN = 0; this._newsN = 0; DK.store.save(); this.recount();

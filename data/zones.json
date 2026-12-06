@@ -48,6 +48,14 @@
       [
         "lobrillo",
         2
+      ],
+      [
+        "cascabin",
+        3
+      ],
+      [
+        "trebolin",
+        3
       ]
     ],
     "boss": {
@@ -334,6 +342,18 @@
       [
         "nocturin",
         2
+      ],
+      [
+        "cascabin",
+        2
+      ],
+      [
+        "trebolon",
+        1
+      ],
+      [
+        "acornito",
+        3
       ]
     ],
     "boss": {
@@ -628,6 +648,14 @@
       [
         "guijarrin",
         2
+      ],
+      [
+        "burbujin",
+        3
+      ],
+      [
+        "arenita",
+        3
       ]
     ],
     "boss": {
@@ -918,6 +946,18 @@
       [
         "nocturin",
         1
+      ],
+      [
+        "campanor",
+        1
+      ],
+      [
+        "murcilux",
+        3
+      ],
+      [
+        "chispalet",
+        2
       ]
     ],
     "boss": {
@@ -1207,6 +1247,18 @@
       ],
       [
         "fogarron",
+        2
+      ],
+      [
+        "dunarqueo",
+        1
+      ],
+      [
+        "chispalet",
+        2
+      ],
+      [
+        "brasalet",
         2
       ]
     ],
@@ -1502,6 +1554,22 @@
       [
         "prismito",
         2
+      ],
+      [
+        "campanor",
+        1
+      ],
+      [
+        "murcisolar",
+        1
+      ],
+      [
+        "momiel",
+        3
+      ],
+      [
+        "solcito",
+        3
       ]
     ],
     "boss": {
@@ -1800,6 +1868,18 @@
       [
         "penumbron",
         2
+      ],
+      [
+        "roblanto",
+        1
+      ],
+      [
+        "renacuajin",
+        3
+      ],
+      [
+        "ranaciega",
+        2
       ]
     ],
     "boss": {
@@ -2064,6 +2144,18 @@
       [
         "penumbron",
         1
+      ],
+      [
+        "burbujon",
+        2
+      ],
+      [
+        "marejadon",
+        1
+      ],
+      [
+        "perlito",
+        3
       ]
     ],
     "boss": {
@@ -2362,6 +2454,18 @@
       [
         "prismalux",
         1
+      ],
+      [
+        "ranaciega",
+        1
+      ],
+      [
+        "pinguilo",
+        3
+      ],
+      [
+        "yetin",
+        2
       ]
     ],
     "boss": {
@@ -2626,6 +2730,26 @@
       [
         "prismalux",
         1
+      ],
+      [
+        "carillonix",
+        1
+      ],
+      [
+        "solemne",
+        1
+      ],
+      [
+        "pinguinor",
+        1
+      ],
+      [
+        "yetiron",
+        1
+      ],
+      [
+        "cometin",
+        3
       ]
     ],
     "boss": {
@@ -2904,6 +3028,14 @@
       [
         "tempestis",
         1
+      ],
+      [
+        "magmalet",
+        1
+      ],
+      [
+        "nacarion",
+        1
       ]
     ],
     "drops": [
@@ -3032,6 +3164,18 @@
       ],
       [
         "nocturnis",
+        1
+      ],
+      [
+        "faraomia",
+        1
+      ],
+      [
+        "croacoloso",
+        1
+      ],
+      [
+        "cometarca",
         1
       ]
     ],

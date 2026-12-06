@@ -44,14 +44,6 @@
   /** Texto del progreso o estado de un encargo. */
   const questState = (q) => q.failed ? t('quest.failed') : q.def.track ? (q.done ? t('quest.done') : `${q.prog}/${q.target}`) : t('quest.holding');
   const itemName = (id) => (D.items[id] ? D.items[id].name : '—');
-  /** Pastilla compacta del encargo (barra de estado, cabeceras). */
-  V.questChip = (q = E().quest()) => {
-    if (!q) return null;
-    const cls = q.failed ? ' bad' : q.done ? ' good' : '';
-    const r = E().questReward(q);
-    return h('span', { class: 'chip quest-chip' + cls, tip: `${t('quest.title')}: ${t('quest.' + q.id + '.desc', { n: q.target })}\n${t('quest.reward', { coins: r.coins, item: itemName(r.item) })}` },
-      DK.icon(q.failed ? 'x' : q.done ? 'check' : q.def.icon, 13), h('span', { class: 'quest-name' }, t('quest.' + q.id + '.name')), h('b', null, questState(q)));
-  };
   /** Tarjeta del encargo (detalle). */
   V.questCard = (q = E().quest()) => {
     if (!q) return null;
@@ -1067,11 +1059,10 @@
    */
   function hudDetail(id, refresh) {
     const e = E().active();
-    const items = Object.entries(e.loot.items);
     switch (id) {
       case 'loot': return h('div', { class: 'stack-s' },
         h('div', { class: 'row gap-s wrap' }, h('b', null, t('exp.loot')), V.coins(e.loot.coins)),
-        items.length ? h('div', { class: 'chips' }, items.map(([iid, n]) => h('span', { class: 'chip' }, DK.icon(D.items[iid].icon, 13), `${D.items[iid].name} x${n}`))) : h('p', { class: 'muted small' }, t('exp.lootEmpty')),
+        V.lootCount(e) ? V.lootGrid(e) : h('p', { class: 'muted small' }, t('exp.lootEmpty')), // v5.61.4: rejilla como en la mochila
         h('p', { class: 'muted small' }, t('exp.lootRule', { n: Math.round((E().bonusMult(Math.max(1, e.zones.length)) - 1) * 100) })));
       case 'relics': return DK.relics.list().length
         ? h('div', { class: 'list' }, DK.relics.list().map((r) => h('div', { class: 'relic-row r-' + r.rarity }, h('span', { class: 'relic-icon sm' }, V.relicIcon(r, 32)), h('div', { class: 'grow' }, h('b', null, r.name), h('div', { class: 'muted small' }, relicText(r))))))

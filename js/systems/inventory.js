@@ -270,7 +270,6 @@
     isKnown() { return true; },
     /** (Compatibilidad) Antes las recetas se descubrían; ya no hace nada. */
     discover() { return false; },
-    discoverRandom() { return []; },
 
     /**
      * Compara lo que hay en la mesa de fusión con las recetas.

@@ -84,7 +84,6 @@
     daysLeft(now) { const a = this.active(now); if (!a) return 0; return Math.max(1, Math.ceil((a.end - (now || this.now || Date.now())) / 864e5)); },
     /** Próximo festival que empieza después de now: { def, start } */
     next(now) { const d = new Date(now || this.now || Date.now()); let best = null; DEFS.forEach((def) => [d.getFullYear(), d.getFullYear() + 1].forEach((y) => { const [a] = window(def, y); if (a > d && (!best || a < best.start)) best = { def, start: a }; })); return best; },
-    dates(def, y) { return window(def, y); },
     rec(id) { const a = id || (this.active() || {}).id; if (!a) return { tries: 0, wins: 0, rewarded: false, best: 0 }; const s = st(); return s[a] || (s[a] = { tries: 0, wins: 0, rewarded: false, best: 0 }); },
     reward(id) { const d = this.def(id || (this.active() || {}).id); return d ? d.reward : null; },
     /** Rivales del festival (sólo especies que existen). */

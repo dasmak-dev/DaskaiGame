@@ -11,7 +11,7 @@
 (function () {
   const DK = (window.DK = window.DK || {});
   DK.data = DK.data || {};
-  DK.version = '5.56.0';
+  DK.version = '5.61.5';
 
   DK.util = {
     /** Entero aleatorio entre min y max (ambos incluidos). */
@@ -43,9 +43,6 @@
       requestAnimationFrame(step);
     },
 
-    /** Copia profunda de un objeto serializable. */
-    clone(o) { return JSON.parse(JSON.stringify(o)); },
-
     /**
      * Elige un elemento de una lista según su peso.
      * @param {Array<Object>} list  elementos con propiedad de peso
@@ -72,15 +69,12 @@
       return fallback !== undefined ? fallback : list.length ? list[list.length - 1][0] : null;
     },
     /** { id: { weight } } → { id: weight } (para weightedKey). */
-    weightsOf(obj, key = 'weight') { return Object.fromEntries(Object.entries(obj).map(([id, o]) => [id, o[key] || 1])); },
+    weightsOf(obj, key = 'weight') { return Object.fromEntries(Object.entries(obj).map(([id, o]) => [id, o[key] ?? 1]  /* v5.61.2: un peso 0 es «nunca» (antes contaba como 1) */)); },
     /** Porcentaje entero de a sobre b (0 si b es 0): percent(30, 120) → 25. */
     percent(a, b) { return b ? Math.round((a / b) * 100) : 0; },
 
     /** Formatea 0.25 → "25%". */
     pct(x, digits = 0) { return (x * 100).toFixed(digits) + '%'; },
-
-    /** Añade signo a un número: 3 → "+3". */
-    signed(n) { return (n > 0 ? '+' : '') + n; },
 
     /** Formatea segundos como "1 h 05 min". */
     duration(sec) {

@@ -51,7 +51,7 @@
         const avb = !p.secret && DK.averno && DK.averno.on(); // v5.31: el jefe del Averno es uno de los de las zonas
         const info = p.secret && D.secretBosses ? D.secretBosses[p.zone] : avb ? DK.averno.bossInfo() : z.boss;
         const sp = D.species[info.species];
-        const ex = DK.expedition.active(), lvl = avb ? info.level - DK.expedition.levelBonus() : !p.secret && p.abyssRound != null && ex && ex.kind === 'abismo' ? Math.max(info.level, DK.abyss.bossLevel(ex.startZone || ex.zone, p.abyssRound)) : info.level; // v5.1b: nivel real en el Abismo
+        const ex = DK.expedition.active(), lvl = avb ? info.level - DK.expedition.levelBonus() : !p.secret && p.abyssRound != null && ex && ex.kind === 'abismo' ? Math.max(info.level, DK.abyss.bossLevel(ex.startZone || ex.zone, p.abyssRound)) : Math.max(info.level, B().followFloor(p.zone, 'boss')); // v5.1b: nivel real en el Abismo · v5.61.2: o el que sigue a tu equipo
         return DK.fx.cover({ title: info.title, subtitle: t(p.secret ? 'battle.curtainSecret' : 'battle.curtainBoss', { name: sp.name, n: lvl + (ex ? DK.expedition.levelBonus() : 0) }), icon: p.secret ? 'cave' : 'crown', colors: ['#f59e0b', '#7f1d1d'], kind: 'boss' }, go);
       }
       if (p.elite) return DK.fx.cover({ title: t('battle.curtainEliteTitle'), subtitle: z.name, icon: 'skull', colors: ['#f43f5e', '#4c0519'], kind: 'elite' }, go);

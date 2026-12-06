@@ -81,8 +81,9 @@
             isNat ? h('button', { class: 'acc-mini', type: 'button', tip: cost ? t('acc.stripPayTip', { n: fmt(cost) }) : t('acc.natTip'), onClick: () => { A().draftStrip(dr); draw(); } }, DK.icon('undo', 12), cost ? [t('acc.strip') + ' · ', DK.icon('coin', 11), fmt(cost)] : t('acc.stripFree'))
               : h('button', { class: 'acc-mini', type: 'button', onClick: () => { A().draftUnequip(dr, sel); draw(); } }, DK.icon('x', 12), t('acc.unequipShort'))),
           h('div', { class: 'acc-hues', role: 'radiogroup', 'aria-label': t('acc.color') }, h('small', null, t('acc.color')),
-            A().HUES.map((hu) => h('button', { class: 'acc-hue' + ((dr.ah[id] || 0) === hu ? ' on' : '') + (hu === -1 ? ' silver' : hu === 0 ? ' orig' : ''), type: 'button', role: 'radio', 'aria-checked': String((dr.ah[id] || 0) === hu),
-              tip: hu === 0 ? t('acc.colorOrig') : hu === -1 ? t('acc.colorSilver') : '', style: hu > 0 ? { filter: `hue-rotate(${hu}deg)` } : null, onClick: () => { if (hu) dr.ah[id] = hu; else delete dr.ah[id]; draw(); } }))));
+            A().HUES.map((hu, k) => h('button', { class: 'acc-hue' + ((dr.ah[id] || 0) === hu ? ' on' : '') + (hu === 0 ? ' orig' : ''), type: 'button', role: 'radio', 'aria-checked': String((dr.ah[id] || 0) === hu),
+              tip: hu === 0 ? t('acc.colorOrig') : t('acc.colorN.' + k), 'aria-label': hu === 0 ? t('acc.colorOrig') : t('acc.colorN.' + k), style: hu ? { background: hu } : null,
+              onClick: () => { if (hu) dr.ah[id] = hu; else delete dr.ah[id]; draw(); } }))));
       };
       // Almacén (del borrador)
       const owned = Object.keys(dr.inv).filter((id) => (dr.inv[id] | 0) > 0 && A().def(id));
@@ -171,7 +172,5 @@
     return modal;
   };
 
-  // Entrada en el campamento (fila de accesos); en el equipo y la ficha hay un botón con la percha
-  DK.menus.add('hub', { id: 'accessories', icon: 'hanger', order: 30, label: () => t('acc.title') + (DK.accShop && DK.store.state && DK.accShop.fresh() ? ' •' : ''), desc: () => t('acc.hubDesc'),
-    visible: () => !!DK.store.state, action: () => V.accessories({ tab: DK.accShop.fresh() ? 'shop' : 'wardrobe' }) });
+  // (v5.60: ya no hay entrada en la pantalla principal: se entra desde el equipo y la ficha de cada daskai, botón de la percha)
 })();

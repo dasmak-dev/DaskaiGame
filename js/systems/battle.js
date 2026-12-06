@@ -53,7 +53,10 @@
       const fest = !av && ex0 && ex0.festival && DK.festival && DK.festival.def(ex0.festival) ? DK.festival.def(ex0.festival) : null;
       const pool = fest && DK.festival.pool(ex0.festival).length ? DK.festival.pool(ex0.festival) : zone.enemies;
       const festLook = (d) => { if (fest && d) { DK.looks.of(d); d.look = Object.assign({}, d.look, { ev: fest.look }); } return d; }; // v5.40: desafío semanal: según tu equipo
-      const lv = (n, kind = 'wild') => (av ? DK.averno.level(kind) - (kind === 'wild' ? U.rand(0, 2) : 0) : wk ? Math.min(DK.config.maxLevel, DK.weekly.levelFor(n, zoneId, wk) + plus) : Math.min(DK.config.maxLevel, n + plus));
+      // v5.61.2: los rivales siguen a tu equipo (config.teamScale): su nivel no baja de tu media − off[kind],
+      // con un tope por zona (su nivel máximo + cap). No en el Averno, desafíos, festivales, Abismo ni duelos.
+      const floorLv = (kind) => { const f = this.followFloor(zoneId, kind); return f ? f - (kind === 'wild' ? U.rand(0, C().teamScale.spread) : 0) : 0; };
+      const lv = (n, kind = 'wild') => (av ? DK.averno.level(kind) - (kind === 'wild' ? U.rand(0, 2) : 0) : wk ? Math.min(DK.config.maxLevel, DK.weekly.levelFor(n, zoneId, wk) + plus) : Math.min(DK.config.maxLevel, Math.max(n, floorLv(kind)) + plus));
       let enemy;
       // Datos del jefe: el de la zona o, en las cuevas, el oculto (D.secretBosses)
       const secret = o.secret && D.secretBosses ? D.secretBosses[zoneId] : null;
@@ -123,6 +126,16 @@
      * (como una oleada). No hay botín, ni vínculo, ni objetos; tu equipo vuelve como estaba al terminar.
      * @param {Object} duel { token, tid, name, team: [snapD…] }
      */
+    /**
+     * v5.61.2: nivel mínimo de los rivales de una zona según tu equipo (config.teamScale): tu media − off[kind],
+     * sin pasar del máximo de la zona + cap. 0 = no se aplica (Averno, desafío semanal, festival, Abismo).
+     */
+    followFloor(zoneId, kind = 'wild') {
+      const TS = C().teamScale, Zf = D.zones[zoneId], ex = DK.expedition.active();
+      if (!TS || !Zf || !Zf.levels || (DK.averno && DK.averno.on()) || (ex && (ex.weekly || ex.festival || ex.kind === 'abismo'))) return 0;
+      const avg = DK.party.avgLevel(); if (avg < (TS.from || 0)) return 0; // (al principio, no: el inicial va solo)
+      return Math.max(0, Math.min(Zf.levels[1] + TS.cap, avg) - (TS.off[kind] || 0));
+    },
     startDuel(zoneId, leaderUid, duel) {
       const foes = (duel.team || []).map((x) => DK.duels.ghost(x)).filter(Boolean);
       if (!foes.length) foes.push(DK.daskai.create(Object.keys(D.species)[0], 5, { wild: true }));
@@ -282,8 +295,6 @@
       if (H[defHouse] && H[defHouse].strongVs === attHouse) return { mult: 1 - C().house.weakDefense, eff: 'weak' };
       return { mult: 1, eff: null };
     },
-    /** v4.71: casas de un daskai en combate (1 o 2). */
-    housesOf(d) { return DK.daskai.houses(d); },
     /** v4.71: lo mejor que puede hacer A (con cualquiera de sus casas) contra todas las casas de B. */
     bestHouseMult(A, Bd) { return DK.daskai.houses(A).map((hh) => this.houseMult(hh, DK.daskai.houses(Bd))).sort((x, y) => y.mult - x.mult)[0]; },
 

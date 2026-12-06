@@ -40,12 +40,28 @@
     agua: ['Abisal', 'Bruma', 'Coral', 'Delta', 'Espuma', 'Galerna', 'Marea', 'Náyade', 'Oleaje', 'Perla', 'Rocío', 'Sirena', 'Tifón', 'Ondina', 'Glaciar', 'Nácar'],
     tierra: ['Basalto', 'Bosque', 'Cantil', 'Cuarzo', 'Encina', 'Granito', 'Helecho', 'Liquen', 'Menhir', 'Obsidiana', 'Roble', 'Sílex', 'Tótem', 'Musgo', 'Raíz', 'Terrón'],
   };
+  // v5.58: más sílabas y nombres «de leyenda» (sólo para los aspectos nuevos: los nombres de antes no cambian)
+  const HOUSE2 = {
+    luz: ['Ama', 'Bel', 'Cira', 'Fosfo', 'Halo', 'Iva', 'Navi', 'Prisma', 'Sela', 'Vela'],
+    oscuridad: ['Bru', 'Corvi', 'Erebo', 'Fanta', 'Morga', 'Nebu', 'Ravi', 'Sombri', 'Tarta', 'Zor'],
+    fuego: ['Ardi', 'Bengo', 'Calo', 'Faro', 'Flami', 'Igni', 'Lumbre', 'Pimi', 'Soca', 'Tosta'],
+    agua: ['Algo', 'Brisa', 'Calo', 'Dina', 'Escar', 'Lluvi', 'Neva', 'Oleo', 'Rema', 'Tidi'],
+    tierra: ['Bello', 'Coli', 'Dune', 'Ferro', 'Gemi', 'Hongo', 'Moro', 'Pino', 'Seto', 'Zarza'],
+  };
+  const WHOLE2 = {
+    luz: ['Belén', 'Copito', 'Escarcha', 'Estelar', 'Fulgencio', 'Guirnalda', 'Lucía', 'Nevado', 'Oropel', 'Turrón'],
+    oscuridad: ['Azabache', 'Carbón', 'Krampus', 'Medianoche', 'Murciélago', 'Nicto', 'Ónix', 'Pesadilla', 'Ruina', 'Tiniebla'],
+    fuego: ['Bengala', 'Brasero', 'Castaña', 'Chimenea', 'Hornilla', 'Mecha', 'Pimentón', 'Polvorón', 'Rubí', 'Vela'],
+    agua: ['Aguanieve', 'Carámbano', 'Cristal', 'Granizo', 'Iceberg', 'Lluvia', 'Nevisca', 'Riachuelo', 'Témpano', 'Ventisca'],
+    tierra: ['Abeto', 'Acebo', 'Bellota', 'Castaño', 'Jengibre', 'Muérdago', 'Piña', 'Ramillete', 'Seta', 'Trufa'],
+  };
+  const isNew11 = (i) => [0xad, 0xae].includes((i.seed >>> 0) & 0xff); // (v5.60: y NEW12)
   // Sílaba de un rasgo (empiezan por consonante)
   const TRAIT = {
-    eyes: { big: 'mi', sharp: 'ri', slit: 'si', sleepy: 'mu', happy: 'pi', glow: 'lu', dot: 'ti', angry: 'gru', star: 'ste', button: 'bo', uneven: 'tu', cyclops: 'mon', three: 'tri', visor: 'vi', spiral: 'gi', heart: 'cor', wink: 'gui', anime: 'ki', halflid: 'pa', sparkle: 'chis', crescent: 'lu', squint: 'gui', bug: 'zum', ringed: 'ri', crosseye: 'cru', teary: 'la', robot: 'tron', lashes: 'pes', diamond: 'dia', shades: 'gu', monocle: 'mon', xeyes: 'ka', blank: 'ni', bags: 'mo', compound: 'zum', ember: 'bra' },
-    ears: { cat: 'mi', bunny: 'co', bear: 'bo', droopy: 'do', horns: 'cor', unicorn: 'ni', antenna: 'te', crest: 'cre', sprout: 'bro', fins: 'ma', spikes: 'pu', tuft: 'pe', antlers: 'cer', ram: 'ca', mushroom: 'se', flower: 'flo', mohawk: 'cres', elf: 'le', mouse: 'ra', headwings: 've', trihorn: 'tri', lynx: 'lin', leafy: 'fo', plume: 'plu', devil: 'dia', bow: 'la', crystals: 'cris', curved: 'cur', nubs: 'nu', feelers: 'an', fan: 'aba', fox: 'zo', owl: 'bu', gills: 'bran', dish: 'pla', lop: 'ga', flameears: 'lla', shellears: 'con' },
+    eyes: { big: 'mi', sharp: 'ri', slit: 'si', sleepy: 'mu', happy: 'pi', glow: 'lu', dot: 'ti', angry: 'gru', star: 'ste', button: 'bo', uneven: 'tu', cyclops: 'mon', three: 'tri', visor: 'vi', spiral: 'gi', heart: 'cor', wink: 'gui', anime: 'ki', halflid: 'pa', sparkle: 'chis', crescent: 'lu', squint: 'gui', bug: 'zum', ringed: 'ri', crosseye: 'cru', teary: 'la', robot: 'tron', lashes: 'pes', diamond: 'dia', shades: 'gu', monocle: 'mon', xeyes: 'ka', blank: 'ni', bags: 'mo', compound: 'zum', ember: 'bra', galaxy: 'ga', sad: 'llo', kawaii: 'kai', target: 'dia', lashclose: 'ses', flowereye: 'flo', mooneye: 'lu', gear: 'gra', eclipse: 'clip', determined: 'fir' },
+    ears: { cat: 'mi', bunny: 'co', bear: 'bo', droopy: 'do', horns: 'cor', unicorn: 'ni', antenna: 'te', crest: 'cre', sprout: 'bro', fins: 'ma', spikes: 'pu', tuft: 'pe', antlers: 'cer', ram: 'ca', mushroom: 'se', flower: 'flo', mohawk: 'cres', elf: 'le', mouse: 'ra', headwings: 've', trihorn: 'tri', lynx: 'lin', leafy: 'fo', plume: 'plu', devil: 'dia', bow: 'la', crystals: 'cris', curved: 'cur', nubs: 'nu', feelers: 'an', fan: 'aba', fox: 'zo', owl: 'bu', gills: 'bran', dish: 'pla', lop: 'ga', flameears: 'lla', shellears: 'con', horn4: 'cuer', koala: 'ko', starantenna: 'stel', jester: 'bu', icicles: 'ham' },
     mark: { star: 'sta', moon: 'lu', heart: 'co', spots: 'pin', stripes: 'ra', zigzag: 'zi', gem: 'ge', freckles: 'pe', patch: 'pa', band: 'ba', swirl: 'ri', blaze: 'fla', bolt: 'zas', chevron: 'ga', ring: 'ro', bloom: 'flo', triad: 'tri', dapple: 'mo', saddlemark: 'lo', mask: 'an', tribal: 'tri', socks: 'cal' },
-    mouth: { fangs: 'dra', tusks: 'co', beak: 'pi', tongue: 'le', mustache: 'bi', sabre: 'sa', grin: 'ri', jagged: 'cra', bubble: 'bu', buck: 'ro', oh: 'lo', biggrin: 'ji', stitch: 'co', toothy: 'dien', gaptooth: 'me', drool: 'ba', whistle: 'fi', vampire: 'vam', zipper: 'zip', catmouth: 'mia', lips: 'bes', frown: 'gru', snout: 'chan', gum: 'chi', grit: 'gra', mask: 'nin', kiss: 'mua', hook: 'rap', trunk: 'trom', mandible: 'man', lick: 'lam', muzzle: 'gua', maw: 'fau', fishlips: 'pez' },
+    mouth: { fangs: 'dra', tusks: 'co', beak: 'pi', tongue: 'le', mustache: 'bi', sabre: 'sa', grin: 'ri', jagged: 'cra', bubble: 'bu', buck: 'ro', oh: 'lo', biggrin: 'ji', stitch: 'co', toothy: 'dien', gaptooth: 'me', drool: 'ba', whistle: 'fi', vampire: 'vam', zipper: 'zip', catmouth: 'mia', lips: 'bes', frown: 'gru', snout: 'chan', gum: 'chi', grit: 'gra', mask: 'nin', kiss: 'mua', hook: 'rap', trunk: 'trom', mandible: 'man', lick: 'lam', muzzle: 'gua', maw: 'fau', fishlips: 'pez', zigzag: 'zag', bigtongue: 'len', handlebar: 'bi', triangle: 'tri', duckbill: 'pa' },
     hair: { spiky: 'pu', curl: 'ri', beard: 'bar', ponytail: 'co', fringe: 'fle', cheektufts: 'pe', bun: 'mo', afro: 'fro', swoop: 'tu', braids: 'tren', quiff: 'co' },
   };
   // Final según la forma del cuerpo (dos opciones)
@@ -58,6 +74,7 @@
     loaf: ['ga', 'pan'], hunch: ['gor', 'jo'], hourglass: ['re', 'lo'], peanut: ['ca', 'nu'], shield: ['es', 'cu'], pyramid: ['pi', 'ra'], hex: ['hex', 'sa'], crag: ['ro', 'ka'], tiltegg: ['lin', 'ka'], comet: ['co', 'me'], camel: ['ca', 'mel'], brute: ['bru', 'tox'],
     dino: ['rex', 'saur'], scorpion: ['cor', 'pión'], beast: ['bes', 'tar'], shellb: ['con', 'cha'], heart: ['cor', 'zón'], star5: ['tel', 'sta'], mushroom: ['seta', 'fun'], barrel: ['bar', 'ril'], kite: ['co', 'me'],
     gourd: ['ba', 'zo'], gem: ['dax', 'tis'], puff: ['fus', 'mi'], bell: ['lin', 'dan'], bulb: ['bul', 'tre'],
+    snowman: ['ve', 'nie'], muffin: ['fin', 'co'], flame: ['ma', 'llo'], rhombus: ['bo', 'dia'], lantern: ['far', 'li'], // v5.58
   };
   const RARE = { eyes: ['star', 'button', 'uneven', 'cyclops', 'three', 'visor', 'spiral'], ears: ['unicorn', 'mushroom'], mouth: ['beak', 'sabre', 'bubble', 'stitch'], mark: [], hair: [] };
   const VOW = /[aeiouyáéíóú]$/i;
@@ -90,7 +107,7 @@
   function make(i) {
     if (!i) return null;
     const R = rng((i.seed >>> 0) ^ 0x6e616d65);
-    const start = pickOf(HOUSE[i.house] || HOUSE.luz, R);
+    const start = pickOf(isNew11(i) ? (HOUSE[i.house] || HOUSE.luz).concat(HOUSE2[i.house] || []) : (HOUSE[i.house] || HOUSE.luz), R);
     // Rasgo llamativo: los raros primero; si no, uno corriente a veces
     const cands = Object.keys(TRAIT).filter((cat) => TRAIT[cat][i[cat]]).map((cat) => ({ cat, key: i[cat], rare: RARE[cat].includes(i[cat]) }));
     const rares = cands.filter((c) => c.rare);
@@ -105,7 +122,7 @@
     // v4.62: sufijo de la casa (a veces) y prefijo por brazos o adorno (pocas veces). Azar aparte:
     // los nombres que ya salían antes no cambian por esto (y además se guardan en d.gname).
     const R2 = rng((i.seed >>> 0) ^ 0x5f3759df);
-    { const R3 = rng((i.seed >>> 0) ^ 0x7a11ce55); if (R3() < 0.07) return pickOf(WHOLE[i.house] || WHOLE.luz, R3); }
+    { const R3 = rng((i.seed >>> 0) ^ 0x7a11ce55); if (R3() < (isNew11(i) ? 0.1 : 0.07)) return pickOf(isNew11(i) ? (WHOLE[i.house] || WHOLE.luz).concat(WHOLE2[i.house] || []) : (WHOLE[i.house] || WHOLE.luz), R3); }
     if (R2() < 0.22 && name.length <= 7 && !/[íó]n$/i.test(name)) { const suf = pickOf(SUFFIX[i.house] || SUFFIX.luz, R2); name = name.replace(/[aeiouyáéíóú]+$/i, '') + suf; }
     const preTable = (i.arms && PREFIX.arms[i.arms]) || (i.final && PREFIX.final[i.final]);
     if (preTable && R2() < 0.18 && name.length <= 6) name = preTable + name.charAt(0).toLowerCase() + name.slice(1);

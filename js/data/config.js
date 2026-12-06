@@ -199,7 +199,8 @@
     /** Experiencia necesaria para pasar del nivel `lvl` al siguiente. */
     expCurve: (lvl) => Math.floor(8 * Math.pow(lvl, 1.5) + 12),
     /** Experiencia que da un enemigo derrotado. */
-    expGain: (baseExp, enemyLevel) => Math.floor((baseExp * enemyLevel) / 2.5),
+    // v5.61.2: la mitad que antes (/5 en vez de /2,5): el equipo acababa 15–30 niveles por encima de cada zona
+    expGain: (baseExp, enemyLevel) => Math.floor((baseExp * enemyLevel) / 5),
 
     // --- Combate ---
     critChance: 0.0625,
@@ -213,8 +214,15 @@
     bossHpMult: 2.4,      // vida de los jefes
     bossStatMult: 1.2,    // resto de atributos de los jefes (v5.0: antes 1.15)
     // v5.0: los rivales crecen con su nivel para compensar lo que acumula tu equipo (equipo, talentos, tónicos…):
-    // ×(base + perLevel × nivel) → Nv. 5 ×1.05 · Nv. 30 ×1.13 · Nv. 60 ×1.23 · Nv. 90 ×1.33 (el principio casi igual)
-    enemyScale: { base: 1.04, perLevel: 0.0036 }, // v5.18: algo más duros (antes 1.03 + 0.0033)
+    // ×(base + perLevel × nivel) → Nv. 5 ×1.07 · Nv. 30 ×1.19 · Nv. 60 ×1.34 · Nv. 90 ×1.49 (v5.18: 1.04 + 0.0036; v5.61.2: perLevel 0.005)
+    enemyScale: { base: 1.04, perLevel: 0.005 },
+    // v5.61.2: los rivales de nivel bajo son más suaves: ×min a Nv. 1, subiendo hasta ×1 a Nv. `until`
+    // (con el inicial solo a Nv. 5, un salvaje de Nv. 1 le quitaba un tercio de la vida por golpe)
+    lowLevelEase: { until: 10, min: 0.65 },
+    // v5.61.2: los rivales siguen a tu equipo: su nivel no baja de la media de tu equipo − off (salvajes: − otro 0..spread),
+    // sin pasar del nivel máximo de la zona + cap. Así la zona no se queda corta si vas muy por encima.
+    // (desde que tu equipo llega de media a Nv. `from`: al principio el inicial va solo y no debe subir nada)
+    teamScale: { from: 12, cap: 10, spread: 2, off: { wild: 3, elite: 1, boss: 0 } },
 
     // --- Progreso ---
     // (La muerte permanente y la retirada dependen de la dificultad: data/difficulties.js)

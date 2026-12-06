@@ -29,14 +29,6 @@
       const e = this.entry(zoneId, sp); if (!e.drops.includes(itemId)) e.drops.push(itemId);
       const z = this.zone(zoneId); if (!z.items.includes(itemId)) z.items.push(itemId);
     },
-    /** Todos los objetos que pueden obtenerse en una zona (incluido el jefe). */
-    zoneItems(zoneId) {
-      const set = [];
-      const add = (id) => { if (!set.includes(id)) set.push(id); };
-      D.zones[zoneId].enemies.forEach(({ species }) => D.species[species].drops.forEach(([id]) => add(id)));
-      if (D.zones[zoneId].boss) D.zones[zoneId].boss.drops.forEach(([id]) => add(id));
-      return set;
-    },
     /* ---- Vista global (Códice): especies, objetos y jefes ---- */
     /** Objetos conseguidos alguna vez (state.itemsSeen). */
     markItem(id) { const s = DK.store.state; if (!s) return; s.itemsSeen = s.itemsSeen || {}; s.itemsSeen[id] = 1; },
@@ -112,8 +104,6 @@
     subsDone(zoneId) { return !this.hasSubs(zoneId) || this.subsCleared(zoneId) >= D.SUBZONES; },
     /** Mini zona a la que toca ir (la primera sin superar; la última si ya están todas). */
     nextSub(zoneId) { return this.hasSubs(zoneId) ? Math.min(D.SUBZONES - 1, this.subsCleared(zoneId)) : null; },
-    /** ¿Se puede jugar esa mini zona? (las superadas y la siguiente) */
-    subOpen(zoneId, i) { return this.hasSubs(zoneId) && i >= 0 && i < D.SUBZONES && i <= this.subsCleared(zoneId) && this.isUnlocked(zoneId); },
     /** Datos de una mini zona. */
     sub(zoneId, i) { return this.hasSubs(zoneId) && i != null ? D.zones[zoneId].subs[i] || null : null; },
     /** Nombre de una mini zona («Pradera Verde · Lindes»). */
@@ -177,8 +167,6 @@
       if (!s.secretBosses[zoneId]) s.secretBosses[zoneId] = { found: 0, defeated: 0 };
       return s.secretBosses[zoneId];
     },
-    /** Jefes ocultos desbloqueados (vencidos al menos una vez). */
-    secretsUnlocked() { return Object.keys(D.secretBosses || {}).filter((z) => this.secret(z).defeated > 0); },
 
     /** Registro de jefes derrotados {defeated}. */
     boss(zoneId) {

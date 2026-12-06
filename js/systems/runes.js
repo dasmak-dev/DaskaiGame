@@ -118,8 +118,6 @@
     mult(id) { return (cfg().tierMult || [1, 2, 4])[this.parse(id).tier - 1]; },
     /** «II» / «III» (vacío en el tier I). */
     roman(id) { return ['', 'II', 'III'][this.parse(id).tier - 1]; },
-    /** Ids que tienes de una runa base (todas sus tiers). */
-    tiersOf(base) { return [1, 2, 3].map((tt) => this.withTier(base, tt)); },
     /** Runas que tienes { id: n } */
     all() { const s = st(); if (!s) return {}; return s.runes || (s.runes = {}); },
     count(id) { return this.all()[id] || 0; },

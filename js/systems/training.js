@@ -114,7 +114,6 @@
     get(id) { return st().slots.find((g) => g.id === id) || null; },
     /** ¿Está fuera explorando? (nombre antiguo: isTraining) */
     isTraining(uid) { return !!(DK.store.state && DK.store.state.training && (DK.store.state.training.slots || []).some((g) => (g.uids || [g.uid]).includes(uid))); },
-    isExploring(uid) { return this.isTraining(uid); },
     /** Minutos que le quedan agotado (0 si está bien). */
     tiredLeft(d) { return d && d.tired ? Math.max(0, Math.ceil((d.tired - Date.now()) / MIN)) : 0; },
     isTired(d) { return this.tiredLeft(d) > 0; },

@@ -357,6 +357,76 @@ Se carga la última y sólo sobrescribe: paleta (piedra oscura, bronce, oro `--g
 - **Expedición:** al entrar en el mapa, el equipo, la mochila o un combate durante una expedición, `#zone-backdrop` (creado en `screens/expedition.js` con `screen:enter`) pinta detrás de todo la escena de la zona actual, oscurecida; `body.in-exp`.
 - **Combate:** la arena usa la escena de la zona (`components/scenes.js`, ahora con árboles muertos, ruinas, tumbas, cristales o tentáculos según la zona) y los **jefes tienen su propio fondo**: `DK.scenes.bossScene(zona, secreto)` → `boss_<escena>` (menhires bajo luna roja, bosque muerto, naufragio con tormenta, bosque de cristales, forja de lava, santuario con estatua, fauces del abismo, ruinas entre rayos) y `boss_secret` (cripta) para los jefes ocultos.
 
+### Cambios de la v5.61.5 — tienda de accesorios propia de cada jugador
+
+- Antes la tienda salía sólo de la fecha: todos los jugadores veían los mismos accesorios. Ahora cada partida tiene su semilla (`state.accSeed`, `DK.accShop.salt()`, se crea una vez) que se suma a la fecha: cada jugador tiene su propia tienda al azar, que cambia cada día a las 21:00 y con cada uno de sus 2 cambios diarios (sin repetir lo ya visto ese día). Los accesorios del festival también salen a la suerte de cada uno.
+
+### Cambios de la v5.61.4 — botín en rejilla y clasificaciones a mano
+
+- **Botín de la expedición** (Mochila y la barra de estado del mapa): en vez de una columna de pastillas, una rejilla de fichas que llena el ancho (`V.lootGrid`, `V.lootCount` en screens/inventory.js; CSS `.pl-*` en layout.css). Cada ficha: icono en pixel art, nombre, cantidad y borde del color de su rareza; ordenadas de más rara a menos; al pulsarla, su ficha de información. El equipo encontrado, con el color de su rareza. Cabecera con las monedas y el número de objetos. En móvil, dos columnas con el nombre en dos líneas.
+- **Clasificaciones**: botón con una copa en la barra de arriba (junto a Comunidad y el buzón, si el juego tiene la parte en línea) y en el menú de pausa; abre `V.leaderboard()`.
+
+### Cambios de la v5.61.3 — Normal, dificultad por defecto
+
+- Al crear una partida viene elegida **Normal** (`D.defaultDifficulty`; antes Difícil). Se puede seguir eligiendo Difícil o Pesadilla.
+- Las partidas antiguas que no guardaban la dificultad siguen siendo de Difícil (`D.legacyDifficulty`, en `store.js` y `DK.rules.difficulty`).
+
+### Cambios de la v5.61.2 — revisión de la dificultad
+
+Medida con un bot que juega campañas enteras con los sistemas reales (expediciones, mapa, combates, botín, reclutas, mejoras del campamento, equipo y evolución).
+
+- **Antes**: el principio era lo más duro (el inicial solo, Nv. 5, perdía media vida por golpe contra salvajes de Nv. 1) y a partir de ahí el equipo iba 15–30 niveles por encima de cada zona y casi todo salía al primer intento (Cumbre en ~55 expediciones).
+- **Rivales de nivel bajo más suaves** (`config.lowLevelEase`: ×0,65 a Nv. 1 → ×1 a Nv. 10; salvajes y jefes).
+- **Los rivales siguen a tu equipo** (`config.teamScale`, `DK.battle.followFloor`): desde que tu equipo llega de media a Nv. 12, el nivel de los rivales no baja de tu media − 3 (salvajes, − otro 0–2), − 1 (élites) o − 0 (jefes), con tope en el nivel máximo de la zona + 10. No en el Averno, desafíos, festivales ni Abismo. La carta del destino enseña ese nivel y el peligro lo tiene en cuenta.
+- **Experiencia a la mitad** (`config.expGain`: /5 en vez de /2,5) y **rivales algo más duros a nivel alto** (`enemyScale.perLevel` 0,0036 → 0,005: ×1,34 a Nv. 60 y ×1,49 a Nv. 90).
+- **Resultado** (3 campañas en Normal): el equipo va 3–10 niveles por encima de su tramo, hay que repetir algún jefe de vez en cuando y la Cumbre llega en 56–82 expediciones.
+- **Arreglado**: `DK.util.weightsOf` convertía un peso 0 en 1, así que los mapas «corto», «abismo» y «averno» salían al azar en expediciones normales (~9 %).
+- Difícil y Pesadilla siguen igual de duros: perder contra un jefe con el equipo entero mata a todos. Al principio el inicial solo gana al primer mini jefe ~45 % de las veces.
+
+### Cambios de la v5.61.1 — revisión general
+
+- **Revisión automática** de todo el juego: 4000 daskai salvajes generados (3132 nombres distintos, ninguno vacío ni raro, 3999 aspectos distintos), 300 daskai de la misma especie y nivel (los 300 con atributos distintos, ±7–16 %), las 184 especies a niveles 1, 25, 60 y 100 (sin atributos a 0 ni NaN, todas con ataques y nombre), 81 evoluciones encadenadas y ~700 combates simulados en todas las zonas, mini zonas, jefes y jefes ocultos (con objetos, defensa, cambios y captura): sin errores. Además, recorrido de todas las pantallas pulsando botones al azar en escritorio y móvil.
+- **Arreglado**: si cerrabas la partida mientras el buzón esperaba respuesta del servidor salía un error (`inboxSeen` de null). `DK.online` ya no falla sin partida (`markSeen`, `inbox`, `mute`, `markDm`, `markSupport`, `newsClaimed`, `claimNews`) y el buzón se abre aunque no haya partida.
+- **Código sin usar quitado**: `DK.utils.clone` y `signed`, `audio.registerSfx`, `battle.housesOf`, `daskai.hasRole`, `formMult` (sustituido por `tierTotal` en la v5.18), `clearStatCache` y `upcoming`, `festival.dates`, `bag.discoverRandom`, `runes.tiersOf`, `training.isExploring`, `world.zoneItems`, `subOpen` y `secretsUnlocked`, las tarjetas antiguas de desbloqueo y grabado del campamento (sustituidas por el menú de Mejoras de la v5.46), `V.questChip`, `V.talentCompare`, `teamIcons` y 21 reglas de CSS que sólo usaban esas piezas.
+
+### Cambios de la v5.61.0 — 32 especies nuevas repartidas por las zonas
+
+- **14 líneas nuevas** (32 especies, de 2 y 3 formas), una o dos por zona, con su casa, papel, pasivas, ataques, botín y aspecto: Cascabín → Campanor → Carillonix, Trebolín → Trebolón, Bellotín → Roblanto, Burbujín → Burbujón → Marejadón, Arenita → Dunarqueo, Murcilux → Murcisolar, Chispalet → Brasalet → Magmalet, Momiel → Faraomia, Solcito → Solemne, Renacuajín → Ranaciega → Croacoloso, Perlito → Nacarión, Pingüilo → Pingüinor, Yetín → Yetirón y Cometín → Cometarca.
+- Las primeras formas salen en su zona y las evoluciones, más raras, en zonas más avanzadas (Vacío y Averno incluidos). Las mini zonas las reparten solas por tramos.
+- **Generador de fichas de especies: `tools/species.py`** (sustituye a `tools/subzones.py` y `tools/newspecies.py`). Tiene las fórmulas comunes (reparto de atributos por papel, pasivas, ataques por casa, botín) y cada lote es un archivo de datos en `tools/especies/` (`mini_jefes.py`, `v561.py`).
+  - `python3 tools/species.py` lista los lotes; `python3 tools/species.py v561` añade las especies del lote que aún no existan (nunca pisa retoques hechos a mano); `--rehacer` las recalcula y sobrescribe; `--prueba` enseña qué haría sin escribir. Luego `node tools/data.js`.
+  - Para un lote nuevo se copia `tools/especies/v561.py`, se cambian ids, nombres y zonas y se ejecuta. Comprueba que no choquen ids ni nombres.
+  - Sólo escribe las fichas fijas (`data/species.json`) y en qué zonas salen (`data/zones.json`). Lo aleatorio del juego (aspecto, nombres, rasgos, rivales, niveles, variación de atributos de cada individuo) no depende de este script y sigue igual.
+
+### Cambios de la v5.60.0 — 10 accesorios, 5 ojos y sin botón de accesorios en el campamento
+
+- **10 accesorios** para todos (tienda normal): boina, gorro de fiesta, cinta ninja, birrete, gafas de estrella, corbata, guitarra, mochila cohete, globos y carcaj de flechas. Revisados en los 53 cuerpos (la guitarra asoma por detrás, con el mástil por encima del hombro).
+- **5 ojos nuevos** (`EYES12`: de flor, de luna, de engranaje, de eclipse y decididos), que pueden salir en los daskai que nazcan desde ahora: `NEW12_TAG` (0xae) incluye todo lo de NEW11. Todos parpadean (`BLINK`).
+- **Campamento**: fuera la entrada «Accesorios» del menú `hub` (era la única de ese menú, por eso salía sola). Se entra desde Equipo y desde la ficha de cada daskai (botón de la percha).
+
+### Cambios de la v5.59.0 — accesorios de Halloween todo el año y 3 alas más
+
+- **18 accesorios de estilo Halloween** fuera de evento (tienda normal; legendario = sólo en la sección especial): cabeza (gorro de calavera, lazo de murciélago, vendas de momia, cuernos de diablillo, caldero burbujeante, sombrero de espantapájaros), cara (cicatriz cosida, máscara de calavera con agujeros para los ojos, tercer ojo), cuello (collar de huesos, ristra de ajos, colgante de calabaza) y espalda (escoba, ataúd, fantasmita que flota a su lado, alas fantasmales, de hueso y de polilla).
+- **Alas**: 3 tipos nuevos de alas propias (`ghostwing`, `bonewing`, `mothwing`, sobre todo en la casa Oscuridad) y las mismas como accesorio (`accWings` → `ghost`, `bone`, `moth`).
+- Revisados en los 53 cuerpos: el tercer ojo se queda siempre dentro de la frente aunque la cabeza sea baja.
+
+### Cambios de la v5.58.0 — piezas nuevas de aspecto, alas, Navidad y nombres
+
+- **NEW11_TAG (0xad)**: los aspectos nuevos (`rollLook`) llevan esta marca y pueden tener las piezas nuevas (azar aparte `seed ^ 0x3b9aca07`: los de antes no cambian):
+  - Cuerpos `BODIES11`: muñeco de nieve, magdalena (`cap`: bultitos sólo arriba), llama, rombo y farolillo.
+  - Ojos `EYES11` (galaxia, tristes, kawaii, diana, cerrados con pestañas) · bocas `MOUTHS11` (zigzag, lengua fuera, bigote retorcido, triangular, pico de pato).
+  - Orejas `EARS11` (cuatro cuernos, koala, antenas de estrella, bufón, carámbanos; las altas en `TALL_EARS`) · manos `ARMS11` (guantes, almohadillas, puños de roca, vendados, aletas de foca) · pies `LEGS11` (patines, zapatillas de casa, deportivas, raquetas de nieve, calcetines a rayas; con su `LIFT`).
+  - **Alas**: `ind.wing` (tipo de cada individuo, sesgado por casa: `WING_KIND_HOUSE`) con 5 nuevas (mariposa, hada, dragón, hoja, fuego). La raíz del ala se apoya siempre en el borde real del cuerpo y crece con su anchura.
+- **Navidad** (festival de invierno): gorro de elfo, estrella de árbol, nariz roja, guirnalda de luces, bastón de caramelo y regalo (`data/accessories.js` y `looks.js`). Si un festival tiene más de 6 accesorios, la tienda saca 6 distintos cada día.
+- **Nombres**: más sílabas de casa y nombres «de leyenda» (muchos navideños) sólo para los aspectos NEW11 (los nombres de antes no cambian), y sílabas para los rasgos y cuerpos nuevos.
+- Revisión de encaje: accesorios (cabeza, cara, cuello y espalda) en los 53 cuerpos, alas (9) y orejas, manos y pies nuevos en cuerpos de todo tipo.
+
+### Cambios de la v5.57.0 — colores de accesorios, selector del intercambio y cursores
+
+- **Colores de los accesorios**: `look.ah[id]` es ahora un color `'#rrggbb'` (los números antiguos —giro de tono— siguen valiendo). `looks.js → tintFx(hex)`: pasa el accesorio a grises y cambia cada gris por el color (oscuro en sombras, el color en los medios, casi blanco en los brillos), así se tiñen también lo negro, lo blanco y lo gris. `DK.acc.HUES` = original + 10 colores (rojo … blanco, negro).
+- **Intercambio**: el selector va dentro de la sala (sin ventana encima, `V.pickOwnDaskai` queda para otros usos): búsqueda, filtros (todos, tu equipo y cada casa), orden (nivel, nombre, casa) y una rejilla de fichas iguales (`.txp-*`); pulsar una ficha la ofrece. Las dos fichas de la sala miden lo mismo.
+- **Cursores**: ningún CSS del juego usa ya `cursor: pointer/default/help/not-allowed`: siempre `var(--cur-*)` (si no, sale el cursor de Windows en lugar del propio).
+
 ### Cambios de la v5.56.0 — luz por mini zona, barra del jefe, mini jefes que se unen, logros y mapas
 
 - **Luz de cada mini zona en combate**: `.arena.tod.tod-N` + capa `.arena-tod` (I amanecer, II día, III atardecer, IV noche, V guarida). Sólo CSS (`css/battle.css`).
@@ -372,7 +442,7 @@ Se carga la última y sólo sobrescribe: paleta (piedra oscura, bronce, oro `--g
 - **40 especies nuevas** (`"subBoss": true` en `species.json`), una por mini jefe: 4 por zona, de la Pradera a la Cumbre. Tienen su casa, papel (tanque, físico, mágico o rápido), pasivas, ataques, descripción y aspecto propios.
 - **Mini zonas con nombre y botín propios** en `zones.json → subs` (Prado del Rocío, Campo de Amapolas… Nido de Draconyx). El botín de cada mini jefe: la pieza de su casa, un equipo temático de la zona, la esencia de la zona, un tónico según su papel y pociones. Fases según el tramo: enfurecerse (I-II), escudo + furia (III), escudo + regenerar + furia (IV).
 - Cada mini jefe aparece también, muy de vez en cuando (peso 0,4), como salvaje en su propia mini zona: así se puede reclutar.
-- Todo se genera con `python3 tools/subzones.py` (y luego `node tools/data.js`). `tools/data.js` valida las mini zonas.
+- Todo se genera con `python3 tools/species.py mini_jefes` (antes `tools/subzones.py`; y luego `node tools/data.js`). `tools/data.js` valida las mini zonas.
 
 ### Cambios de la v5.54.0 — mini zonas y ficha del daskai en el móvil
 

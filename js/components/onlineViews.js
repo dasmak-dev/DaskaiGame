@@ -77,11 +77,19 @@
     if (!T.available()) { toast(t('trade.why.expedition'), { icon: 'lock', kind: 'bad' }); return null; }
     let off = null;
     const meP = DK.store.state.player || {};
+    // v5.57: selector de daskai dentro de la sala (sin ventanas encima): búsqueda, filtro y orden se conservan
+    const pk = { q: '', f: 'all', sort: 'lv', scroll: 0, focus: false };
     const m = DK.ui.modal({
       title: t('trade.title'), icon: 'swap', cls: 'trade-modal tx', closeX: true, dismissable: true,
       content: () => {
         const holder = h('div', { class: 'trade-body' });
-        const draw = () => put(holder, view());
+        const draw = () => {
+          const g = holder.querySelector('.txp-grid'); if (g) pk.scroll = g.scrollTop;
+          const inp = holder.querySelector('.txp-q'); pk.focus = !!inp && document.activeElement === inp;
+          put(holder, view());
+          const g2 = holder.querySelector('.txp-grid'); if (g2) g2.scrollTop = pk.scroll;
+          const i2 = holder.querySelector('.txp-q'); if (i2 && pk.focus) { i2.focus(); i2.setSelectionRange(i2.value.length, i2.value.length); }
+        };
         off = DK.on('trade:changed', () => draw());
         draw();
         return holder;
@@ -152,18 +160,53 @@
           h('p', { class: 'tx-wait muted small' }, h('span', { class: 'tx-dots' }, h('i'), h('i'), h('i')), ' ', t(s.role === 'host' ? 'trade.waitHelp' : 'trade.connHelp')),
           s.role === 'host' ? h('p', { class: 'muted small' }, DK.icon('info', 12), ' ', t('trade.leaveOk')) : null);
       }
-      const pick = async () => { const uid = await V.pickOwnDaskai({ filter: (d) => T.canOffer(d) }); if (uid) { T.offer(uid); DK.audio.sfx('select'); } };
+      // v5.57: el selector va en la propia sala, debajo de las dos fichas, mientras no hayas aceptado
+      const picker = () => {
+        const all = DK.party.all().filter((d) => !d.temp), team = new Set(DK.party.active().map((d) => d.uid));
+        const q = pk.q.trim().toLowerCase();
+        const S = { lv: (a, b) => b.level - a.level, name: (a, b) => DK.daskai.name(a).localeCompare(DK.daskai.name(b)), house: (a, b) => DK.daskai.house(a).localeCompare(DK.daskai.house(b)) || b.level - a.level };
+        const list = all.filter((d) => (pk.f === 'all' || (pk.f === 'team' ? team.has(d.uid) : DK.daskai.houses(d).includes(pk.f))) && (!q || DK.daskai.name(d).toLowerCase().includes(q) || DK.daskai.speciesName(d).toLowerCase().includes(q)))
+          .sort((a, b) => (T.canOffer(a) ? 1 : 0) - (T.canOffer(b) ? 1 : 0) || S[pk.sort](a, b));
+        const fchip = (id, label, icon, c) => h('button', { class: 'txp-f' + (pk.f === id ? ' on' : ''), type: 'button', style: c ? { '--c': c } : null, tip: label, 'aria-pressed': String(pk.f === id), onClick: () => { pk.f = id; pk.scroll = 0; draw2(); } }, icon ? DK.icon(icon, 13) : null, id === 'all' || id === 'team' ? h('span', { class: 'txp-fl' }, label) : null);
+        const input = h('input', { class: 'txp-q', type: 'search', placeholder: t('trade.search'), value: pk.q, 'aria-label': t('trade.search'), onInput: (e) => { pk.q = e.target.value; pk.scroll = 0; draw2(); } });
+        const sort = h('select', { class: 'txp-sort', 'aria-label': t('trade.sort'), onChange: (e) => { pk.sort = e.target.value; draw2(); } },
+          ['lv', 'name', 'house'].map((k) => h('option', { value: k, selected: pk.sort === k }, t('trade.sortBy.' + k))));
+        const tile = (d) => {
+          const why = T.canOffer(d), on = s.me.uid === d.uid;
+          return h('button', { class: 'txp-t' + (on ? ' on' : '') + (why ? ' off' : ''), type: 'button', disabled: !!why, style: { '--c': D.houseColor(DK.daskai.house(d)) },
+            tip: why ? t(why) : `${DK.daskai.name(d)} · ${DK.daskai.speciesName(d)} · ${t('common.lvl')} ${d.level}`, 'aria-pressed': String(on),
+            onClick: () => { if (on) return; T.offer(d.uid); DK.audio.sfx('select'); } },
+            h('span', { class: 'txp-spr' }, V.dSprite(d, { size: 54 })),
+            h('b', null, DK.daskai.name(d)), h('small', null, `${t('common.lvl')} ${d.level}`),
+            h('span', { class: 'txp-h' }, DK.daskai.houses(d).map((x) => DK.icon(D.houses[x].icon, 10))),
+            team.has(d.uid) ? h('span', { class: 'txp-team', tip: t('team.inTeam') }, DK.icon('users', 9)) : null,
+            d.shiny ? h('span', { class: 'txp-shiny' }, '★') : null,
+            why ? h('span', { class: 'txp-lock' }, DK.icon('lock', 11)) : on ? h('span', { class: 'txp-ok' }, DK.icon('check', 11)) : null);
+        };
+        const box = h('section', { class: 'txp' },
+          h('div', { class: 'txp-top' }, h('b', null, DK.icon('paw', 14), t('trade.pickTitle')), input, sort),
+          h('div', { class: 'txp-fs' }, fchip('all', t('trade.all'), 'grid'), fchip('team', t('party.title'), 'users'),
+            Object.values(D.houses).map((x) => fchip(x.id, DK.tr('houses', x), x.icon, D.houseColor(x.id)))),
+          list.length ? h('div', { class: 'txp-grid' }, list.map(tile)) : h('p', { class: 'muted small txp-none' }, t('trade.noneFound')));
+        return box;
+      };
+      // al buscar o filtrar sólo se redibuja el selector (no la sala entera)
+      let pickerEl = null;
+      const draw2 = () => { if (!pickerEl) return; const g = pickerEl.querySelector('.txp-grid'); const inFocus = document.activeElement && document.activeElement.classList.contains('txp-q');
+        const nw = picker(); pickerEl.replaceWith(nw); pickerEl = nw; if (inFocus) { const i = nw.querySelector('.txp-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } };
+      const pick = () => { const el = document.querySelector('.txp .txp-q'); if (el) el.focus(); };
       const side = (who, d, locked, emptyEl, lbl, extra) => h('div', { class: 'tx-side ' + who + (locked ? ' locked' : '') + (d ? ' filled' : '') },
         h('span', { class: 'tx-side-lbl' }, lbl, locked ? h('span', { class: 'tx-ok' }, DK.icon('check', 11), t('trade.ok')) : null),
         d ? V.tradeCard(d) : emptyEl, extra);
-      const mySide = side('me', mine, iLock, h('button', { class: 'trade-empty', type: 'button', onClick: pick }, h('span', { class: 'tx-plus' }, DK.icon('plus', 22)), h('b', null, t('trade.pick')), h('small', { class: 'muted' }, t('trade.pickHelp'))),
-        t('trade.youGive'), mine && !iLock ? btn({ icon: 'swap', label: t('trade.change'), size: 'sm', variant: 'ghost', onClick: pick }) : null);
+      const mySide = side('me', mine, iLock, h('button', { class: 'trade-empty', type: 'button', onClick: pick }, h('span', { class: 'tx-plus' }, DK.icon('arrowDown', 22)), h('b', null, t('trade.pick')), h('small', { class: 'muted' }, t('trade.pickBelow'))),
+        t('trade.youGive'), null);
       const theirSide = side('them', s.them.d, theyLock, h('div', { class: 'trade-empty wait' }, h('span', { class: 'tx-dots' }, h('i'), h('i'), h('i')), h('small', null, s.them.bad ? t('trade.badOffer') : t('trade.waitOffer', { name: s.them.name || '?' }))),
         t('trade.youGet', { name: s.them.name || '?' }), null);
       const both = iLock && theyLock;
       return h('div', { class: 'stack tx-room-wrap' }, steps(both ? 4 : stepN), head, room,
         s.them.ver && s.them.ver !== DK.version ? h('p', { class: 'small warn-text' }, DK.icon('alert', 12), ' ', t('trade.verWarn', { a: DK.version, b: s.them.ver })) : null,
         h('div', { class: 'trade-sides tx-sides' + (both ? ' swapping' : '') }, mySide, h('span', { class: 'trade-arrow tx-arrow', 'aria-hidden': 'true' }, DK.icon('swap', 22)), theirSide),
+        !iLock && !both ? (pickerEl = picker()) : null,
         h('div', { class: 'tx-actions' },
           both ? h('b', { class: 'good-text' }, h('span', { class: 'tx-dots' }, h('i'), h('i'), h('i')), ' ', t('trade.swapping'))
             : iLock ? [h('small', { class: 'muted' }, t('trade.waitAccept', { name: s.them.name || '?' })), btn({ icon: 'undo', label: t('trade.undo'), variant: 'ghost', onClick: () => T.unlock() })]
@@ -188,7 +231,6 @@
   /** Un daskai de otra partida (instantánea) como objeto dibujable. */
   const pseudoD = (x) => ({ species: x.s, shiny: !!x.sh, look: x.lk || null, house2: x.h2 || undefined, form: x.f || 0, forms: x.fs || 0, level: x.l | 0, nickname: x.n });
   const okSp = (x) => x && D.species[x.s];
-  const teamIcons = (team) => h('span', { class: 'lb-team' }, (Array.isArray(team) ? team : []).slice(0, 6).map((x) => (okSp(x) ? h('span', { tip: `${x.n || D.species[x.s].name} · ${t('common.lvl')} ${x.l | 0}` }, V.dSprite(pseudoD(x), { size: 36 })) : null)));
   const statShort = (k) => (D.stats[k] && DK.tr('stats', D.stats[k], 'short')) || k;
 
   /**
@@ -423,7 +465,7 @@
 
   /** Buzón y amigos. tab: inbox · friends · team */
   V.mailbox = (tab = 'inbox', o = {}) => {
-    const O = DK.online, me = O.enabled() ? O.me() : {};
+    const O = DK.online, me = (O.enabled() && O.me()) || {};
     // Si ya está abierto, sólo se cambia de pestaña / conversación
     if (V.mailbox.open) { V.mailbox.open.go(tab, o); return V.mailbox.open.m; }
     // Todo vive en S: cambiar de pestaña, elegir un mensaje o recoger un regalo sólo vuelve a dibujar el contenido

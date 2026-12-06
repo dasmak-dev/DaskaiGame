@@ -197,7 +197,7 @@
 
   /** Peligro de 1 a 5: nivel de la zona frente a tu equipo, más Corrupción, Pesadilla y Abismo. */
   function dangerOf(n, z, lvBonus) {
-    const avg = DK.party.avgLevel(), top = (z.levels ? z.levels[1] : 100) + lvBonus, diff = top - avg;
+    const avg = DK.party.avgLevel(), top = Math.max(z.levels ? z.levels[1] : 100, n.weekly || n.festival || n.kind === 'abismo' ? 0 : DK.battle.followFloor(n.zone, 'boss')) + lvBonus, diff = top - avg;
     let d = diff < -8 ? 1 : diff < -2 ? 2 : diff < 3 ? 3 : diff < 8 ? 4 : 5;
     d += Math.floor((n.corruption || 0) / 2) + (n.nightmare && n.nightmare === n.zone ? 1 : 0) + (n.kind === 'abismo' ? 1 : 0);
     return Math.max(1, Math.min(5, d));
@@ -248,7 +248,7 @@
           subD ? h('div', { class: 'wt-subname' }, h('b', null, `${ROMAN[n.sub]} · ${subD.name || t('sub.short.' + n.sub)}`), h('small', null, subD.final ? t('sub.finalHint') : t('sub.hint', { n: DK.world.subsCleared(z.id), total: D.SUBZONES }))) : null),
         !abyss && !averno && DK.world.hasSubs(z.id) && !n.weekly && !n.festival ? subPicker(n, refresh) : null,
         h('div', { class: 'wt-danger', tip: t('wt.dangerTip') }, h('small', null, t('wt.danger')), h('span', { class: 'wt-skulls' }, [1, 2, 3, 4, 5].map((i) => h('i', { class: i <= danger ? 'on' : '' }))),
-          averno ? null : h('small', { class: 'wt-foes' }, t('wt.foes'), ' ', h('b', null, `${t('common.lvl')} ${z.levels[0] + lvBonus}–${z.levels[1] + lvBonus}`))),
+          averno ? null : h('small', { class: 'wt-foes' }, t('wt.foes'), ' ', h('b', null, (() => { const f = n.weekly || n.festival || n.kind === 'abismo' ? 0 : DK.battle.followFloor(pv.zone, 'wild'), sp = f ? DK.config.teamScale.spread : 0; /* v5.61.2: los rivales siguen a tu equipo */ return `${t('common.lvl')} ${Math.max(z.levels[0], f - sp) + lvBonus}–${Math.max(z.levels[1], f) + lvBonus}`; })()))),
         h('div', { class: 'wt-facts' }, facts),
         averno || abyss ? null : weakRow(z),
         kline,

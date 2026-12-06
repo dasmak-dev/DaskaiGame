@@ -18,7 +18,7 @@
   /* ======================= DIFICULTAD ======================= */
   DK.rules = {
     /** Id de la dificultad de la partida actual. */
-    difficulty() { return (st() && st().difficulty) || D.defaultDifficulty; },
+    difficulty() { return (st() && st().difficulty) || D.legacyDifficulty || D.defaultDifficulty; },
     /** Datos de la dificultad actual. */
     def() { return D.difficulties[this.difficulty()] || D.difficulties[D.defaultDifficulty]; },
 

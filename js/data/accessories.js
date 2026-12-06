@@ -26,6 +26,16 @@
     wizard: A('head', 'raro'), hood: A('head', 'raro'), laurel: A('head', 'raro'), chef: A('head', 'raro'), bobbers: A('head', 'raro'),
     bonehelm: A('head', 'epico'), candles: A('head', 'epico'), viking: A('head', 'epico'),
     crown: A('head', 'legendario'), halo: A('head', 'legendario'),
+    // v5.59: de estilo Halloween, todo el año (en la tienda normal)
+    skullcap: A('head', 'raro'), batbow: A('head', 'comun'), mummywrap: A('head', 'comun'), devilhorns: A('head', 'raro'), cauldronhat: A('head', 'epico'), scarecrowhat: A('head', 'raro'),
+    stitchscar: A('face', 'comun'), skullmask: A('face', 'raro'), thirdeye: A('face', 'epico'),
+    bonecollar: A('neck', 'raro'), garlic: A('neck', 'comun'), pumpkinpendant: A('neck', 'comun'),
+    broom: A('back', 'raro'), coffin: A('back', 'epico'), ghostpet: A('back', 'epico'),
+    ghostwings: A('back', 'legendario'), bonewings: A('back', 'epico'), mothwings: A('back', 'epico'),
+    // v5.60: más para todos (tienda normal)
+    beret: A('head', 'comun'), partyhat: A('head', 'comun'), ninjaband: A('head', 'raro'), gradcap: A('head', 'raro'),
+    starglasses: A('face', 'raro'), tie: A('neck', 'comun'),
+    guitar: A('back', 'epico'), jetpack: A('back', 'epico'), balloons: A('back', 'raro'), quiver: A('back', 'raro'),
     // v5.56: exclusivos (sólo con logros de las mini zonas: nunca en la tienda)
     guardhelm: Object.assign(A('head', 'epico'), { exclusive: true }), guardmedal: Object.assign(A('neck', 'legendario'), { exclusive: true }),
     // Cara
@@ -40,6 +50,9 @@
     // Festival de invierno (1 dic – 7 ene)
     santa: A('head', 'raro', 'invierno'), reindeer: A('head', 'raro', 'invierno'), earmuffs: A('head', 'comun', 'invierno'),
     icecrown: A('head', 'epico', 'invierno'), wscarf: A('neck', 'comun', 'invierno'), icewings: A('back', 'legendario', 'invierno'),
+    // v5.58: más de invierno
+    elfhat: A('head', 'raro', 'invierno'), treestar: A('head', 'epico', 'invierno'), rednose: A('face', 'comun', 'invierno'),
+    xmaslights: A('neck', 'raro', 'invierno'), candycane: A('back', 'comun', 'invierno'), giftbox: A('back', 'epico', 'invierno'),
     // San Valentín (7 – 16 feb)
     heartcrown: A('head', 'raro', 'amor'), heartglasses: A('face', 'raro', 'amor'), rosemouth: A('face', 'comun', 'amor'),
     lovebow: A('neck', 'comun', 'amor'), heartballoon: A('back', 'epico', 'amor'), cupidwings: A('back', 'legendario', 'amor'),

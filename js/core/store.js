@@ -190,7 +190,7 @@
         s.growthV = 2;
         setTimeout(() => { (s.party || []).forEach((d) => { if (d.cur && d.cur._rescale) { delete d.cur._rescale; DK.daskai.touch(); DK.daskai.clamp && DK.daskai.clamp(d); } }); }, 0);
       }
-      s.difficulty = s.difficulty || DK.data.defaultDifficulty;
+      s.difficulty = s.difficulty || DK.data.legacyDifficulty || DK.data.defaultDifficulty; // (las antiguas eran de Difícil)
       // Máximo de ataques reducido: los que sobran pasan a la reserva (siguen en learned)
       (s.party || []).forEach((d) => { if (d.moves && d.moves.length > DK.config.maxMoves) d.moves = d.moves.slice(0, DK.config.maxMoves); });
       // Recetas conocidas: partidas antiguas conocen las básicas y sus favoritas
