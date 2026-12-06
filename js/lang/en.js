@@ -526,7 +526,10 @@ DK.i18n.register('en', {
   // v5.50: accessories (wardrobe and shop)
   acc: {
     title: 'Accessories', wardrobe: 'Wardrobe', shop: 'Shop', hubDesc: 'Dress up your daskai: new shop every day at 21:00 (Madrid)',
-    emblemsTip: 'Emblems: the accessory shop is paid with them', noDaskai: 'You have no daskai to dress up',
+    emblemsTip: 'Emblems: festival accessories are paid with them', noDaskai: 'You have no daskai to dress up',
+    coinsTip: 'Coins: regular accessories are paid with them', countTip: 'Accessories worn', all: 'All',
+    noneAll: 'Your storage is empty', noneHint: 'Buy them in the shop, earn them on the Path and with trophies, or take them off your daskai.',
+    buy: 'Buy', needCoins: 'You need {n} more coins', tryOn: 'Trying on', shopKick: 'Accessory shop', eventPay: 'Paid with emblems · {n} days left',
     slot: { head: 'Head', face: 'Face', neck: 'Neck', back: 'Back' },
     rarity: { comun: 'Common', raro: 'Rare', epico: 'Epic', legendario: 'Legendary' },
     empty: 'Empty', natural: 'Born with it', naturalHidden: 'Born with it (not shown yet)',
@@ -542,7 +545,11 @@ DK.i18n.register('en', {
     shopHi: 'Pick one to try it on', shopHint: 'This is how it would look on your daskai', onYour: 'on {name}',
     eventSec: 'From the {name}', specialSec: 'Specials', specialHint: 'Epic and legendary: they change every day',
     todaySec: 'Today', owned: 'You have {n}', needEmblems: 'You need {n} more emblems', bought: '{name} bought! It\'s in your storage.',
-    err: { emblems: 'Not enough emblems', gone: 'No longer for sale' },
+    err: { emblems: 'Not enough emblems', coins: 'Not enough coins', gone: 'No longer for sale' },
+    slotEmpty: '{slot}: free. Tap an accessory in your storage to put it on', unequipShort: 'Remove', strip: 'Remove',
+    stripPayTip: 'Not visible yet: removing it costs {n} coins when you save', color: 'Colour', colorOrig: 'Original colour', colorSilver: 'Silver',
+    tapToWear: 'Tap to put it on or take it off', unsaved: 'Unsaved changes', saved: 'All saved', discard: 'Discard', save: 'Save changes',
+    savedToast: '{name} has a new look', wearIt: 'Try it on in the wardrobe', reroll: 'Reroll', rerollTip: 'Show 12 new accessories that have not appeared today (twice a day)',
     passReward: 'Accessory: {name}', rewardTip: 'This trophy also gives an accessory',
   },
   // v5.49: seasonal festivals
@@ -1467,7 +1474,10 @@ DK.i18n.register('en', {
     bg: 'Change wallpaper', bgTitle: 'Box wallpaper', add: 'New box', sort: 'Sort box', matches: '{n} match', atHome: 'stayed at home',
     dragHint: 'Drag to move · long-press on mobile.',
     sortBy: { level: 'By level', house: 'By house', species: 'By species', name: 'By name', rarity: 'By rarity' },
-    bgName: { noche: 'Starry night', nieve: 'Snow', arena: 'Desert', cristal: 'Crystal', lava: 'Lava' },
+    bgName: { noche: 'Starry night', nieve: 'Snow', arena: 'Desert', cristal: 'Crystal', lava: 'Lava', galaxia: 'Galaxy', cielo: 'Sky', oceano: 'Ocean', madera: 'Wood', baldosas: 'Tiles', tablero: 'Checkerboard', lunares: 'Polka dots', corazones: 'Hearts', sakura: 'Sakura', otono: 'Autumn', panal: 'Honeycomb', ladrillo: 'Bricks', rombos: 'Argyle', ventisca: 'Blizzard' },
+    bgScenes: 'Scenes', bgCustom: 'Your own', bgThemes: 'Themes', bgZones: 'Zones', bgPattern: 'Pattern', bgColors: 'Colours', bgUse: 'Use this background',
+    pat: { terrain: 'Terrain', stars: 'Stars', clouds: 'Clouds', waves: 'Waves', planks: 'Wood', tiles: 'Tiles', checker: 'Checker', dots: 'Dots', hearts: 'Hearts', petals: 'Petals', leaves: 'Leaves', hex: 'Honeycomb', bricks: 'Bricks', diamonds: 'Argyle', snow: 'Snowflakes' },
+    pal: { rosa: 'Pink', carmesi: 'Crimson', naranja: 'Orange', oro: 'Gold', lima: 'Lime', bosque: 'Forest', menta: 'Mint', cielo: 'Sky', oceano: 'Ocean', lavanda: 'Lavender', noche: 'Night', piedra: 'Stone' },
   },
   party: { toReserve: 'Take out of the team (stays with you)', emptyHintExp: 'Drag here someone who came along', title: 'Your team', empty: 'Empty slot', emptyHint: 'Drag a daskai here from the box', toBox: 'Put in the box' },
   craft: {

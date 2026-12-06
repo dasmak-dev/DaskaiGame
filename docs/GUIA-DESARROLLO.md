@@ -357,6 +357,37 @@ Se carga la última y sólo sobrescribe: paleta (piedra oscura, bronce, oro `--g
 - **Expedición:** al entrar en el mapa, el equipo, la mochila o un combate durante una expedición, `#zone-backdrop` (creado en `screens/expedition.js` con `screen:enter`) pinta detrás de todo la escena de la zona actual, oscurecida; `body.in-exp`.
 - **Combate:** la arena usa la escena de la zona (`components/scenes.js`, ahora con árboles muertos, ruinas, tumbas, cristales o tentáculos según la zona) y los **jefes tienen su propio fondo**: `DK.scenes.bossScene(zona, secreto)` → `boss_<escena>` (menhires bajo luna roja, bosque muerto, naufragio con tormenta, bosque de cristales, forja de lava, santuario con estatua, fauces del abismo, ruinas entre rayos) y `boss_secret` (cripta) para los jefes ocultos.
 
+### Cambios de la v5.52.0 — vestidor con borrador, colores y cambios de tienda
+
+- **Vestidor de un solo daskai**: `V.accessories({uid})` abre sólo el daskai elegido (desde el campamento, el líder). Sin selector de equipo.
+- **Huecos compactos** (`.acc-tile`, cuadrados) con iconos nuevos `slotHead/slotFace/slotNeck/slotBack` (icons.js). El hueco elegido muestra un panel `.acc-detail` con nombre, rareza, quitar y colores.
+- **Colores**: `d.look.ah = {id: grados}` (giro de tono; `-1` = plateado). `looks.js` envuelve cada accesorio con un filtro SVG (`accSvg`); entra en la clave de caché y en `pxKey`. `DK.acc.HUES` y `DK.looks.accIcon(id, hue)`.
+- **Borrador**: `DK.acc.draft(d)` → `{eq, nn, ah, inv, nat, strip}`; `draftToggle`, `draftUnequip`, `draftStrip`, `draftLook`, `draftCost`, `draftDirty` y `commit(d, dr)` (cobra quitar el de nacimiento si aún no se ve). Barra fija `.acc-foot` con Descartar/Cerrar y Guardar cambios, en las dos pestañas.
+- **Cambiar tienda**: `DK.accShop.reroll()` hasta `REROLLS` (2) al día, en `state.accRoll = {day, n}`. Cada cambio saca 12 que no hayan salido ese día (semillas `accshop-<día>-r<k>`; si se agotan comunes/raros/épicos tira de legendarios). Al día siguiente vuelve a empezar.
+- **Alto fijo**: `.acc-body` tiene `height` fija (escritorio `min(68vh, 640px)`, móvil `calc(100dvh - 336px)`), así el modal no cambia al pasar de vestidor a tienda.
+
+### Cambios de la v5.51.0 — precios de accesorios en monedas y ajustables, vestidor y tienda rediseñados, fondos de cajas
+
+- **Precios de la tienda de accesorios** (`DK.config.accShop`):
+  - Los normales y los especiales se pagan con **monedas**: `coins.{comun,raro,epico,legendario}`, por defecto 500, 1.200, 3.000 y 7.000.
+  - Los de festival se pagan con **emblemas** (`event.emblems`: 2, 3, 5 y 8) **y monedas** (`event.coins`, 0 por defecto, es decir, sólo emblemas).
+  - Quitar el de nacimiento antes de que se vea cuesta `strip.*` monedas.
+  - Todo se cambia desde el panel → **Balance OTA** → grupo «Tienda de accesorios», sin publicar versión.
+  - `DK.acc.price(id)` devuelve ahora `{ coins, emblems }`; `canPay(id)` dice si te llega. `accShop.buy` cobra las dos cosas.
+- **Icono de accesorios**: una percha (`hanger` en icons.js), en el campamento, el equipo, la ficha, el modal, los trofeos y la Senda.
+- **Botones de equipar objetos**: sin el icono del diamante, sólo el texto (ficha, selector de equipo, crafteo, inventario y forja).
+- **Vestidor y tienda rediseñados** (`components/accViews.js`, `css/accessories.css`):
+  - Escenario con la luz del color de la casa del daskai, suelo en pixel art, destellos y pedestal.
+  - El daskai casi quieto: se balancea un pelo (`accIdle`). Antes, la escala del zoom chocaba con la animación «float» y crecía y encogía.
+  - Huecos con el color de la rareza.
+  - Almacén con filtros por hueco y su número; tarjetas con brillo según rareza.
+  - Tienda con cabecera para probarse el accesorio y bandas con los colores del festival. El botón de compra es verde con monedas y naranja con emblemas.
+  - `DK.looks.accIcon(id)` dibuja el icono encuadrado en su hueco (`focus: acc-head/acc-face/acc-neck`; alas y auras, enteras).
+- **Fondos de las cajas** (`systems/boxes.js`, `DK.pix.pattern` en components/camp.js, `pickBg` en screens/team.js):
+  - 14 temas nuevos con motivo en pixel art: galaxia, cielo, océano, madera, baldosas, tablero, lunares, corazones, sakura, otoño, panal, ladrillo, rombos y ventisca.
+  - Pestaña «A tu gusto»: 15 motivos × 12 paletas, con vista previa de la caja con tus daskai. Se guarda como `x:motivo:paleta`.
+  - `DK.boxes.look(bg)` / `image(bg)` sirven para cualquier fondo.
+
 ### Cambios de la v5.50.0 — balance OTA, admin en local, accesorios (vestidor y tienda) y cuatro festivales nuevos
 
 - **Balance a distancia** (`systems/tuning.js`, panel → **Balance OTA**, SQL en docs/ONLINE-SUPABASE.md §13):

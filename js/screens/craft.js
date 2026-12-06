@@ -154,7 +154,7 @@
             h('div', { class: 'fr-actions' },
               btn({ label: t('gear.forgedKeep'), variant: 'ghost', onClick: () => close(false) }),
               btn({ icon: 'anvil', label: t('gear.forgedToForge'), variant: 'tone', onClick: () => { close(false); DK.router.reset('craft', { tab: 'forge', fp: p.uid }); } }),
-              DK.party.all().length ? btn({ icon: 'gem', label: t('inv.equip'), variant: 'primary', onClick: async () => { const ok = await V.equipPicker(p.uid); if (ok) { if (uids.length > 1 && cur < uids.length - 1) { cur++; draw(); } else close(true); } } }) : null));
+              DK.party.all().length ? btn({ label: t('inv.equip'), variant: 'primary', onClick: async () => { const ok = await V.equipPicker(p.uid); if (ok) { if (uids.length > 1 && cur < uids.length - 1) { cur++; draw(); } else close(true); } } }) : null));
         };
         draw();
         return box;
@@ -256,7 +256,7 @@
       missing.length && !plan.ok ? h('p', { class: 'wb-note' }, DK.icon('info', 13), t('craft.missingNote', { list: missing.join(', ') })) : null,
       plan.ok && !direct ? h('p', { class: 'wb-note chain' }, DK.icon('craftCog', 13), t('craft.chainInfo', { n: plan.steps.length - 1 })) : null,
       canEquip ? h('div', { class: 'wb-equip' }, DK.icon('check', 13), h('span', { class: 'grow small' }, t('item.owned', { n: DK.bag.count(it.id) })),
-        btn({ icon: 'gem', label: t('inv.equip'), size: 'sm', variant: 'tone', cls: 'wb-equip-btn', onClick: async () => { await V.equipChooser(it.id); ctx.redraw(); } })) : null,
+        btn({ label: t('inv.equip'), size: 'sm', variant: 'tone', cls: 'wb-equip-btn', onClick: async () => { await V.equipChooser(it.id); ctx.redraw(); } })) : null,
       h('div', { class: 'wb-foot' },
         h('div', { class: 'wb-qty' },
           h('button', { type: 'button', 'aria-label': '−', disabled: times <= 1, onClick: () => ctx.setTimes(times - 1) }, DK.icon('minus', 14)),

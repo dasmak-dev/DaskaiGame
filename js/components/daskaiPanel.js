@@ -108,7 +108,7 @@
       // v4.60b: nombre (con apodo y especie) en una línea; nivel, casa, rasgo y estados juntos en la siguiente
       nameEl = h('div', { class: 'dp-title' }, h('div', { class: 'dp-name-row' }, h('h2', null, DK.daskai.name(d)),
         h('button', { class: 'icon-btn dp-rename', type: 'button', tip: t('detail.rename'), 'aria-label': t('detail.rename'), onClick: () => toggle('rename') }, DK.icon('edit', 14)),
-        V.accessories && !d.temp ? h('button', { class: 'icon-btn dp-rename', type: 'button', tip: t('acc.title'), 'aria-label': t('acc.title'), onClick: () => V.accessories({ uid: d.uid }).promise.then(() => changed()) }, DK.icon('sparkles', 14)) : null, // v5.50
+        V.accessories && !d.temp ? h('button', { class: 'icon-btn dp-rename', type: 'button', tip: t('acc.title'), 'aria-label': t('acc.title'), onClick: () => V.accessories({ uid: d.uid }).promise.then(() => changed()) }, DK.icon('hanger', 14)) : null, // v5.50
         DK.daskai.name(d) !== DK.daskai.speciesName(d) ? h('span', { class: 'dk-species', tip: t('detail.speciesTip') }, DK.daskai.speciesName(d)) : null),
         h('div', { class: 'dp-badges' },
         V.level(d.level), h('span', { class: 'dp-kind' }, V.housesBadge(d), V.roleBadge(d, { neutral: true })), V.shinyTag(d), V.tempTag(d), V.statusTag(d.status),
@@ -249,7 +249,7 @@
     const chooser = choosingSlot != null ? h('div', { class: 'inline-panel' }, h('p', { class: 'small' }, DK.icon('gem', 14), ' ', t('equip.choose')),
       items.length ? h('div', { class: 'inline-items gear-choose' }, items.map((p) => h('div', { class: 'inline-item' },
         h('div', { class: 'grow' }, V.gearTile(p, { compact: true }), V.diffChips(DK.gear.preview(d, choosingSlot, p.uid))),
-        btn({ icon: 'gem', label: t('inv.equip'), size: 'sm', variant: 'primary', onClick: () => { const nm = DK.gear.name(p); DK.gear.equip(d, choosingSlot, p.uid); DK.audio.sfx('select'); toast(t('equip.done', { name: DK.daskai.name(d), item: nm }), { icon: 'gem', kind: 'good' }); state.open = null; changed(); } }))))
+        btn({ label: t('inv.equip'), size: 'sm', variant: 'primary', onClick: () => { const nm = DK.gear.name(p); DK.gear.equip(d, choosingSlot, p.uid); DK.audio.sfx('select'); toast(t('equip.done', { name: DK.daskai.name(d), item: nm }), { icon: 'gem', kind: 'good' }); state.open = null; changed(); } }))))
         : h('p', { class: 'muted small' }, DK.store.state.expedition ? t('gear.noneFound') : t('equip.noneText'))) : null;
     return h('div', null, h('div', { class: 'equip-grid' }, slots), chooser);
   }

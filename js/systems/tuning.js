@@ -57,6 +57,12 @@
     ['config.training.maxHours', 'Entrenamiento', 'Horas máximas de entrenamiento', 1, 72, 1],
     ['config.explore.exp', 'Entrenamiento', 'Experiencia de las exploraciones', 0, 1, 0.01],
   ];
+  // v5.51: precios de la tienda de accesorios, por rareza
+  const RN = { comun: 'comunes', raro: 'raros', epico: 'épicos', legendario: 'legendarios' };
+  Object.keys(RN).forEach((r) => P.push([`config.accShop.coins.${r}`, 'Tienda de accesorios', `Normales ${RN[r]}: monedas`, 0, 200000, 50]));
+  Object.keys(RN).forEach((r) => P.push([`config.accShop.event.emblems.${r}`, 'Tienda de accesorios', `De festival ${RN[r]}: emblemas`, 0, 100, 1]));
+  Object.keys(RN).forEach((r) => P.push([`config.accShop.event.coins.${r}`, 'Tienda de accesorios', `De festival ${RN[r]}: monedas (0 = sólo emblemas)`, 0, 200000, 50]));
+  Object.keys(RN).forEach((r) => P.push([`config.accShop.strip.${r}`, 'Tienda de accesorios', `Quitar el de nacimiento (${RN[r]}) antes de que se vea: monedas`, 0, 100000, 50]));
   // Corrupción: atributos, vida y reliquias de cada nivel
   (DK.data.endgame.corruption.levels || []).forEach((_, i) => {
     P.push([`endgame.corruption.levels.${i}.stat`, 'Corrupción', `Nivel ${i + 1}: atributos de los rivales (+)`, 0, 4, 0.05]);

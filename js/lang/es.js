@@ -527,7 +527,10 @@ DK.i18n.register('es', {
   // v5.50: accesorios (vestidor y tienda)
   acc: {
     title: 'Accesorios', wardrobe: 'Vestidor', shop: 'Tienda', hubDesc: 'Viste a tus daskai: tienda nueva cada día a las 21:00',
-    emblemsTip: 'Emblemas: la tienda de accesorios se paga con ellos', noDaskai: 'No tienes daskai a los que vestir',
+    emblemsTip: 'Emblemas: los accesorios de festival se pagan con ellos', noDaskai: 'No tienes daskai a los que vestir',
+    coinsTip: 'Monedas: los accesorios normales se pagan con ellas', countTip: 'Accesorios puestos', all: 'Todo',
+    noneAll: 'Tu almacén está vacío', noneHint: 'Cómpralos en la tienda, gánalos en la Senda y con trofeos, o quítaselos a tus daskai.',
+    buy: 'Comprar', needCoins: 'Te faltan {n} monedas', tryOn: 'Probándose', shopKick: 'Tienda de accesorios', eventPay: 'Con emblemas · quedan {n} días',
     slot: { head: 'Cabeza', face: 'Cara', neck: 'Cuello', back: 'Espalda' },
     rarity: { comun: 'Común', raro: 'Raro', epico: 'Épico', legendario: 'Legendario' },
     empty: 'Vacío', natural: 'De nacimiento', naturalHidden: 'De nacimiento (aún no se ve)',
@@ -543,7 +546,12 @@ DK.i18n.register('es', {
     shopHi: 'Elige uno para probarlo', shopHint: 'Así le quedaría a tu daskai', onYour: 'en {name}',
     eventSec: 'Del {name}', specialSec: 'Especiales', specialHint: 'Épicos y legendarios: cambian cada día',
     todaySec: 'Hoy', owned: 'Tienes {n}', needEmblems: 'Te faltan {n} emblemas', bought: '¡{name} comprado! Está en tu almacén.',
-    err: { emblems: 'No tienes emblemas suficientes', gone: 'Ya no está a la venta' },
+    err: { emblems: 'No tienes emblemas suficientes', coins: 'No tienes monedas suficientes', gone: 'Ya no está a la venta' },
+    // v5.52: vestidor con borrador, colores y cambios de tienda
+    slotEmpty: '{slot}: libre. Toca un accesorio de tu almacén para ponérselo', unequipShort: 'Quitar', strip: 'Quitar',
+    stripPayTip: 'Aún no se ve: quitárselo cuesta {n} monedas al guardar', color: 'Color', colorOrig: 'Color original', colorSilver: 'Plateado',
+    tapToWear: 'Toca para ponérselo o quitárselo', unsaved: 'Cambios sin guardar', saved: 'Todo guardado', discard: 'Descartar', save: 'Guardar cambios',
+    savedToast: '{name} estrena look', wearIt: 'Probárselo en el vestidor', reroll: 'Cambiar', rerollTip: 'Saca 12 accesorios nuevos que no hayan salido hoy (2 veces al día)',
     passReward: 'Accesorio: {name}', rewardTip: 'Este trofeo también da un accesorio',
   },
   // v5.49: festivales de temporada
@@ -1472,7 +1480,10 @@ DK.i18n.register('es', {
     bg: 'Cambiar fondo', bgTitle: 'Fondo de la caja', add: 'Nueva caja', sort: 'Ordenar caja', matches: '{n} coinciden', atHome: 'se quedó en casa',
     dragHint: 'Arrastra para mover · mantén pulsado en el móvil.',
     sortBy: { level: 'Por nivel', house: 'Por casa', species: 'Por especie', name: 'Por nombre', rarity: 'Por rareza' },
-    bgName: { noche: 'Noche estrellada', nieve: 'Nieve', arena: 'Desierto', cristal: 'Cristal', lava: 'Lava' },
+    bgName: { noche: 'Noche estrellada', nieve: 'Nieve', arena: 'Desierto', cristal: 'Cristal', lava: 'Lava', galaxia: 'Galaxia', cielo: 'Cielo', oceano: 'Océano', madera: 'Madera', baldosas: 'Baldosas', tablero: 'Tablero', lunares: 'Lunares', corazones: 'Corazones', sakura: 'Sakura', otono: 'Otoño', panal: 'Panal', ladrillo: 'Ladrillo', rombos: 'Rombos', ventisca: 'Ventisca' },
+    bgScenes: 'Escenarios', bgCustom: 'A tu gusto', bgThemes: 'Temas', bgZones: 'Zonas', bgPattern: 'Motivo', bgColors: 'Colores', bgUse: 'Usar este fondo',
+    pat: { terrain: 'Terreno', stars: 'Estrellas', clouds: 'Nubes', waves: 'Olas', planks: 'Madera', tiles: 'Baldosas', checker: 'Tablero', dots: 'Lunares', hearts: 'Corazones', petals: 'Pétalos', leaves: 'Hojas', hex: 'Panal', bricks: 'Ladrillo', diamonds: 'Rombos', snow: 'Copos' },
+    pal: { rosa: 'Rosa', carmesi: 'Carmesí', naranja: 'Naranja', oro: 'Oro', lima: 'Lima', bosque: 'Bosque', menta: 'Menta', cielo: 'Cielo', oceano: 'Océano', lavanda: 'Lavanda', noche: 'Noche', piedra: 'Piedra' },
   },
   party: { toReserve: 'Sacar del equipo (sigue contigo)', emptyHintExp: 'Arrastra aquí a quien va contigo', title: 'Tu equipo', empty: 'Hueco libre', emptyHint: 'Arrastra aquí un daskai de la caja', toBox: 'Guardar en la caja' },
   craft: {

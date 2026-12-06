@@ -5,17 +5,18 @@
  * va siempre en su hueco. Los dibujos están en systems/looks.js (finalRaw), con el mismo id.
  *
  *   D.accessories[id] = { slot, rarity, event? }   event = festival al que pertenece (se vende en sus fechas)
- *   D.accRarity[r]    = { price (emblemas), strip (monedas por quitar el de nacimiento si aún no se ve), weight }
+ *   D.accRarity[r]    = { weight (probabilidad de salir en la tienda), color }
+ *   Precios: DK.config.accShop (v5.51: monedas para los normales; emblemas + monedas para los de festival)
  *   D.accSlots        = orden de los huecos (también el orden de dibujo: lo de la cabeza queda encima)
  * ============================================================= */
 (function () {
   const D = DK.data;
   D.accSlots = ['back', 'neck', 'face', 'head'];
   D.accRarity = {
-    comun: { price: 2, strip: 300, weight: 6, color: '#a8a29e' },
-    raro: { price: 4, strip: 600, weight: 3.5, color: '#60a5fa' },
-    epico: { price: 7, strip: 1200, weight: 1.2, color: '#c084fc' },
-    legendario: { price: 12, strip: 2500, weight: 0.4, color: '#fbbf24' },
+    comun: { weight: 6, color: '#a8a29e' },
+    raro: { weight: 3.5, color: '#60a5fa' },
+    epico: { weight: 1.2, color: '#c084fc' },
+    legendario: { weight: 0.4, color: '#fbbf24' },
   };
   const A = (slot, rarity, event) => (event ? { slot, rarity, event } : { slot, rarity });
   D.accessories = {

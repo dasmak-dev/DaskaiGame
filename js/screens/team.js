@@ -49,14 +49,40 @@
   }
 
   /** Fondo de una caja: terreno en pixel art con los colores del tema. */
-  const boxBg = (bg) => { const c = DK.boxes.colors(bg); return { backgroundImage: `url(${DK.pix.terrain(c, 'box-' + bg)})`, '--b1': c[0], '--b2': c[1] }; };
+  const boxBg = (bg) => { const c = DK.boxes.colors(bg); return { backgroundImage: `url(${DK.boxes.image(bg)})`, '--b1': c[0], '--b2': c[1] }; };
 
-  /** Elegir el fondo de una caja. */
+  /**
+   * Elegir el fondo de una caja. v5.51: escenarios (zonas y temas con motivo) y uno «a tu gusto»: motivo + colores,
+   * con la vista previa de la caja con sus daskai.
+   */
   function pickBg(i, refresh) {
-    const cur = DK.boxes.box(i).bg;
-    DK.ui.modal({ title: t('box.bgTitle'), icon: 'image', cls: 'box-bg-modal', content: (close) => h('div', { class: 'box-bg-grid' },
-      Object.entries(DK.boxes.backgrounds()).map(([id, o]) => h('button', { class: 'box-bg-opt' + (id === cur ? ' on' : ''), type: 'button', style: boxBg(id), 'aria-pressed': String(id === cur),
-        onClick: () => { DK.boxes.setBg(i, id); DK.audio.sfx('select'); close(); refresh(); } }, h('span', null, o.label)))) });
+    const B = DK.boxes, cur = B.box(i).bg, cc = B.parseCustom(cur);
+    let tab = cc ? 'custom' : 'scenes', pattern = cc ? cc.pattern : 'stars', palette = cc ? cc.palette : 'lavanda';
+    const host = h('div', { class: 'bgp' });
+    const mons = B.box(i).slots.filter(Boolean).slice(0, 4).map((uid) => DK.party.get(uid)).filter(Boolean);
+    const preview = (bg) => h('div', { class: 'bgp-prev', style: boxBg(bg) }, mons.length ? mons.map((d) => h('span', { class: 'bgp-cell' }, V.sprite(d.species, { size: 46, look: DK.looks.of(d), shiny: !!d.shiny })))
+      : [0, 1, 2, 3].map(() => h('span', { class: 'bgp-cell' })));
+    const draw = (close) => {
+      const all = B.backgrounds(), zones = Object.entries(all).filter(([, o]) => !o.theme), themes = Object.entries(all).filter(([, o]) => o.theme);
+      const opt = ([id, o]) => h('button', { class: 'box-bg-opt' + (id === cur ? ' on' : ''), type: 'button', style: boxBg(id), 'aria-pressed': String(id === cur),
+        onClick: () => { B.setBg(i, id); DK.audio.sfx('select'); close(); refresh(); } }, h('span', null, o.label));
+      const tabs = h('div', { class: 'bgp-tabs' }, [['scenes', 'map', t('box.bgScenes')], ['custom', 'edit', t('box.bgCustom')]].map(([k, ic, l]) =>
+        h('button', { class: 'bgp-tab' + (tab === k ? ' on' : ''), type: 'button', onClick: () => { tab = k; host.replaceChildren(draw(close)); } }, DK.icon(ic, 14), l)));
+      if (tab === 'scenes') return h('div', { class: 'stack' }, tabs,
+        h('span', { class: 'bgp-h' }, t('box.bgThemes')), h('div', { class: 'box-bg-grid' }, themes.map(opt)),
+        h('span', { class: 'bgp-h' }, t('box.bgZones')), h('div', { class: 'box-bg-grid' }, zones.map(opt)));
+      const id = B.custom(pattern, palette);
+      return h('div', { class: 'stack' }, tabs,
+        preview(id),
+        h('span', { class: 'bgp-h' }, t('box.bgPattern')),
+        h('div', { class: 'bgp-pats' }, B.PATTERNS.map((pt) => h('button', { class: 'bgp-pat' + (pt === pattern ? ' on' : ''), type: 'button', tip: t('box.pat.' + pt), style: { backgroundImage: `url(${pt === 'terrain' ? DK.pix.terrain(B.PALETTES[palette], 'p') : DK.pix.pattern(pt, B.PALETTES[palette])})` },
+          onClick: () => { pattern = pt; host.replaceChildren(draw(close)); } }, h('span', null, t('box.pat.' + pt))))),
+        h('span', { class: 'bgp-h' }, t('box.bgColors')),
+        h('div', { class: 'bgp-pals' }, Object.entries(B.PALETTES).map(([k, [c1, c2]]) => h('button', { class: 'bgp-pal' + (k === palette ? ' on' : ''), type: 'button', tip: t('box.pal.' + k), 'aria-label': t('box.pal.' + k),
+          style: { background: `linear-gradient(135deg, ${c1} 0 45%, ${c2} 55% 100%)` }, onClick: () => { palette = k; host.replaceChildren(draw(close)); } }))),
+        btn({ icon: 'check', label: t('box.bgUse'), variant: 'primary', onClick: () => { B.setBg(i, id); DK.audio.sfx('select'); close(); refresh(); } }));
+    };
+    DK.ui.modal({ title: t('box.bgTitle'), icon: 'image', cls: 'box-bg-modal', size: 'wide', closeX: true, content: (close) => { host.replaceChildren(draw(close)); return host; } });
   }
 
   DK.screens.register('team', {
@@ -139,7 +165,7 @@
           // v5.33: intercambiar un daskai con otro jugador (fuera de las expediciones)
           inExp ? null : btn({ icon: 'swap', label: t('trade.title'), iconOnly: true, size: 'sm', variant: 'ghost', onClick: () => { const m = V.tradeDialog(); if (m) m.promise.then(() => refresh()); } }),
           // v5.50: vestidor de accesorios
-          btn({ icon: 'sparkles', label: t('acc.title'), iconOnly: true, size: 'sm', variant: DK.accShop && DK.accShop.fresh() ? 'tone' : 'ghost', onClick: () => V.accessories({ uid: active[0] && active[0].uid }).promise.then(() => refresh()) }),
+          btn({ icon: 'hanger', label: t('acc.title'), iconOnly: true, size: 'sm', variant: DK.accShop && DK.accShop.fresh() ? 'tone' : 'ghost', onClick: () => V.accessories({ uid: active[0] && active[0].uid }).promise.then(() => refresh()) }),
           btn({ icon: 'flask', label: t('heal.button'), iconOnly: true, size: 'sm', variant: 'ghost', onClick: async () => { if (await V.healDialog(active)) refresh(); } })),
         h('div', { class: 'party-list' }, partySlots),
         h('p', { class: 'party-hint muted small' }, DK.icon('grip', 13), ' ', t(inExp ? 'box.dragHintExp' : 'box.dragHint')));

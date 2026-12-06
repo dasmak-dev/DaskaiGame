@@ -167,7 +167,7 @@
                 h('span', { class: 'ep2-k' }, DK.icon(sIcon(k), 13), sName(k)),
                 h('span', { class: 'ep2-from' }, x.from), DK.icon('next', 11), h('b', { class: 'ep2-val' }, x.to),
                 h('span', { class: 'ep2-d' }, (x.diff > 0 ? '+' : '') + x.diff)))) : null,
-              btn({ icon: 'gem', label: e ? t('gear.swapHere') : t('gear.equipHere'), size: 'sm', variant: e ? 'tone' : 'primary', disabled: hasIt, cls: 'ep2-go',
+              btn({ label: e ? t('gear.swapHere') : t('gear.equipHere'), size: 'sm', variant: e ? 'tone' : 'primary', disabled: hasIt, cls: 'ep2-go',
                 onClick: () => { DK.gear.equip(d, slot, p.uid); DK.audio.sfx('thud'); DK.ui.toast(t('equip.done', { name: DK.daskai.name(d), item: name }), { icon: 'gem', kind: 'good' }); close(true); } }));
           });
           return h('div', { class: 'ep-item open' }, head, h('div', { class: 'ep2-slots' }, slots));

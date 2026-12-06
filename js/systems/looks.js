@@ -1033,7 +1033,13 @@
     return list.sort((a, b) => ord.indexOf(accSlot(a)) - ord.indexOf(accSlot(b)));
   }
   function accSvg(ind, P, layer, isFinal) {
-    return shownAcc(ind, isFinal).map((a) => finalSvg(a === ind.final ? ind : Object.assign({}, ind, { final: a }), P, layer)).join('');
+    return shownAcc(ind, isFinal).map((a, i) => {
+      const svg = finalSvg(a === ind.final ? ind : Object.assign({}, ind, { final: a }), P, layer);
+      const tint = ind.ah && ind.ah[a]; // v5.52: color elegido (giro de tono en grados, o -1 = plateado)
+      if (!svg || !tint) return svg;
+      const fid = `ah${P.id}_${layer[0]}${i}`, fx = tint === -1 ? '<feColorMatrix type="saturate" values="0.12"/><feComponentTransfer><feFuncR type="linear" slope="1.15"/><feFuncG type="linear" slope="1.15"/><feFuncB type="linear" slope="1.2"/></feComponentTransfer>' : `<feColorMatrix type="hueRotate" values="${tint | 0}"/>`;
+      return `<filter id="${fid}" color-interpolation-filters="sRGB">${fx}</filter><g filter="url(#${fid})">${svg}</g>`;
+    }).join('');
   }
   function finalSvg(ind, P, layer) {
     const { cx, cy, W, H, dk, skin, top } = P;
@@ -1628,6 +1634,10 @@
       case 'ears': vb = sq(cx - W * 0.12, cy - H * 0.92, W * 2.3); break;
       case 'legs': vb = sq(cx, groundY - 12, W * 2.6); break;
       case 'mark': vb = sq(cx + W * 0.25, cy - H * 0.2, W * 1.3); break;
+      // v5.51: iconos de accesorios (encuadre según el hueco)
+      case 'acc-head': vb = sq(cx - W * 0.15, cy - H * 1.15, Math.max(W * 2.5, 34)); break;
+      case 'acc-face': vb = sq(fx, ey, Math.max(er * 6.8, 26)); break;
+      case 'acc-neck': vb = sq(cx - W * 0.05, cy + H * 0.05, Math.max(W * 2.3, 30)); break;
       case 'full': { const side = Math.max(W, H) * 2.9; vb = [74 - side / 2, groundY + 6 - side, side, side]; break; }
       default: {
         // v4.58: centrado en vertical según lo que ocupa de verdad (antes iba pegado abajo y en
@@ -1706,7 +1716,9 @@
     const ev = look && look.ev && FEST_POOL[look.ev] ? look.ev : null; // v5.49: daskai de un festival
     const acc = look && Array.isArray(look.acc) ? look.acc.filter((a, i, all) => accSlot(a) && all.findIndex((b) => accSlot(b) === accSlot(a)) === i).slice(0, 4) : []; // v5.50
     const nn = !!(look && look.nn);
-    const key = root + ':' + seed + (h2 ? ':' + h2 : '') + (ev ? ':' + ev : '') + (acc.length ? ':a' + acc.join(',') : '') + (nn ? ':nn' : '');
+    const ah = look && look.ah && typeof look.ah === 'object' ? Object.fromEntries(Object.entries(look.ah).filter(([k, v]) => accSlot(k) && Number.isFinite(+v) && +v !== 0).map(([k, v]) => [k, +v])) : null; // v5.52: colores
+    const ahKey = ah && Object.keys(ah).length ? ':h' + Object.keys(ah).sort().map((k) => k + ah[k]).join(',') : '';
+    const key = root + ':' + seed + (h2 ? ':' + h2 : '') + (ev ? ':' + ev : '') + (acc.length ? ':a' + acc.join(',') : '') + (nn ? ':nn' : '') + ahKey;
     if (indCache.has(key)) return indCache.get(key);
     const r = roll(sp.house || 'luz', seed);
     // La especie fija su cola y, en algunas, el cuerpo (fantasmas, serpientes sin patas)
@@ -1725,6 +1737,7 @@
     // v5.50: el de nacimiento se quita (nn) o queda tapado si hay otro accesorio puesto en su hueco
     if (nn) { r.final = 'none'; r.fest = null; }
     if (acc.length) { const taken = new Set(acc.map(accSlot)); if (r.final && r.final !== 'none' && taken.has(accSlot(r.final))) { r.final = 'none'; r.fest = null; } r.accs = acc; }
+    if (ahKey) r.ah = ah;
     const out = h2 ? withHouse2(r, h2) : r;
     if (indCache.size > 600) indCache.clear();
     indCache.set(key, out);
@@ -1766,7 +1779,7 @@
   /** Aspecto de un daskai (las partidas antiguas: sale fijo de su uid). */
   function lookOf(d, form) {
     if (!d) return null;
-    if (d.boss || d.legendary) { const b = d.house2 ? { h2: d.house2, boss: 1 } : { boss: 1 }; if (d.look && d.look.ev) b.ev = d.look.ev; if (d.look && d.look.acc) b.acc = d.look.acc; if (d.look && d.look.nn) b.nn = 1; return b; } // (v5.49: el jefe del festival, con su adorno) // v5.18: un legendario que se une se ve como cuando lo venciste // v4.71: jefe de doble casa → su aspecto típico con los colores de las dos · v5.12: imponente
+    if (d.boss || d.legendary) { const b = d.house2 ? { h2: d.house2, boss: 1 } : { boss: 1 }; if (d.look && d.look.ev) b.ev = d.look.ev; if (d.look && d.look.acc) b.acc = d.look.acc; if (d.look && d.look.nn) b.nn = 1; if (d.look && d.look.ah) b.ah = d.look.ah; return b; } // (v5.49: el jefe del festival, con su adorno) // v5.18: un legendario que se une se ve como cuando lo venciste // v4.71: jefe de doble casa → su aspecto típico con los colores de las dos · v5.12: imponente
     if (!d.look) d.look = { s: hash('uid:' + (d.uid || d.species)) };
     // Con formas (v4.51) la etapa del dibujo sale de su forma, no de la especie
     const v = DK.daskai && DK.daskai.visual ? DK.daskai.visual(d, form) : null;
@@ -1776,6 +1789,7 @@
     if (d.look.ev) out.ev = d.look.ev; // v5.49: adorno de un festival
     if (d.look.acc && d.look.acc.length) out.acc = d.look.acc.slice(0, 4); // v5.50: accesorios puestos
     if (d.look.nn) out.nn = 1; // v5.50: le quitaron el de nacimiento
+    if (d.look.ah && Object.keys(d.look.ah).length) out.ah = d.look.ah; // v5.52: colores de los accesorios
     return d.house2 ? Object.assign({}, out, { h2: d.house2 }) : out;
   }
   /**
@@ -1814,7 +1828,7 @@
   /* ---------- Pixel art (bordes duros, pocos colores, contorno) ---------- */
   const PAD = 0.25, PIX_H = 64, PIX_W = Math.round(PIX_H * (1 + PAD * 2)), LEVELS = 8;
   const pxCache = new Map(), pxPending = new Map();
-  const pxKey = (sid, look, shiny, blink) => sid + ':' + (look && look.s != null ? look.s : 't') + (look && look.h2 ? '/' + look.h2 : '') + (look && look.boss ? 'B' : '') + (look && look.ev ? 'E' + look.ev : '') + (look && look.acc && look.acc.length ? 'A' + look.acc.join(',') : '') + (look && look.nn ? 'N' : '') + (look && look.tot ? 'T' + look.tot : '') + (look && look.st != null ? '@' + look.st + (look.fin ? 'f' : '') : '') + (shiny ? '*' : '') + (blink ? '~' : '');
+  const pxKey = (sid, look, shiny, blink) => sid + ':' + (look && look.s != null ? look.s : 't') + (look && look.h2 ? '/' + look.h2 : '') + (look && look.boss ? 'B' : '') + (look && look.ev ? 'E' + look.ev : '') + (look && look.acc && look.acc.length ? 'A' + look.acc.join(',') : '') + (look && look.nn ? 'N' : '') + (look && look.ah ? 'H' + Object.keys(look.ah).sort().map((k) => k + look.ah[k]).join(',') : '') + (look && look.tot ? 'T' + look.tot : '') + (look && look.st != null ? '@' + look.st + (look.fin ? 'f' : '') : '') + (shiny ? '*' : '') + (blink ? '~' : '');
   function pixelCached(sid, look, { shiny = false, blink = false } = {}) { return pxCache.get(pxKey(sid, look, shiny, blink)) || null; }
   function pixel(sid, look, { shiny = false, blink = false } = {}) {
     const key = pxKey(sid, look, shiny, blink);
@@ -1873,6 +1887,13 @@
   // Modelo neutro para dibujar un rasgo suelto
   const TEMPLATE = { hair: 'none', house: 'luz', seed: 1, skin: '#d9c3a5', size: 1, body: 'round', legs: 'stubby', eyes: 'big', mouth: 'w', ears: 'none', mark: 'none', final: 'none', eyeColor: '#1b1b2f', eyeScale: 1, earScale: 1, armScale: 1, winged: false, wingStage: 2, cheeks: true, furAmt: 0.5, wob: 1, lean: 0 };
   const iconCache = new Map();
+  /** v5.51: icono de un accesorio: puesto en un daskai neutro, encuadrado en su hueco (las alas y auras, entero). */
+  function accIcon(id, hue = 0) {
+    const ck = 'acc|' + id + '|' + hue; if (iconCache.has(ck)) return iconCache.get(ck);
+    const slot = accSlot(id), focus = slot === 'head' ? 'acc-head' : slot === 'face' ? 'acc-face' : slot === 'neck' ? 'acc-neck' : 'full';
+    const out = draw(Object.assign({}, TEMPLATE, { final: id, eyes: 'big', mouth: 'w', cheeks: true }, hue ? { ah: { [id]: hue } } : null), 3, { focus, plain: true, final: true });
+    iconCache.set(ck, out); return out;
+  }
   /** Icono (SVG) de un rasgo. o.house/o.skin para teñirlo como su dueño. */
   function icon(cat, key, o = {}) {
     const ck = [cat, key, o.house, o.skin].join('|');
@@ -1982,7 +2003,7 @@
   DK.looks = {
     image, paint,
     rarityScore, isFresh, freshCount, clearFresh,
-    natural, accSlot, svg, pixel, pixelCached, canBlink, ind, regalia, stageOf, lineOf, rootOf, rollLook, of: lookOf, see, seenOf, traitSeen, collection, traits, icon, label,
+    natural, accSlot, accIcon, svg, pixel, pixelCached, canBlink, ind, regalia, stageOf, lineOf, rootOf, rollLook, of: lookOf, see, seenOf, traitSeen, collection, traits, icon, label,
     typical: (sid) => ind(sid, null), houses: HOUSES, rng, catIcon: CAT_ICON, allKeys, draw, hash,
     /** Para pruebas: genera el aspecto de una casa con una semilla. */
     roll,

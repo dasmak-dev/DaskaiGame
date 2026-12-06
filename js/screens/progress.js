@@ -54,7 +54,7 @@
   /* ---------- Senda del aventurero ---------- */
   /** Icono y texto de un premio de la senda. */
   function rewardView(r) {
-    if (r.acc && DK.acc) return { icon: 'sparkles', text: t('acc.passReward', { name: DK.acc.name(r.acc) }) + (r.coins ? ' + ' + t('pass.coins', { n: r.coins.toLocaleString(DK.i18n.lang) }) : ''), cls: 'cosmetic acc', acc: r.acc };
+    if (r.acc && DK.acc) return { icon: 'hanger', text: t('acc.passReward', { name: DK.acc.name(r.acc) }) + (r.coins ? ' + ' + t('pass.coins', { n: r.coins.toLocaleString(DK.i18n.lang) }) : ''), cls: 'cosmetic acc', acc: r.acc };
     if (r.frame) return { icon: 'sparkle', text: t('profile.frame.' + r.frame) + (r.title ? ' · ' + t('pass.titles.' + r.title) : ''), cls: 'cosmetic', frame: r.frame };
     if (r.title) return { icon: 'award', text: t('pass.titleReward', { name: t('pass.titles.' + r.title) }), cls: 'cosmetic' };
     if (r.rune) return { icon: 'rune', text: r.rune === 'random' ? t('pass.runeRandom', { n: r.n || 1 }) : t('rune.' + r.rune + '.name'), cls: 'rune', rune: r.rune };
@@ -137,7 +137,7 @@
           // Lo que da: monedas, puntos de senda y su título
           h('div', { class: 'chips ach-rewards' },
             h('span', { class: 'chip' }, DK.icon('coin', 12), secret ? '?' : def.reward),
-            def.acc && !secret ? h('span', { class: 'chip acc-chip', tip: t('acc.rewardTip') }, DK.icon('sparkles', 12), DK.acc.name(def.acc)) : null,
+            def.acc && !secret ? h('span', { class: 'chip acc-chip', tip: t('acc.rewardTip') }, DK.icon('hanger', 12), DK.acc.name(def.acc)) : null,
             h('span', { class: 'chip pass-chip' }, DK.icon('award', 12), t('pass.points', { n: DK.achievements.passPoints(def) })),
             secret ? null : h('span', { class: 'chip title-chip', tip: t('achievements.titleTip') }, DK.icon('tag', 12), t('achievements.titleReward', { name: DK.achievements.name(def) })))));
     };

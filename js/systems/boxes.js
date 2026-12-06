@@ -17,6 +17,18 @@
   const SIZE = 30, MAX = 16, START = 2;
   // Fondos extra (además de los de cada zona)
   const EXTRA = { noche: ['#6366f1', '#0f172a'], nieve: ['#e0f2fe', '#64748b'], arena: ['#fde68a', '#a16207'], cristal: ['#f0abfc', '#6d28d9'], lava: ['#fb923c', '#7f1d1d'] };
+  // v5.51: fondos con motivo (DK.pix.pattern) y fondos a medida: «x:motivo:paleta»
+  const THEMES = {
+    galaxia: ['stars', ['#c4b5fd', '#1e1b4b']], cielo: ['clouds', ['#bae6fd', '#3b82f6']], oceano: ['waves', ['#67e8f9', '#0e7490']], madera: ['planks', ['#fcd34d', '#78350f']],
+    baldosas: ['tiles', ['#e2e8f0', '#475569']], tablero: ['checker', ['#f5f5f4', '#44403c']], lunares: ['dots', ['#fbcfe8', '#9d174d']], corazones: ['hearts', ['#fb7185', '#881337']],
+    sakura: ['petals', ['#fbcfe8', '#831843']], otono: ['leaves', ['#fdba74', '#7c2d12']], panal: ['hex', ['#fde047', '#854d0e']], ladrillo: ['bricks', ['#fca5a5', '#7f1d1d']],
+    rombos: ['diamonds', ['#a5b4fc', '#312e81']], ventisca: ['snow', ['#e0f2fe', '#1e3a8a']],
+  };
+  const PATTERNS = ['terrain', 'stars', 'clouds', 'waves', 'planks', 'tiles', 'checker', 'dots', 'hearts', 'petals', 'leaves', 'hex', 'bricks', 'diamonds', 'snow'];
+  const PALETTES = {
+    rosa: ['#fbcfe8', '#9d174d'], carmesi: ['#fca5a5', '#7f1d1d'], naranja: ['#fdba74', '#9a3412'], oro: ['#fde68a', '#854d0e'], lima: ['#d9f99d', '#3f6212'], bosque: ['#86efac', '#14532d'],
+    menta: ['#99f6e4', '#115e59'], cielo: ['#bae6fd', '#1d4ed8'], oceano: ['#67e8f9', '#155e75'], lavanda: ['#ddd6fe', '#5b21b6'], noche: ['#a5b4fc', '#1e1b4b'], piedra: ['#e7e5e4', '#44403c'],
+  };
 
   const st = () => {
     const s = DK.store.state;
@@ -44,9 +56,21 @@
       const out = {};
       Object.values(DK.data.zones).forEach((z) => (out[z.id] = { colors: z.colors, label: z.name }));
       Object.entries(EXTRA).forEach(([id, colors]) => (out[id] = { colors, label: DK.t('box.bgName.' + id) }));
+      Object.entries(THEMES).forEach(([id, [pattern, colors]]) => (out[id] = { colors, pattern, label: DK.t('box.bgName.' + id), theme: true }));
       return out;
     },
-    colors(bg) { const all = this.backgrounds(); return (all[bg] || Object.values(all)[0]).colors; },
+    PATTERNS, PALETTES,
+    /** v5.51: fondo a medida → { pattern, palette } o null */
+    parseCustom(bg) { const m = /^x:([a-z]+):([a-z]+)$/.exec(String(bg || '')); return m && PATTERNS.includes(m[1]) && PALETTES[m[2]] ? { pattern: m[1], palette: m[2] } : null; },
+    custom(pattern, palette) { return `x:${pattern}:${palette}`; },
+    /** Colores y motivo de un fondo (de zona, temático o a medida). */
+    look(bg) {
+      const c = this.parseCustom(bg); if (c) return { colors: PALETTES[c.palette], pattern: c.pattern };
+      const all = this.backgrounds(), o = all[bg] || Object.values(all)[0]; return { colors: o.colors, pattern: o.pattern || 'terrain' };
+    },
+    /** Imagen (tesela) del fondo. */
+    image(bg) { const L = this.look(bg); return L.pattern === 'terrain' ? DK.pix.terrain(L.colors, 'box-' + bg) : DK.pix.pattern(L.pattern, L.colors); },
+    colors(bg) { return this.look(bg).colors; },
     /** ¿Cuántos daskai hay en una caja? */
     count(i = this.cur()) { return this.box(i).slots.filter(Boolean).length; },
 
@@ -117,7 +141,7 @@
     },
 
     rename(i, name) { this.box(i).name = String(name || '').trim().slice(0, 24); DK.store.save(); },
-    setBg(i, bg) { if (this.backgrounds()[bg]) { this.box(i).bg = bg; DK.store.save(); } },
+    setBg(i, bg) { if (this.backgrounds()[bg] || this.parseCustom(bg)) { this.box(i).bg = bg; DK.store.save(); } },
     /** Caja nueva (al final). Devuelve su índice o -1 si ya hay el máximo. */
     add() { const list = st().list; if (list.length >= MAX) return -1; list.push(newBox(list.length)); st().cur = list.length - 1; DK.store.save(); return list.length - 1; },
     /** Ordena una caja (los vacíos al final). by: 'level' | 'house' | 'name' | 'species' */

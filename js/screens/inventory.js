@@ -370,7 +370,7 @@
     const x = DK.gear.find(p.uid), wornBy = x && x.where === 'equip' ? x.d : null;
     const blocks = [V.gearTip(p)];
     blocks.push(h('div', { class: 'gear-actions' },
-      btn({ icon: 'gem', label: t('gear.equipOnBtn'), variant: 'primary', onClick: async () => { if (await V.equipPicker(p.uid)) refresh(); } }),
+      btn({ label: t('gear.equipOnBtn'), variant: 'primary', onClick: async () => { if (await V.equipPicker(p.uid)) refresh(); } }),
       exp ? null : btn({ icon: 'anvil', label: t('gear.toForgeLong'), variant: 'tone', onClick: () => DK.router.reset('craft', { tab: 'forge', fp: p.uid }) }),
       // v4.84: bloquear (no se puede desguazar)
       exp ? null : btn({ icon: 'lock', label: t(p.lk ? 'gear.unlock' : 'gear.lock'), variant: p.lk ? 'tone' : 'ghost', tip: t('gear.lockTip'), onClick: () => { DK.gear.toggleLock(p.uid); refresh(); } })));

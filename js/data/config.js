@@ -388,6 +388,14 @@
     expShare: 0.3,        // % de experiencia para los demás daskai del equipo (no debilitados)
     // v5.33: tabla global (Supabase). URL del proyecto y su clave PÚBLICA «anon» (se pueden ver en el navegador: es normal).
     // Vacío = sin tabla global. Ver docs/ONLINE-SUPABASE.md
+    // v5.51: precios de la tienda de accesorios (se pueden cambiar desde el panel → Balance OTA → «Tienda de accesorios»).
+    // Los normales (y los especiales) se pagan con monedas; los de festival con emblemas y, si se quiere, también monedas.
+    // strip = monedas por quitarle a un daskai el accesorio de nacimiento cuando aún no se ve.
+    accShop: {
+      coins: { comun: 500, raro: 1200, epico: 3000, legendario: 7000 },
+      event: { emblems: { comun: 2, raro: 3, epico: 5, legendario: 8 }, coins: { comun: 0, raro: 0, epico: 0, legendario: 0 } },
+      strip: { comun: 300, raro: 600, epico: 1200, legendario: 2500 },
+    },
     online: { supabaseUrl: 'https://jignfkkbcbbsmxhaomix.supabase.co', supabaseKey: 'sb_publishable_tCsNhLhj-t08_RgposmbIg_K-AR-L4s' },
     captureEnabled: false,         // vincular en combate (con cristales): desactivado por ahora; los daskai se consiguen en los nodos de reclutas
     captureOnlyInExpedition: true, // los cristales de vínculo sólo funcionan en expediciones

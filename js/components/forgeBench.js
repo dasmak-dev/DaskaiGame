@@ -333,7 +333,7 @@
       cur.d ? h('p', { class: 'fb-worn small' }, V.dSprite(cur.d, { size: 22 }), t('gear.bench.worn', { name: DK.daskai.name(cur.d) })) : null,
       slotsBar, tip, p.affixes.length ? selLine : null,
       confirmBox,
-      h('div', { class: 'gear-actions' }, btn({ icon: 'gem', label: t('gear.equipOnBtn'), size: 'sm', variant: 'ghost', onClick: async () => { if (await V.equipPicker(p.uid)) refresh(); } }),
+      h('div', { class: 'gear-actions' }, btn({ label: t('gear.equipOnBtn'), size: 'sm', variant: 'ghost', onClick: async () => { if (await V.equipPicker(p.uid)) refresh(); } }),
         btn({ icon: 'lock', label: t(p.lk ? 'gear.unlock' : 'gear.lock'), size: 'sm', variant: p.lk ? 'tone' : 'ghost', cls: 'fb-lockbtn', tip: t('gear.lockTip'),
           onClick: () => { const on = DK.gear.toggleLock(p.uid); toast(t(on ? 'gear.lockedOn' : 'gear.lockedOff', { name: DK.gear.name(p) }), { icon: 'lock' }); refresh(); } })),
       narrow ? stonesCol : null, // en el móvil, las piedras justo debajo de la pieza

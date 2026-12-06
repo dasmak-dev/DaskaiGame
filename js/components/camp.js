@@ -98,6 +98,83 @@
     for (let i = 0; i < 6; i++) { g.fillStyle = mix(c1, '#ffffff', 0.4); px(Math.floor(rnd() * S), Math.floor(rnd() * S), 1, 1); }
     return (terrainCache[key] = cv.toDataURL());
   };
+  /**
+   * v5.51: fondos con motivo para las cajas (tesela de 96 px en pixel art que encaja por los bordes).
+   * kind: terrain · stars · waves · planks · tiles · checker · dots · hearts · petals · leaves · clouds · hex · bricks · diamonds · snow
+   */
+  const patternCache = {};
+  DK.pix.pattern = (kind, colors) => {
+    if (!kind || kind === 'terrain') return DK.pix.terrain(colors, 'p');
+    const key = kind + '|' + colors.join('|');
+    if (patternCache[key]) return patternCache[key];
+    const S = 96, cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    const g = cv.getContext('2d'); if (!g) return '';
+    const hex = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16));
+    const mix = (a, b, k) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v * (1 - k) + B[i] * k)).join(',')})`; };
+    const px = (x, y, w = 1, hh = 1) => { x = ((Math.floor(x) % S) + S) % S; y = ((Math.floor(y) % S) + S) % S; for (const ox of [0, -S]) for (const oy of [0, -S]) g.fillRect(x + ox, y + oy, w, hh); };
+    const rnd = DK.util.seeded('pat-' + key);
+    const [c1, c2] = colors, base = mix(c2, '#0b1020', 0.45), dark = mix(c2, '#0b1020', 0.62), lite = mix(c2, c1, 0.35), hi = mix(c1, '#ffffff', 0.25);
+    const fill = (c) => { g.fillStyle = c; g.fillRect(0, 0, S, S); };
+    const sprite = (rows, x, y, col) => { g.fillStyle = col; rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '#') px(x + i, y + j); })); };
+    const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+    const PETAL = ['.##.', '####', '.###', '..#.'];
+    const LEAF = ['..##', '.###', '###.', '##..', '#...'];
+    const FLAKE = ['..#..', '#.#.#', '.###.', '#.#.#', '..#..'];
+    switch (kind) {
+      case 'stars': fill(mix(c2, '#05060f', 0.6));
+        for (let i = 0; i < 26; i++) { g.fillStyle = mix(c2, '#05060f', 0.35 + rnd() * 0.2); px(rnd() * S, rnd() * S, 3, 3); }
+        for (let i = 0; i < 60; i++) { g.fillStyle = rnd() < 0.3 ? hi : mix(c1, '#ffffff', 0.6); px(rnd() * S, rnd() * S); }
+        for (let i = 0; i < 5; i++) { const x = rnd() * S, y = rnd() * S; g.fillStyle = '#fff'; px(x, y); g.fillStyle = mix(c1, '#ffffff', 0.5); px(x - 1, y); px(x + 1, y); px(x, y - 1); px(x, y + 1); }
+        break;
+      case 'waves': fill(base);
+        for (let row = 0; row < 8; row++) { const y0 = row * 12; g.fillStyle = row % 2 ? dark : lite;
+          for (let x = 0; x < S; x++) { const y = y0 + Math.round(Math.sin((x / S) * Math.PI * 4) * 2.5); px(x, y, 1, 2); } }
+        for (let i = 0; i < 14; i++) { g.fillStyle = hi; px(rnd() * S, rnd() * S, 2, 1); }
+        break;
+      case 'planks': fill(base);
+        for (let row = 0; row < 6; row++) { const y = row * 16; g.fillStyle = dark; px(0, y, S, 1);
+          const off = (row % 2) * 32; g.fillStyle = dark; for (let k = 0; k < 3; k++) px(off + k * 48, y, 1, 16);
+          g.fillStyle = lite; for (let k = 0; k < 4; k++) px(rnd() * S, y + 3 + rnd() * 10, 6 + rnd() * 10, 1);
+          g.fillStyle = dark; px(rnd() * S, y + 6 + rnd() * 6, 2, 2); }
+        break;
+      case 'tiles': fill(dark);
+        for (let y = 0; y < S; y += 24) for (let x = 0; x < S; x += 24) { g.fillStyle = (x + y) % 48 ? base : mix(c2, c1, 0.15); px(x + 1, y + 1, 22, 22); g.fillStyle = lite; px(x + 1, y + 1, 22, 1); px(x + 1, y + 1, 1, 22); g.fillStyle = mix(c2, '#0b1020', 0.7); px(x + 1, y + 22, 22, 1); }
+        break;
+      case 'checker': for (let y = 0; y < S; y += 16) for (let x = 0; x < S; x += 16) { g.fillStyle = ((x + y) / 16) % 2 ? base : lite; px(x, y, 16, 16); }
+        break;
+      case 'dots': fill(base); g.fillStyle = lite;
+        for (let y = 0; y < S; y += 16) for (let x = (y / 16) % 2 ? 8 : 0; x < S; x += 16) { px(x + 5, y + 6, 4, 2); px(x + 6, y + 5, 2, 4); }
+        break;
+      case 'hearts': fill(base);
+        for (let y = 0; y < S; y += 24) for (let x = (y / 24) % 2 ? 12 : 0; x < S; x += 24) sprite(HEART, x + 8, y + 9, mix(c1, '#ffffff', 0.1));
+        break;
+      case 'petals': fill(base);
+        for (let i = 0; i < 18; i++) sprite(PETAL, rnd() * S, rnd() * S, rnd() < 0.5 ? hi : lite);
+        break;
+      case 'leaves': fill(base);
+        for (let i = 0; i < 16; i++) sprite(LEAF, rnd() * S, rnd() * S, [mix(c1, '#f97316', 0.4), mix(c1, '#facc15', 0.4), lite][i % 3]);
+        break;
+      case 'clouds': fill(mix(c1, c2, 0.55));
+        for (let i = 0; i < 5; i++) { const x = rnd() * S, y = rnd() * S; g.fillStyle = mix(c1, '#ffffff', 0.55); px(x, y, 18, 4); px(x + 3, y - 3, 10, 3); px(x + 6, y - 5, 6, 2); g.fillStyle = mix(c1, '#ffffff', 0.3); px(x, y + 3, 18, 1); }
+        break;
+      case 'hex': fill(base); g.fillStyle = lite;
+        for (let row = 0; row < 8; row++) for (let col = 0; col < 4; col++) { const x = col * 24 + (row % 2) * 12, y = row * 12; px(x + 4, y, 8, 1); px(x + 4, y + 10, 8, 1); px(x + 2, y + 1, 1, 4); px(x + 13, y + 1, 1, 4); px(x + 2, y + 5, 1, 4); px(x + 13, y + 5, 1, 4); }
+        break;
+      case 'bricks': fill(dark);
+        for (let row = 0; row < 8; row++) { const y = row * 12, off = (row % 2) * 12; for (let x = -12; x < S; x += 24) { g.fillStyle = rnd() < 0.3 ? lite : base; px(x + off + 1, y + 1, 22, 10); g.fillStyle = mix(c1, c2, 0.5); px(x + off + 1, y + 1, 22, 1); } }
+        break;
+      case 'diamonds': fill(base);
+        for (let y = 0; y < S; y += 24) for (let x = 0; x < S; x += 24) { g.fillStyle = ((x + y) / 24) % 2 ? lite : dark; for (let k = 0; k < 12; k++) px(x + 12 - k, y + k, k * 2, 1), px(x + 12 - (11 - k), y + 12 + k, (11 - k) * 2, 1); }
+        g.fillStyle = hi; for (let y = 0; y < S; y += 4) px(y, y); for (let y = 0; y < S; y += 4) px(S - y, y);
+        break;
+      case 'snow': fill(mix(c2, '#0b1020', 0.3));
+        for (let i = 0; i < 10; i++) sprite(FLAKE, rnd() * S, rnd() * S, mix(c1, '#ffffff', 0.6));
+        for (let i = 0; i < 40; i++) { g.fillStyle = '#ffffff'; px(rnd() * S, rnd() * S); }
+        break;
+      default: return DK.pix.terrain(colors, 'p');
+    }
+    return (patternCache[key] = cv.toDataURL());
+  };
 
   /* ---------------- Dibujos ---------------- */
   const WOOD = '#8b5a2b', WOOD_D = '#5c3a1c', WOOD_L = '#b07a43', OUT = '#2a1a10';
