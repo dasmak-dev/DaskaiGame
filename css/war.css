@@ -267,3 +267,17 @@ button.wt-li { cursor: pointer; }
 .fest-prize > svg { color: #7dd3fc; flex: none; }
 .fest-prize small { display: block; opacity: .8; }
 :root[data-theme="light"] .fest-prize { color: #0c4a6e; background: rgba(56,189,248,.12); }
+/* v5.50: colores de cada festival */
+.fest-card.fest-amor { background: radial-gradient(ellipse at 20% 0%, rgba(251,113,133,.35), transparent 55%), linear-gradient(170deg, #4c0f24, #1f0a14 70%); border-color: rgba(251,113,133,.4); }
+.fest-card.fest-pascua { background: radial-gradient(ellipse at 20% 0%, rgba(190,242,100,.3), transparent 55%), linear-gradient(170deg, #1f3b2a, #12201a 70%); border-color: rgba(190,242,100,.35); }
+.fest-card.fest-verano { background: radial-gradient(ellipse at 20% 0%, rgba(253,224,71,.35), transparent 55%), linear-gradient(170deg, #0e4a5c, #0a2633 70%); border-color: rgba(253,224,71,.4); }
+.fest-card.fest-halloween { background: radial-gradient(ellipse at 20% 0%, rgba(249,115,22,.35), transparent 55%), linear-gradient(170deg, #2e1442, #140a1f 70%); border-color: rgba(249,115,22,.4); }
+.fest-card:not(.fest-invierno) .fest-snow { display: none; }
+.fest-card.fest-amor .fest-go { background: linear-gradient(180deg, #fb7185, #be123c); box-shadow: 0 4px 14px rgba(190,18,60,.4); }
+.fest-card.fest-pascua .fest-go { background: linear-gradient(180deg, #84cc16, #4d7c0f); box-shadow: 0 4px 14px rgba(77,124,15,.4); }
+.fest-card.fest-verano .fest-go { background: linear-gradient(180deg, #fbbf24, #d97706); box-shadow: 0 4px 14px rgba(217,119,6,.4); }
+.fest-card.fest-halloween .fest-go { background: linear-gradient(180deg, #f97316, #c2410c); box-shadow: 0 4px 14px rgba(194,65,12,.4); }
+.fest-card.fest-amor .fest-kick, .fest-card.fest-amor .fest-r .icon { color: #fda4af; }
+.fest-card.fest-pascua .fest-kick, .fest-card.fest-pascua .fest-r .icon { color: #bef264; }
+.fest-card.fest-verano .fest-kick, .fest-card.fest-verano .fest-r .icon { color: #fde047; }
+.fest-card.fest-halloween .fest-kick, .fest-card.fest-halloween .fest-r .icon { color: #fdba74; }

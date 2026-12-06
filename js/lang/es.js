@@ -524,11 +524,53 @@ DK.i18n.register('es', {
     why: { none: 'Elige un daskai', expedition: 'No se puede intercambiar durante una expedición.', temp: 'Es un recluta temporal de la expedición.', locked: 'Está bloqueado: desbloquéalo para cambiarlo.', training: 'Está de exploración.' },
   },
   // v5.33: tabla global del Averno (Supabase)
+  // v5.50: accesorios (vestidor y tienda)
+  acc: {
+    title: 'Accesorios', wardrobe: 'Vestidor', shop: 'Tienda', hubDesc: 'Viste a tus daskai: tienda nueva cada día a las 21:00',
+    emblemsTip: 'Emblemas: la tienda de accesorios se paga con ellos', noDaskai: 'No tienes daskai a los que vestir',
+    slot: { head: 'Cabeza', face: 'Cara', neck: 'Cuello', back: 'Espalda' },
+    rarity: { comun: 'Común', raro: 'Raro', epico: 'Épico', legendario: 'Legendario' },
+    empty: 'Vacío', natural: 'De nacimiento', naturalHidden: 'De nacimiento (aún no se ve)',
+    natTip: 'Lo trae de nacimiento. Puedes quitárselo gratis y guardarlo para otro daskai.',
+    natHiddenTip: 'Lo trae de nacimiento, pero sólo se verá en su forma final. Quitárselo ahora cuesta monedas.',
+    covers: 'tapa: {name}', unequip: 'Quitar y guardar', stripFree: 'Quitar · gratis', stripCost: 'Quitar · {n}',
+    stripQ: '¿Quitar el de nacimiento?', stripPay: '{name} aún no se ve (sólo sale en su forma final). Quitárselo ahora cuesta {n} monedas y pasa a tu almacén.', stripOk: 'Pagar {n}',
+    stripped: '{name} guardado en tu almacén', noCoins: 'No tienes monedas suficientes',
+    storage: 'Tu almacén', storageN: '{n} accesorios', noneSlot: 'No tienes accesorios para la {slot}.', toShop: 'Ir a la tienda',
+    trying: 'Probando {name}', equip: 'Poner', toWardrobe: 'Ponérselo',
+    help: 'Cada daskai lleva hasta 4 accesorios, uno por hueco. Lo que le quitas vuelve a tu almacén para ponérselo a otro.',
+    newIn: 'Nueva tienda en {t}', leftH: '{h} h {m} min', leftM: '{m} min',
+    shopHi: 'Elige uno para probarlo', shopHint: 'Así le quedaría a tu daskai', onYour: 'en {name}',
+    eventSec: 'Del {name}', specialSec: 'Especiales', specialHint: 'Épicos y legendarios: cambian cada día',
+    todaySec: 'Hoy', owned: 'Tienes {n}', needEmblems: 'Te faltan {n} emblemas', bought: '¡{name} comprado! Está en tu almacén.',
+    err: { emblems: 'No tienes emblemas suficientes', gone: 'Ya no está a la venta' },
+    passReward: 'Accesorio: {name}', rewardTip: 'Este trofeo también da un accesorio',
+  },
   // v5.49: festivales de temporada
   fest: {
     kick: 'Festival', daysLeft: 'Quedan {n} días', go: 'Ir al festival', rewarded: 'Premio conseguido · {n} victorias',
     started: '¡Empieza el {name}! Dura {n} días: búscalo en Expediciones.', prize: 'Premio del {name}',
     prizeLine: '+{e} emblemas y {c} monedas', prizeRune: 'una runa mágica', prizeDeco: '{name} lleva ahora el adorno de invierno',
+    amor: {
+      name: 'Festival del amor', boss: 'Corazón Salvaje', sub: 'Rivales enamoradizos, a tu nivel (equipo nv. {n}). Los que reclutes se quedan con su corona de corazones, su lazo o sus gafas.',
+      chipTip: 'Festival del amor: rivales a tu nivel con adornos de San Valentín. Si vences al Corazón Salvaje por primera vez este año, ganas el premio.',
+      deco: 'Adorno', decoTip: 'Tu líder recibe un adorno de San Valentín para siempre.',
+    },
+    pascua: {
+      name: 'Festival de primavera', boss: 'Guardiana de los Huevos', sub: 'Rivales de primavera, a tu nivel (equipo nv. {n}). Los que reclutes se quedan con sus orejas de conejo, su cáscara o sus margaritas.',
+      chipTip: 'Festival de primavera (Pascua): rivales a tu nivel con adornos de temporada. Si vences a la Guardiana de los Huevos por primera vez este año, ganas el premio.',
+      deco: 'Adorno', decoTip: 'Tu líder recibe un adorno de primavera para siempre.',
+    },
+    verano: {
+      name: 'Festival de verano', boss: 'Reina de la Marea', sub: 'Rivales de playa, a tu nivel (equipo nv. {n}). Los que reclutes se quedan con su sombrero de paja, sus gafas de sol o su collar de flores.',
+      chipTip: 'Festival de verano: rivales a tu nivel con adornos de playa. Si vences a la Reina de la Marea por primera vez este año, ganas el premio.',
+      deco: 'Adorno', decoTip: 'Tu líder recibe un adorno de verano para siempre.',
+    },
+    halloween: {
+      name: 'Noche de Halloween', boss: 'Señor de las Calabazas', sub: 'Rivales disfrazados, a tu nivel (equipo nv. {n}). Los que reclutes se quedan con su sombrero de bruja, su calabaza o su antifaz.',
+      chipTip: 'Noche de Halloween: rivales a tu nivel disfrazados. Si vences al Señor de las Calabazas por primera vez este año, ganas el premio.',
+      deco: 'Disfraz', decoTip: 'Tu líder recibe un disfraz de Halloween para siempre.',
+    },
     invierno: {
       name: 'Festival de invierno', boss: 'Rey de la Ventisca', sub: 'Rivales abrigados para el frío, a tu nivel (equipo nv. {n}). Los que reclutes se quedan con su gorro, sus astas o su bufanda.',
       chipTip: 'Festival de invierno: rivales a tu nivel con adornos de temporada. Si vences al Rey de la Ventisca por primera vez este año, ganas el premio.',
@@ -1207,7 +1249,7 @@ DK.i18n.register('es', {
     ears: { cat: 'orejas de gato', bunny: 'orejas de conejo', bear: 'orejas de oso', droopy: 'orejas caídas', horns: 'cuernos', unicorn: 'cuerno único', antenna: 'antenas', crest: 'cresta', sprout: 'brote', fins: 'aletas', spikes: 'púas', tuft: 'tupé', none: 'lisa', antlers: 'astas', ram: 'cuernos de carnero', mushroom: 'sombrero de seta', flower: 'flor', mohawk: 'cresta punk', elf: 'orejas de elfo', mouse: 'orejas de ratón', headwings: 'alitas', trihorn: 'tres cuernos', lynx: 'orejas de lince', leafy: 'orejas de hoja', plume: 'pluma', devil: 'cuernecillos', bow: 'lazo', crystals: 'cristales' , curved: 'cuernos curvos', nubs: 'cuernecitos', feelers: 'antenas largas', fan: 'cresta de abanico', fox: 'orejas de zorro', owl: 'penachos de búho', gills: 'branquias', dish: 'orejas de antena', lop: 'orejas gachas', flameears: 'orejas de fuego', shellears: 'orejas de concha' },
     mark: { star: 'estrella', moon: 'luna', heart: 'corazón', spots: 'manchas', stripes: 'rayas', zigzag: 'zigzag', gem: 'gema', freckles: 'pecas', patch: 'parche en el ojo', band: 'franja', swirl: 'remolino', blaze: 'lucero', bolt: 'rayo', chevron: 'galones', ring: 'anillo', bloom: 'flor', triad: 'tres puntos', dapple: 'moteado', saddlemark: 'lomo oscuro', mask: 'antifaz', tribal: 'trazos tribales', socks: 'calcetines' },
     hair: { fringe: 'flequillo', curl: 'rizo', spiky: 'pinchos', ponytail: 'coleta', cheektufts: 'patillas', beard: 'perilla', bun: 'moño', afro: 'afro', swoop: 'tupé ladeado', braids: 'trenzas', quiff: 'copete' },
-    final: { mane: 'melena', crown: 'corona', halo: 'halo', aura: 'aura', gemstone: 'gema frontal', orbit: 'orbes en órbita', runes: 'runas flotantes', scarf: 'bufanda', thorns: 'corona de espinas', cape: 'capa', flowercrown: 'corona de flores', bandana: 'pañuelo', goggles: 'gafas de aviador', collar: 'collar de pinchos' , tophat: 'chistera', wizard: 'sombrero de mago', headphones: 'auriculares', bowtie: 'pajarita', beanie: 'gorro de lana', cap: 'gorra', pirate: 'sombrero pirata', propeller: 'gorro de hélice', necklace: 'collar de perlas', backpack: 'mochila', glasses: 'gafas redondas' , hood: 'capucha', bonehelm: 'yelmo de hueso', candles: 'velas negras', laurel: 'corona de laurel', eyepatch: 'parche', chain: 'cadena con calavera', bell: 'cascabel', sash: 'banda', lantern: 'farolillo', flower: 'flor en la oreja', viking: 'casco vikingo', chef: 'gorro de cocinero', bobbers: 'diadema de antenas', santa: 'gorro de invierno', reindeer: 'astas de reno', wscarf: 'bufanda de invierno' },
+    final: { mane: 'melena', crown: 'corona', halo: 'halo', aura: 'aura', gemstone: 'gema frontal', orbit: 'orbes en órbita', runes: 'runas flotantes', scarf: 'bufanda', thorns: 'corona de espinas', cape: 'capa', flowercrown: 'corona de flores', bandana: 'pañuelo', goggles: 'gafas de aviador', collar: 'collar de pinchos' , tophat: 'chistera', wizard: 'sombrero de mago', headphones: 'auriculares', bowtie: 'pajarita', beanie: 'gorro de lana', cap: 'gorra', pirate: 'sombrero pirata', propeller: 'gorro de hélice', necklace: 'collar de perlas', backpack: 'mochila', glasses: 'gafas redondas' , hood: 'capucha', bonehelm: 'yelmo de hueso', candles: 'velas negras', laurel: 'corona de laurel', eyepatch: 'parche', chain: 'cadena con calavera', bell: 'cascabel', sash: 'banda', lantern: 'farolillo', flower: 'flor en la oreja', viking: 'casco vikingo', chef: 'gorro de cocinero', bobbers: 'diadema de antenas', santa: 'gorro de invierno', reindeer: 'astas de reno', wscarf: 'bufanda de invierno', earmuffs: 'orejeras', icecrown: 'corona de hielo', icewings: 'alas de hielo', heartcrown: 'corona de corazones', heartglasses: 'gafas de corazón', rosemouth: 'rosa en la boca', lovebow: 'lazo del amor', heartballoon: 'globo de corazón', cupidwings: 'alas de cupido', bunnyears: 'orejas de conejo', eggshell: 'cáscara de huevo', chick: 'pollito', daisychain: 'collar de margaritas', pastelbow: 'lazo pastel', easterbasket: 'cesta de huevos', strawhat: 'sombrero de paja', sunglasses: 'gafas de sol', snorkel: 'gafas de bucear', lei: 'collar de flores', floatie: 'flotador', surfboard: 'tabla de surf', pumpkin: 'calabaza', witchhat: 'sombrero de bruja', mask: 'antifaz', fangs: 'colmillos', spiderweb: 'collar de araña', batwings: 'alas de murciélago' },
     arms: { stubby: 'cortitos', long: 'largos', noodle: 'de fideo', pincer: 'pinzas', mitten: 'manoplas' , none: 'sin brazos', tentacle: 'tentáculo', leaf: 'de hoja', wingarm: 'aletas de plumas', wave: 'saludando', talon: 'garras largas', crystal: 'de cristal', scythe: 'guadañas', vine: 'enredaderas', gauntlet: 'guanteletes', fluff: 'manos de algodón', hook: 'garfio', shieldarm: 'brazo escudo', flamearm: 'brazo de fuego', drill: 'taladro', boxing: 'guante de boxeo', wand: 'varita mágica' },
     hands: { paw: 'manitas de almohadilla', claw: 'garras de sombra', ember: 'garras de brasa', flipper: 'aletas', fist: 'puños de piedra' },
     fur: { fluff: 'pelusa clara', smoke: 'humo', flame: 'llamas', scales: 'escamas', moss: 'musgo y piedras' },

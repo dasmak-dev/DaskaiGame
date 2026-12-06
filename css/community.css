@@ -225,3 +225,4 @@
 .is-off .net-off { position: absolute; right: 2px; bottom: 4px; width: 14px; height: 14px; pointer-events: none; border-radius: 50%; background: #b45309; color: #fff; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg, #16100d); }
 @keyframes net-in { from { opacity: 0; transform: translateY(8px); } }
 @media (max-width: 520px) { .net-pill { left: 8px; right: 8px; max-width: none; top: calc(66px + env(safe-area-inset-top, 0px)); } }
+body.modal-open .net-pill { display: none; }

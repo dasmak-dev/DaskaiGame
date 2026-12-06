@@ -7,19 +7,19 @@
  * cofre repetible (`after`).
  *
  * Premios: { coins } · { item, qty } · { rune: id | 'random', n } ·
- *          { emblems } · { frame } (marco de perfil) · { title } (título)
+ *          { emblems } · { frame } (marco de perfil) · { title } (título) · { acc } (v5.50: accesorio)
  * ============================================================= */
 (function () {
   DK.data.pass = {
     points: { daily: 25, weekly: 80, achievement: 40, hidden: 80 },
     xpFor: (level) => 100 + (level - 1) * 10,
     levels: [
-      { coins: 200 }, { item: 'pocion', qty: 3 }, { rune: 'random' }, { coins: 400 }, { emblems: 1 },
+      { coins: 200 }, { item: 'pocion', qty: 3 }, { rune: 'random' }, { coins: 400, acc: 'beanie' }, { emblems: 1 },
       { item: 'superpocion', qty: 2 }, { rune: 'oro' }, { coins: 600 }, { item: 'baya_saber', qty: 2 }, { frame: 'senda_bronce' },
-      { coins: 800 }, { rune: 'random' }, { item: 'tonico_exp', qty: 1 }, { emblems: 2 }, { title: 'senda15' },
-      { coins: 1000 }, { item: 'supereter', qty: 2 }, { rune: 'xl' }, { item: 'esencia_ancestral', qty: 1 }, { frame: 'senda_plata' },
-      { coins: 1500 }, { rune: 'random', n: 2 }, { item: 'cristal_sabio', qty: 1 }, { emblems: 3 }, { item: 'pluma_fenix', qty: 1 },
-      { coins: 2500 }, { rune: 'saber' }, { item: 'elixir', qty: 1 }, { emblems: 5 }, { frame: 'senda_oro', title: 'senda30' },
+      { coins: 800, acc: 'tophat' }, { rune: 'random' }, { item: 'tonico_exp', qty: 1 }, { emblems: 2 }, { title: 'senda15' },
+      { coins: 1000, acc: 'cape' }, { item: 'supereter', qty: 2 }, { rune: 'xl' }, { item: 'esencia_ancestral', qty: 1 }, { frame: 'senda_plata' },
+      { coins: 1500, acc: 'gemstone' }, { rune: 'random', n: 2 }, { item: 'cristal_sabio', qty: 1 }, { emblems: 3 }, { item: 'pluma_fenix', qty: 1 },
+      { coins: 2500, acc: 'orbit' }, { rune: 'saber' }, { item: 'elixir', qty: 1 }, { emblems: 5 }, { frame: 'senda_oro', title: 'senda30' },
     ],
     after: { levelXp: 400, reward: { coins: 500, rune: 'random' } },
   };

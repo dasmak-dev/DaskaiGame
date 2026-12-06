@@ -64,6 +64,7 @@
       if (r.coins) DK.wallet.add(r.coins, { silent: true });
       if (r.item && D.items[r.item]) DK.bag.add(r.item, r.qty || 1);
       if (r.emblems) DK.camp.addEmblems(r.emblems);
+      if (r.acc && DK.acc) DK.acc.add(r.acc, 1); // v5.50
       if (r.rune) { got.runes = r.rune === 'random' ? DK.runes.roll(r.n || 1) : Array(r.n || 1).fill(r.rune); got.runes.forEach((id) => DK.runes.add(id)); }
       // Lo cosmético se queda para siempre (aunque cambie la temporada)
       const cos = st().cosmetics || (st().cosmetics = { frames: [], titles: [] });

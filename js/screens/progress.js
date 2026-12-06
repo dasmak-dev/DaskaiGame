@@ -54,6 +54,7 @@
   /* ---------- Senda del aventurero ---------- */
   /** Icono y texto de un premio de la senda. */
   function rewardView(r) {
+    if (r.acc && DK.acc) return { icon: 'sparkles', text: t('acc.passReward', { name: DK.acc.name(r.acc) }) + (r.coins ? ' + ' + t('pass.coins', { n: r.coins.toLocaleString(DK.i18n.lang) }) : ''), cls: 'cosmetic acc', acc: r.acc };
     if (r.frame) return { icon: 'sparkle', text: t('profile.frame.' + r.frame) + (r.title ? ' · ' + t('pass.titles.' + r.title) : ''), cls: 'cosmetic', frame: r.frame };
     if (r.title) return { icon: 'award', text: t('pass.titleReward', { name: t('pass.titles.' + r.title) }), cls: 'cosmetic' };
     if (r.rune) return { icon: 'rune', text: r.rune === 'random' ? t('pass.runeRandom', { n: r.n || 1 }) : t('rune.' + r.rune + '.name'), cls: 'rune', rune: r.rune };
@@ -70,7 +71,7 @@
       return h('button', { class: 'pass-node ' + st + ' r-' + v.cls + (lv % 10 === 0 ? ' big' : '') + (extra ? ' extra' : ''), type: 'button', disabled: st !== 'ready', tip: `${t('pass.levelN', { n: extra ? M + '+' : lv })} · ${v.text}`,
         onClick: () => claim(lv) },
         h('span', { class: 'pass-lv' }, extra ? '∞' : lv),
-        h('span', { class: 'pass-reward' }, v.item ? V.itemIcon(D.items[v.item], 18) : v.rune && v.rune !== 'random' && V.runeGem ? V.runeGem(v.rune, 30) : v.frame ? h('span', { class: 'pass-frame', style: { background: DK.avatars.frame(v.frame).css } }) : DK.icon(v.icon, 20)),
+        h('span', { class: 'pass-reward' }, v.acc && V.accIcon ? V.accIcon(v.acc, 30) : v.item ? V.itemIcon(D.items[v.item], 18) : v.rune && v.rune !== 'random' && V.runeGem ? V.runeGem(v.rune, 30) : v.frame ? h('span', { class: 'pass-frame', style: { background: DK.avatars.frame(v.frame).css } }) : DK.icon(v.icon, 20)),
         h('small', null, v.text),
         h('span', { class: 'pass-state' }, DK.icon(got ? 'check' : reached ? 'gift' : 'lock', 11)));
     };
@@ -136,6 +137,7 @@
           // Lo que da: monedas, puntos de senda y su título
           h('div', { class: 'chips ach-rewards' },
             h('span', { class: 'chip' }, DK.icon('coin', 12), secret ? '?' : def.reward),
+            def.acc && !secret ? h('span', { class: 'chip acc-chip', tip: t('acc.rewardTip') }, DK.icon('sparkles', 12), DK.acc.name(def.acc)) : null,
             h('span', { class: 'chip pass-chip' }, DK.icon('award', 12), t('pass.points', { n: DK.achievements.passPoints(def) })),
             secret ? null : h('span', { class: 'chip title-chip', tip: t('achievements.titleTip') }, DK.icon('tag', 12), t('achievements.titleReward', { name: DK.achievements.name(def) })))));
     };

@@ -138,6 +138,8 @@
           h('span', { class: 'grow' }),
           // v5.33: intercambiar un daskai con otro jugador (fuera de las expediciones)
           inExp ? null : btn({ icon: 'swap', label: t('trade.title'), iconOnly: true, size: 'sm', variant: 'ghost', onClick: () => { const m = V.tradeDialog(); if (m) m.promise.then(() => refresh()); } }),
+          // v5.50: vestidor de accesorios
+          btn({ icon: 'sparkles', label: t('acc.title'), iconOnly: true, size: 'sm', variant: DK.accShop && DK.accShop.fresh() ? 'tone' : 'ghost', onClick: () => V.accessories({ uid: active[0] && active[0].uid }).promise.then(() => refresh()) }),
           btn({ icon: 'flask', label: t('heal.button'), iconOnly: true, size: 'sm', variant: 'ghost', onClick: async () => { if (await V.healDialog(active)) refresh(); } })),
         h('div', { class: 'party-list' }, partySlots),
         h('p', { class: 'party-hint muted small' }, DK.icon('grip', 13), ' ', t(inExp ? 'box.dragHintExp' : 'box.dragHint')));

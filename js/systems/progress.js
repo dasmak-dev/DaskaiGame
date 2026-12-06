@@ -108,6 +108,7 @@
         if (a.value(st()) >= a.target) {
           st().achievements[a.id] = Date.now();
           DK.wallet.add(a.reward, { silent: true });
+          if (a.acc && DK.acc) { DK.acc.add(a.acc, 1); st().accFromAch = (st().accFromAch || []).concat([a.id]); } // v5.50: algunos trofeos dan un accesorio
           if (DK.pass) DK.pass.add(this.passPoints(a), 'achievement');
           fresh.push(a);
         }

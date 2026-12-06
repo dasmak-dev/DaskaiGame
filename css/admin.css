@@ -237,3 +237,12 @@ body.adm-body {
 .abal-bar.ok i { background: rgba(52,211,153,.35); } .abal-bar.warn i { background: rgba(245,176,66,.4); } .abal-bar.bad i { background: rgba(239,68,68,.45); }
 .abal-bar span { position: relative; padding-left: 8px; font-size: .75rem; line-height: 18px; font-variant-numeric: tabular-nums; }
 .adm-body tr.muted td { opacity: .55; }
+
+/* v5.50: balance OTA */
+.adm-body tr.tun-on td { background: rgba(245,176,66,.07); }
+.adm-body tr.tun-bad td { background: rgba(239,68,68,.1); }
+.adm-body .tun-in { max-width: 140px; }
+.adm-body .tun-msg { display: block; color: #fca5a5; font-size: .72rem; }
+.adm-body .tun-sticky { position: sticky; top: 0; z-index: 5; }
+.adm-body .tun-foot { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: 10px; background: var(--a-panel); border: 1px solid var(--a-line); box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+.adm-body .tun-foot .ai { flex: 1; min-width: 200px; }

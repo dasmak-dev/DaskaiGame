@@ -59,14 +59,28 @@
   const confirmBox = (title, text, ok = 'Sí', danger = true) => modal(title, el('p', null, text), [{ label: 'Cancelar', value: false, cls: 'ghost' }, { label: ok, value: true, cls: danger ? 'danger' : 'primary' }]);
 
   /* ---------------- Datos del juego (para dibujar) ---------------- */
+  const isFile = location.protocol === 'file:';
   const G = { ok: false };
+  // GAME_FILES:begin (lo escribe tools/admin-files.js a partir de index.html: no lo edites a mano)
+  const GAME_FILES = {"css":["css/cursor.css","css/base.css","css/components.css","css/screens.css","css/battle.css","css/layout.css","css/responsive.css","css/theme.css","css/game.css","css/grim.css","css/clean.css","css/exile.css","css/motion.css","css/juice.css","css/pixel.css","css/war.css","css/community.css","css/accessories.css","css/expbar.css","css/upgrades.css","css/notify.css"],"js":["js/core/dk.js","js/core/i18n.js","js/core/settings.js","js/core/keys.js","js/core/icons.js","js/core/ui.js","js/core/fx.js","js/core/router.js","js/core/menus.js","js/core/store.js","js/core/app.js","js/core/bgfx.js","js/lang/es.js","js/lang/en.js","js/data/config.js","js/data/basics.js","js/data/talents.js","js/data/mapMods.js","js/data/quests.js","js/data/gen/data.js","js/data/gen/itemsPx.js","js/data/gen/relicsPx.js","js/data/gen/iconsPx.js","js/data/moves.js","js/data/items.js","js/data/gear.js","js/data/recipes.js","js/data/shop.js","js/data/species.js","js/data/zones.js","js/data/missions.js","js/data/achievements.js","js/data/events.js","js/data/relics.js","js/data/difficulties.js","js/data/upgrades.js","js/data/curses.js","js/data/hidden.js","js/data/pass.js","js/data/endgame.js","js/data/accessories.js","js/data/wiki.js","js/systems/tuning.js","js/systems/audio.js","js/systems/sprites.js","js/systems/looks.js","js/systems/names.js","js/systems/daskai.js","js/systems/boxes.js","js/systems/rules.js","js/systems/inventory.js","js/systems/gear.js","js/systems/world.js","js/systems/expedition.js","js/systems/runes.js","js/systems/pass.js","js/systems/endgame.js","js/systems/trade.js","js/systems/online.js","js/systems/community.js","js/systems/cloud.js","js/systems/telemetry.js","js/systems/notify.js","js/systems/weekly.js","js/systems/festival.js","js/systems/accessories.js","js/systems/training.js","js/systems/curses.js","js/systems/battle.js","js/systems/legends.js","js/systems/progress.js","js/components/common.js","js/components/daskaiViews.js","js/components/itemViews.js","js/components/gearViews.js","js/components/hoverCard.js","js/components/onlineViews.js","js/components/communityViews.js","js/components/accViews.js","js/components/netStatus.js","js/components/forgeBench.js","js/components/runeBench.js","js/components/fx.js","js/components/pixelBg.js","js/components/pixelScene.js","js/components/worldArt.js","js/components/scenes.js","js/components/guides.js","js/components/celebrations.js","js/components/life.js","js/components/weather.js","js/components/infoTips.js","js/components/nodeArt.js","js/components/outcomeEmblem.js","js/components/ambient.js","js/components/talentViews.js","js/components/todoCard.js","js/components/daskaiPanel.js","js/components/palette.js","js/components/avatar.js","js/components/shareCard.js","js/components/camp.js","js/components/campArt.js","js/screens/mainMenu.js","js/screens/newGame.js","js/screens/hub.js","js/screens/team.js","js/screens/inventory.js","js/screens/craft.js","js/screens/codex.js","js/screens/zones.js","js/screens/expedition.js","js/screens/expPrepare.js","js/screens/expSummary.js","js/screens/gameOver.js","js/screens/camp.js","js/screens/training.js","js/screens/battle.js","js/screens/progress.js","js/screens/profile.js","js/screens/settings.js"]};
+  // GAME_FILES:end
+  /**
+   * Carga el juego sin arrancarlo. v5.50: con la lista propia (GAME_FILES) también funciona abriendo admin.html
+   * desde el disco (file://), donde el navegador no deja leer index.html; desde la web se usa index.html si se puede.
+   */
   async function loadGame() {
     try {
-      const html = await (await fetch('index.html', { cache: 'no-cache' })).text();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
+      let css = GAME_FILES.css, srcs = GAME_FILES.js;
+      if (!isFile) {
+        try {
+          const doc = new DOMParser().parseFromString(await (await fetch('index.html', { cache: 'no-cache' })).text(), 'text/html');
+          const c2 = [...doc.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.getAttribute('href')).filter((x) => /^css\//.test(x));
+          const j2 = [...doc.querySelectorAll('script[src]')].map((x) => x.getAttribute('src')).filter((x) => !/main\.js$/.test(x));
+          if (j2.length) { css = c2; srcs = j2; }
+        } catch (e) { /* (se usa la lista propia) */ }
+      }
       const adminCss = $('link[href="css/admin.css"]');
-      doc.querySelectorAll('link[rel="stylesheet"]').forEach((l) => { const n = el('link', { rel: 'stylesheet', href: l.getAttribute('href') }); document.head.insertBefore(n, adminCss); });
-      const srcs = [...doc.querySelectorAll('script[src]')].map((s) => s.getAttribute('src')).filter((s) => !/main\.js$/.test(s));
+      css.forEach((href) => document.head.insertBefore(el('link', { rel: 'stylesheet', href }), adminCss));
       for (const src of srcs) await new Promise((res) => { const s = el('script', { src }); s.onload = res; s.onerror = res; document.body.append(s); });
       G.ok = !!(window.DK && DK.data && DK.data.species && DK.views && DK.views.buildView);
       try { DK.i18n.setLang('es'); } catch (e) { /* */ }
@@ -76,7 +90,6 @@
       for (const src of ['js/core/dk.js', 'js/data/config.js']) await new Promise((res) => { const s = el('script', { src }); s.onload = res; s.onerror = res; document.body.append(s); });
     }
   }
-  const isFile = location.protocol === 'file:';
   const D = () => (window.DK && DK.data) || {};
   const spName = (s) => (D().species && D().species[s] ? D().species[s].name : s);
   const itemName = (id) => { const it = D().items && D().items[id]; if (!it) return id; try { return DK.tr('items', it); } catch (e) { return it.name || id; } };
@@ -190,13 +203,14 @@
     news: () => rpc('admin_news_list'), newsSave: (n) => rpc('admin_news_save', n.p_img ? n : (({ p_img, ...x }) => x)(n)), // (sin imagen funciona también con la base de datos de la v5.40) newsDelete: (id) => rpc('admin_news_delete', { p_news: id }),
     send: (tid, text, gift, img) => rpc('admin_send', Object.assign({ p_tid: tid, p_text: text, p_gift: gift || null }, img ? { p_img: img } : {})),
     status: () => rpc('admin_status'), ping: () => rpc('dk_ping', { p_src: 'admin' }), // v5.49
+    tunings: () => rpc('admin_tuning_list'), tuningSave: (data, note) => rpc('admin_tuning_save', { p_data: data, p_note: note }), tuningActivate: (id) => rpc('admin_tuning_activate', { p_id: id }), // v5.50
     analytics: (d) => rpc('admin_analytics', { p_days: d }), weekly: () => rpc('admin_weekly_reports'), weeklyRun: (cur, email) => rpc('admin_weekly_run', { p_current: !!cur, p_email: !!email }), clans: () => rpc('admin_clans'), clanDelete: (id) => rpc('admin_clan_delete', { p_clan: id }),
     threads: () => rpc('admin_threads'), thread: (tid) => rpc('admin_thread', { p_tid: tid }), dms: (tid) => rpc('admin_dms', { p_tid: tid }), log: () => rpc('admin_log_list', { p_limit: 300 }),
   };
 
   /* ---------------- Estructura ---------------- */
   const NAV = [['home', 'Resumen', 'chart'], ['players', 'Jugadores', 'users'], ['support', 'Soporte', 'mail'], ['reports', 'Denuncias', 'alert'],
-    ['flagged', 'Sospechosos', 'flag'], ['boards', 'Clasificaciones', 'trophy'], ['news', 'Noticias', 'megaphone'], ['gifts', 'Regalos', 'gift'], ['weekly', 'Informes', 'scroll'], ['stats', 'Estadísticas', 'compass'], ['balance', 'Equilibrio', 'scale'], ['clans', 'Clanes', 'crown'], ['status', 'Estado', 'gauge'], ['log', 'Registro', 'list'], ['settings', 'Ajustes', 'settings']];
+    ['flagged', 'Sospechosos', 'flag'], ['boards', 'Clasificaciones', 'trophy'], ['news', 'Noticias', 'megaphone'], ['gifts', 'Regalos', 'gift'], ['weekly', 'Informes', 'scroll'], ['stats', 'Estadísticas', 'compass'], ['balance', 'Equilibrio', 'scale'], ['tuning', 'Balance OTA', 'edit'], ['clans', 'Clanes', 'crown'], ['status', 'Estado', 'gauge'], ['log', 'Registro', 'list'], ['settings', 'Ajustes', 'settings']];
   let badges = {};
   /*
    * v5.42.1: el marco (menú, cabecera y cuerpo) se crea UNA vez; al cambiar de sección o pulsar un botón sólo se
@@ -280,7 +294,7 @@
       el('details', { class: 'muted' }, el('summary', null, 'Conexión'), el('label', { class: 'af' }, el('span', null, 'URL de Supabase'), url), el('label', { class: 'af' }, el('span', null, 'Clave pública'), key),
         el('small', null, 'Normalmente se toman solas de js/data/config.js. La cuenta se crea en Supabase → Authentication → Users y se añade a public.admins.'),
         el('small', { class: 'mono' }, 'Ahora: ' + (cfg().url || '(sin URL)')))),
-      isFile ? el('p', { class: 'muted small', style: { maxWidth: '380px', textAlign: 'center' } }, 'Has abierto el panel desde el disco: funciona, pero para ver los dibujos de los daskai ábrelo desde la web del juego (…github.io/…/admin.html).') : null));
+      null));
   }
   async function logout() { try { await fetch(`${cfg().url}/auth/v1/logout`, { method: 'POST', headers: { apikey: cfg().key, Authorization: 'Bearer ' + (session && session.access_token) } }); } catch (e) { /* */ } saveSession(null); loginView(); }
 
@@ -712,7 +726,7 @@
         el('li', null, 'Tu sesión se mantiene: cuando vuelva, entra sin escribir la contraseña.')),
       el('div', { class: 'row gap-s' }, btn('Reintentar', () => location.reload(), 'primary', 'refresh'), btn('Salir', () => { saveSession(null); loginView(); }, 'ghost')))));
   }
-  const SCHEMA = '5.49';
+  const SCHEMA = '5.50';
   const daysAgo = (d) => (d ? (Date.now() - new Date(d).getTime()) / 864e5 : Infinity);
   /** Una comprobación: icono de estado, título, detalle y (si hace falta) qué hacer. */
   const check = (lvl, title, detail, todo) => el('div', { class: 'ast-row ' + lvl }, el('span', { class: 'ast-dot' }, icon(lvl === 'ok' ? 'checkCircle' : lvl === 'info' ? 'info' : 'alert', 16)),
@@ -825,8 +839,83 @@
       tbl('Tamaño del mapa', sizes, 'Tamaño', { name: (k) => OUT[k] || k })];
   });
 
+  /* ---------------- v5.50: balance a distancia («OTA») ---------------- */
+  const TUNE = { draft: null, base: null };
+  const num = (x) => (typeof x === 'number' ? +x.toPrecision(6) : x);
+  const tuningView = () => section('tuning', 'Balance OTA', async () => {
+    const T = window.DK && DK.tuning;
+    if (!T) return card(null, el('p', { class: 'aerr' }, 'No se han podido cargar los datos del juego, así que no se pueden editar los ajustes.'));
+    let list;
+    try { list = await API.tunings(); } catch (e) { return card('Falta el SQL de la v5.50', el('p', null, 'Ejecuta el SQL de la v5.50 (docs/ONLINE-SUPABASE.md §13) en Supabase → SQL Editor.'), el('p', { class: 'small muted' }, e.message)); }
+    const active = (list || []).find((x) => x.active) || null;
+    const base = active ? active.data || {} : {};
+    if (!TUNE.draft || TUNE.base !== (active ? active.id : 0)) { TUNE.draft = Object.assign({}, base); TUNE.base = active ? active.id : 0; }
+    const D0 = TUNE.draft;
+    const changed = () => JSON.stringify(Object.keys(D0).sort().map((k) => [k, D0[k]])) !== JSON.stringify(Object.keys(base).sort().map((k) => [k, base[k]]));
+    const foot = el('div', { class: 'tun-foot' });
+    const note = el('input', { class: 'ai', placeholder: 'Nota: qué cambias y por qué (sale en el historial)', maxLength: 200 });
+    const drawFoot = () => {
+      const errs = Object.entries(D0).filter(([k, v]) => T.check(k, v)), n = Object.keys(D0).length;
+      put(foot, el('div', { class: 'row gap-s wrap' },
+        pill(changed() ? 'Cambios sin publicar' : 'Sin cambios', changed() ? 'warn' : ''), el('small', { class: 'muted' }, `${n} ajuste${n === 1 ? '' : 's'} distinto${n === 1 ? '' : 's'} de los valores del juego`),
+        errs.length ? pill(errs.length + ' con error', 'bad') : null),
+        el('div', { class: 'row gap-s wrap' }, note,
+          btn('Publicar versión', async () => {
+            if (errs.length) { toast('Corrige los valores en rojo', true); return; }
+            if (!(await confirmBox('Publicar ajustes', `Se activa una versión nueva con ${n} ajuste${n === 1 ? '' : 's'}. Los jugadores la reciben al abrir el juego o en menos de 30 minutos.`, 'Publicar', false))) return;
+            try { const r = await working(() => API.tuningSave(D0, note.value.trim())); toast('Versión #' + r.id + ' publicada'); TUNE.draft = null; tuningView(); } catch (e) { toast(e.message, true); }
+          }, 'primary', 'upload'),
+          btn('Descartar cambios', () => { TUNE.draft = null; tuningView(); }, 'ghost')));
+    };
+    const row = (P) => {
+      const d = T.def(P.path), cur = P.path in D0 ? D0[P.path] : '';
+      const inp = el('input', { class: 'ai tun-in', type: 'number', step: P.step || 'any', min: P.min, max: P.max, value: cur === '' ? '' : String(cur), placeholder: String(num(d)) });
+      const msg = el('small', { class: 'tun-msg' });
+      const tr = el('tr', { class: P.path in D0 ? 'tun-on' : '' });
+      const upd = () => {
+        const raw = inp.value.trim();
+        if (raw === '' || +raw === d) delete D0[P.path]; else D0[P.path] = +raw;
+        const e = P.path in D0 ? T.check(P.path, D0[P.path]) : null;
+        msg.textContent = e || ''; tr.classList.toggle('tun-on', P.path in D0); tr.classList.toggle('tun-bad', !!e);
+        drawFoot();
+      };
+      inp.addEventListener('input', upd);
+      const e0 = P.path in D0 ? T.check(P.path, D0[P.path]) : null; if (e0) { msg.textContent = e0; tr.classList.add('tun-bad'); }
+      tr.append(el('td', null, el('div', null, P.name), el('small', { class: 'muted mono' }, P.path)),
+        el('td', { class: 'mono' }, String(num(d))), el('td', null, inp, msg),
+        el('td', null, btn('×', () => { inp.value = ''; upd(); }, 'ghost asm')));
+      return tr;
+    };
+    const groups = {}; T.PARAMS.forEach((P) => (groups[P.group] = groups[P.group] || []).push(P));
+    // Rutas sin nombre que ya están en la versión (modo avanzado)
+    const extra = Object.keys(D0).filter((k) => !T.PARAMS.some((P) => P.path === k));
+    const adv = () => {
+      const path = el('input', { class: 'ai', placeholder: 'config.expedition.restHeal' }), val = el('input', { class: 'ai aqty', type: 'number', step: 'any', placeholder: 'valor' });
+      const out = el('small', { class: 'muted' }, 'Cualquier número de DK.config o DK.data.endgame. Límite: hasta 10 veces el valor original.');
+      path.addEventListener('input', () => { const d = T.def(path.value.trim()); out.textContent = typeof d === 'number' ? 'Valor del juego: ' + num(d) : 'Ruta no encontrada.'; });
+      return card('Avanzado', el('div', { class: 'row gap-s wrap' }, path, val, btn('Añadir', () => { const k = path.value.trim(), v = +val.value, e = T.check(k, v); if (e) { toast(e, true); return; } D0[k] = v; tuningView(); }, 'asm')), out,
+        extra.length ? table(['Ruta', 'Original', 'Nuevo', ''], extra.map((k) => el('tr', { class: 'tun-on' }, el('td', { class: 'mono small' }, k), el('td', { class: 'mono' }, String(num(T.def(k)))), el('td', { class: 'mono' }, String(D0[k])),
+          el('td', null, btn('×', () => { delete D0[k]; tuningView(); }, 'ghost asm'))))) : null);
+    };
+    const hist = (list || []).length ? table(['Versión', 'Fecha', 'Ajustes', 'Nota', ''], list.map((x) => el('tr', { class: x.active ? 'tun-on' : '' },
+      el('td', null, '#' + x.id, x.active ? pill('activa', 'ok') : null), el('td', { class: 'nowrap' }, fmtD(x.at), x.by ? el('div', { class: 'small muted' }, x.by) : null),
+      el('td', { class: 'small' }, Object.entries(x.data || {}).slice(0, 4).map(([k, v]) => { const P = T.PARAMS.find((q) => q.path === k); return el('div', null, (P ? P.name : k) + ': ', el('b', null, String(v)), el('span', { class: 'muted' }, ' (' + num(T.def(k)) + ')')); }),
+        Object.keys(x.data || {}).length > 4 ? el('div', { class: 'muted' }, '+' + (Object.keys(x.data).length - 4) + ' más') : null),
+      el('td', { class: 'small' }, x.note || ''),
+      el('td', null, x.active ? null : btn('Activar', async () => { if (!(await confirmBox('Volver a la versión #' + x.id, 'Todos los jugadores pasarán a usar estos ajustes.', 'Activar', false))) return; try { await working(() => API.tuningActivate(x.id)); toast('Versión #' + x.id + ' activa'); TUNE.draft = null; tuningView(); } catch (e) { toast(e.message, true); } }, 'ghost asm'))))) : el('p', { class: 'muted' }, 'Aún no hay ninguna versión: el juego usa sus valores.');
+    drawFoot();
+    return [
+      card(null, el('p', null, active ? ['Activa: ', el('b', null, 'versión #' + active.id), ` · ${Object.keys(base).length} ajustes · ${fmtD(active.at)}`, active.note ? ' · ' + active.note : ''] : 'Ahora el juego usa sus valores originales.'),
+        el('p', { class: 'small muted' }, 'Deja una casilla vacía para usar el valor del juego (en gris). Los jugadores reciben la versión al abrir el juego o en menos de 30 minutos; sin conexión usan la última que recibieron.'),
+        active ? btn('Volver a los valores del juego', async () => { if (!(await confirmBox('Valores del juego', 'Se desactiva la versión #' + active.id + ' y todos vuelven a los valores originales.', 'Desactivar', true))) return; try { await working(() => API.tuningActivate(0)); TUNE.draft = null; tuningView(); } catch (e) { toast(e.message, true); } }, 'ghost asm', 'undo') : null),
+      el('div', { class: 'tun-sticky' }, foot),
+      Object.entries(groups).map(([g, ps]) => card(g, table(['Ajuste', 'Juego', 'Nuevo', ''], ps.map(row)))),
+      adv(),
+      card('Historial', hist)];
+  });
+
   /* ---------------- Registro y ajustes ---------------- */
-  const LOGTXT = { ban: 'Baneo', unban: 'Quitó baneo', rename: 'Renombró', score_ok: 'Récord visible', score_flag: 'Ocultó récord', score_delete: 'Borró récord', reset_scores: 'Borró récords', delete_player: 'Borró jugador', report_close: 'Cerró denuncias', news_save: 'Guardó noticia', news_delete: 'Borró noticia', send: 'Envió mensaje/regalo' };
+  const LOGTXT = { tuning_save: 'Publicó ajustes de balance', tuning_activate: 'Cambió la versión de balance', ban: 'Baneo', unban: 'Quitó baneo', rename: 'Renombró', score_ok: 'Récord visible', score_flag: 'Ocultó récord', score_delete: 'Borró récord', reset_scores: 'Borró récords', delete_player: 'Borró jugador', report_close: 'Cerró denuncias', news_save: 'Guardó noticia', news_delete: 'Borró noticia', send: 'Envió mensaje/regalo' };
   const logView = () => section('log', 'Registro', async () => {
     const list = await API.log();
     return list.length ? table(['Fecha', 'Acción', 'Sobre', 'Detalle'], list.map((l) => el('tr', null, el('td', { class: 'nowrap' }, fmtD(l.at)), el('td', null, LOGTXT[l.action] || l.action),
@@ -863,6 +952,7 @@
       else if (k === 'clans') clansView();
       else if (k === 'status') statusView();
       else if (k === 'balance') balanceView(+a || 30);
+      else if (k === 'tuning') tuningView();
       else if (k === 'settings') settingsView();
       else homeView();
     } catch (e) { put(root, fail(e)); }

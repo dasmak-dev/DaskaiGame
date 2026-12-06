@@ -6,7 +6,7 @@
  * sube el número de CACHE para que los jugadores reciban la versión
  * nueva. (Sólo funciona servido por http/https, no con file://).
  * ============================================================= */
-const CACHE = 'daskai-v5.49.0';
+const CACHE = 'daskai-v5.50.0';
 const FILES = [
     './',
     './css/cursor.css',
@@ -26,6 +26,7 @@ const FILES = [
     './css/pixel.css',
     './css/war.css',
     './css/community.css',
+    './css/accessories.css',
     './css/expbar.css',
     './css/upgrades.css',
     './css/notify.css',
@@ -55,6 +56,7 @@ const FILES = [
     './js/components/hoverCard.js',
     './js/components/onlineViews.js',
     './js/components/communityViews.js',
+    './js/components/accViews.js',
     './js/components/netStatus.js',
     './js/components/forgeBench.js',
     './js/components/runeBench.js',
@@ -93,7 +95,9 @@ const FILES = [
     './js/data/hidden.js',
     './js/data/pass.js',
     './js/data/endgame.js',
+    './js/data/accessories.js',
     './js/data/wiki.js',
+    './js/systems/tuning.js',
     './js/data/items.js',
     './js/data/gear.js',
     './js/data/missions.js',
@@ -147,6 +151,7 @@ const FILES = [
     './js/systems/notify.js',
     './js/systems/weekly.js',
     './js/systems/festival.js',
+    './js/systems/accessories.js',
     './js/systems/training.js',
     './js/systems/curses.js',
     './js/systems/inventory.js',

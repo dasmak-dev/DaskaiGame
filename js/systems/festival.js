@@ -27,27 +27,64 @@
         phases: [{ at: 0.75, type: 'shield' }, { at: 0.5, type: 'regen' }, { at: 0.25, type: 'enrage' }] },
       reward: { emblems: 4, coins: 1500, runeTier: 2 },
     },
+    // v5.50: San Valentín, Pascua (fecha móvil), verano y Halloween
+    {
+      id: 'amor', icon: 'heart', from: [2, 7], to: [2, 16], zone: 'bosque', look: 'amor', size: 'medium', kind: 'normal',
+      enemies: [['lucibicho', 4], ['ardillama', 3], ['cachorrel', 3], ['nubecita', 3], ['musguin', 2], ['llamarin', 2]],
+      boss: { species: 'cachorrel', plus: 3, coins: 1400, drops: [['tonico_exp', 1], ['elixir', 0.5], ['tonico_vida', 0.4]], phases: [{ at: 0.7, type: 'regen' }, { at: 0.35, type: 'frenzy' }] },
+      reward: { emblems: 4, coins: 1500, runeTier: 2 },
+    },
+    {
+      id: 'pascua', icon: 'sprout', easter: [-7, 7], zone: 'pradera', look: 'pascua', size: 'medium', kind: 'normal',
+      enemies: [['brotin', 4], ['plumin', 4], ['ratonchi', 3], ['buhito', 2], ['nubecita', 2], ['gotin', 2]],
+      boss: { species: 'plumin', plus: 3, coins: 1400, drops: [['tonico_exp', 1], ['elixir', 0.5], ['tonico_vida', 0.4]], phases: [{ at: 0.65, type: 'shield' }, { at: 0.3, type: 'regen' }] },
+      reward: { emblems: 4, coins: 1500, runeTier: 2 },
+    },
+    {
+      id: 'verano', icon: 'sun', from: [7, 10], to: [8, 20], zone: 'costa', look: 'verano', size: 'medium', kind: 'normal',
+      enemies: [['coralin', 3], ['cangrejon', 3], ['salpicon', 3], ['gaviolux', 3], ['medusina', 2], ['tortuarena', 2], ['conchin', 2]],
+      boss: { species: 'tortuarena', plus: 3, coins: 1500, drops: [['tonico_exp', 1], ['elixir', 0.6], ['tonico_vida', 0.4]], phases: [{ at: 0.7, type: 'shield' }, { at: 0.4, type: 'regen' }, { at: 0.15, type: 'enrage' }] },
+      reward: { emblems: 4, coins: 1500, runeTier: 2 },
+    },
+    {
+      id: 'halloween', icon: 'skull', from: [10, 20], to: [11, 3], zone: 'pantano', look: 'halloween', size: 'medium', kind: 'normal',
+      enemies: [['espectron', 3], ['fuegofatuo', 3], ['setabruja', 3], ['hongoscuro', 2], ['nocturnis', 2], ['penumbron', 2], ['tejenoche', 2]],
+      boss: { species: 'espectron', plus: 3, coins: 1600, drops: [['tonico_exp', 1], ['elixir', 0.6], ['tonico_vida', 0.4]], phases: [{ at: 0.75, type: 'frenzy' }, { at: 0.5, type: 'shield' }, { at: 0.25, type: 'enrage' }] },
+      reward: { emblems: 4, coins: 1500, runeTier: 2 },
+    },
   ];
   const st = () => { const s = DK.store.state; s.festivals = s.festivals || {}; return s.festivals; };
-  const md = (d) => (d.getMonth() + 1) * 100 + d.getDate();
-  /** ¿Cae la fecha dentro de [from, to]? (puede cruzar el año: del 1 de diciembre al 7 de enero) */
-  const inside = (def, d) => { const x = md(d), a = def.from[0] * 100 + def.from[1], b = def.to[0] * 100 + def.to[1]; return a <= b ? x >= a && x <= b : x >= a || x <= b; };
-  /** Año en el que empezó esta edición (el 3 de enero es del festival que empezó en diciembre del año anterior). */
-  const edition = (def, d) => (def.from[0] * 100 + def.from[1] > def.to[0] * 100 + def.to[1] && md(d) <= def.to[0] * 100 + def.to[1] ? d.getFullYear() - 1 : d.getFullYear());
-  const endOf = (def, d) => { const y = edition(def, d) + (def.from[0] > def.to[0] ? 1 : 0); return new Date(y, def.to[0] - 1, def.to[1], 23, 59, 59); };
+  /** Domingo de Pascua de un año (algoritmo de Meeus/Jones/Butcher). */
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(y, month - 1, day);
+  }
+  /** Fechas de la edición que empieza en el año y: [inicio, fin] (ambos días enteros incluidos). Puede cruzar el año. */
+  function window(def, y) {
+    if (def.easter) { const e = easter(y); return [new Date(y, e.getMonth(), e.getDate() + def.easter[0]), new Date(y, e.getMonth(), e.getDate() + def.easter[1], 23, 59, 59)]; }
+    const cross = def.from[0] * 100 + def.from[1] > def.to[0] * 100 + def.to[1];
+    return [new Date(y, def.from[0] - 1, def.from[1]), new Date(y + (cross ? 1 : 0), def.to[0] - 1, def.to[1], 23, 59, 59)];
+  }
+  /** Edición en curso de un festival en la fecha d: { year, end } o null. */
+  function current(def, d) { for (const y of [d.getFullYear(), d.getFullYear() - 1]) { const [a, b] = window(def, y); if (d >= a && d <= b) return { year: y, end: b }; } return null; }
 
   DK.festival = {
     DEFS,
     /** El festival de hoy: { def, id: 'invierno-2026' } o null. (DK.festival.now sirve para probar otra fecha) */
     active(now) {
       const d = new Date(now || this.now || Date.now());
-      const def = DEFS.find((x) => inside(x, d) && D.zones[x.zone]);
-      return def ? { def, id: def.id + '-' + edition(def, d) } : null;
+      for (const def of DEFS) { if (!D.zones[def.zone]) continue; const c = current(def, d); if (c) return { def, id: def.id + '-' + c.year, end: c.end.getTime() }; }
+      return null;
     },
     def(id) { return DEFS.find((x) => x.id === String(id || '').split('-')[0]) || null; },
     /** Se puede jugar con el mismo requisito que el desafío semanal (haber vencido a un jefe). */
     unlocked() { return !!(this.active() && DK.weekly && DK.weekly.unlocked()); },
-    daysLeft(now) { const a = this.active(now); if (!a) return 0; return Math.max(1, Math.ceil((endOf(a.def, new Date(now || this.now || Date.now())) - (now || this.now || Date.now())) / 864e5)); },
+    daysLeft(now) { const a = this.active(now); if (!a) return 0; return Math.max(1, Math.ceil((a.end - (now || this.now || Date.now())) / 864e5)); },
+    /** Próximo festival que empieza después de now: { def, start } */
+    next(now) { const d = new Date(now || this.now || Date.now()); let best = null; DEFS.forEach((def) => [d.getFullYear(), d.getFullYear() + 1].forEach((y) => { const [a] = window(def, y); if (a > d && (!best || a < best.start)) best = { def, start: a }; })); return best; },
+    dates(def, y) { return window(def, y); },
     rec(id) { const a = id || (this.active() || {}).id; if (!a) return { tries: 0, wins: 0, rewarded: false, best: 0 }; const s = st(); return s[a] || (s[a] = { tries: 0, wins: 0, rewarded: false, best: 0 }); },
     reward(id) { const d = this.def(id || (this.active() || {}).id); return d ? d.reward : null; },
     /** Rivales del festival (sólo especies que existen). */

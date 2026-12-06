@@ -23,6 +23,8 @@
 
   async function call(path, { method = 'GET', body = null } = {}) {
     const N = DK.online;
+    // v5.50: si cambia el servidor (o las pruebas ponen su fetch), se olvida el estado de la conexión anterior
+    const netKey = N.netKey();
     // v5.49: sin conexión no se insiste en cada llamada: se espera (cada vez más) y sólo entonces se vuelve a probar
     if (N.down && Date.now() < N.retryAt) throw new Error('offline');
     const c = cfg(), ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
@@ -32,8 +34,8 @@
         method, signal: ctl.signal, body: body ? JSON.stringify(body) : null,
         // v5.33.1: las claves nuevas (sb_publishable_…) van sólo en «apikey»; las antiguas «anon» (JWT), también como Bearer
         headers: Object.assign({ apikey: c.supabaseKey, 'Content-Type': 'application/json', Accept: 'application/json' }, /^sb_/.test(c.supabaseKey) ? {} : { Authorization: 'Bearer ' + c.supabaseKey }),
-      }); } catch (e) { N.net(false); throw e; } // (sin red, servidor caído o pausado: el navegador no llega a contestar)
-      N.net(true); // (ha contestado, aunque sea con un error: hay conexión)
+      }); } catch (e) { if (N._netKey === netKey) N.net(false); throw e; } // (sin red, servidor caído o pausado: el navegador no llega a contestar)
+      if (N._netKey === netKey) N.net(true); // (ha contestado, aunque sea con un error: hay conexión; lo de otro servidor ya no cuenta)
       if (!res.ok) throw new Error('http ' + res.status);
       return await res.json();
     } finally { clearTimeout(to); }
@@ -75,6 +77,12 @@
       else { this.fails++; this.down = true; if (!was) this.downSince = Date.now(); this.retryAt = Date.now() + Math.min(300000, 15000 * Math.pow(2, Math.min(5, this.fails - 1))); }
       if (was !== this.down) { DK.emit('online:status', { down: this.down }); if (!this.down) setTimeout(() => this.pollInbox(true), 50); }
       else if (!ok) DK.emit('online:status', { down: true });
+    },
+    /** v5.50: si cambia el servidor (o las pruebas ponen su fetch), se olvida el estado de la conexión anterior. */
+    netKey() {
+      const k = (cfg().supabaseUrl || '') + (this.fetch ? '#test' : '');
+      if (this._netKey !== k) { this._netKey = k; this.down = false; this.fails = 0; this.retryAt = 0; }
+      return k;
     },
     /** Segundos hasta el siguiente intento (0 si hay conexión). */
     retryIn() { return this.down ? Math.max(0, Math.ceil((this.retryAt - Date.now()) / 1000)) : 0; },
@@ -338,6 +346,7 @@
      */
     async pollInbox(force = false) {
       if (!this.enabled() || !st() || this._polling) return this.unread;
+      this.netKey();
       if (this.down && Date.now() < this.retryAt) return this.unread; // v5.49: se espera al siguiente intento
       const me = this.me();
       this._polling = true;

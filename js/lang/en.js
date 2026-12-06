@@ -523,11 +523,53 @@ DK.i18n.register('en', {
     why: { none: 'Choose a daskai', expedition: 'You cannot trade during an expedition.', temp: 'It is a temporary expedition recruit.', locked: 'It is locked: unlock it to trade it.', training: 'It is out exploring.' },
   },
   // v5.33: Underworld global leaderboard (Supabase)
+  // v5.50: accessories (wardrobe and shop)
+  acc: {
+    title: 'Accessories', wardrobe: 'Wardrobe', shop: 'Shop', hubDesc: 'Dress up your daskai: new shop every day at 21:00 (Madrid)',
+    emblemsTip: 'Emblems: the accessory shop is paid with them', noDaskai: 'You have no daskai to dress up',
+    slot: { head: 'Head', face: 'Face', neck: 'Neck', back: 'Back' },
+    rarity: { comun: 'Common', raro: 'Rare', epico: 'Epic', legendario: 'Legendary' },
+    empty: 'Empty', natural: 'Born with it', naturalHidden: 'Born with it (not shown yet)',
+    natTip: 'It was born with this. You can take it off for free and keep it for another daskai.',
+    natHiddenTip: 'It was born with this, but it only shows in its final form. Taking it off now costs coins.',
+    covers: 'covers: {name}', unequip: 'Take off and keep', stripFree: 'Take off · free', stripCost: 'Take off · {n}',
+    stripQ: 'Take off its own accessory?', stripPay: '{name} isn\'t shown yet (only in its final form). Taking it off now costs {n} coins and it goes to your storage.', stripOk: 'Pay {n}',
+    stripped: '{name} kept in your storage', noCoins: 'Not enough coins',
+    storage: 'Your storage', storageN: '{n} accessories', noneSlot: 'You have no accessories for the {slot}.', toShop: 'Go to the shop',
+    trying: 'Trying on {name}', equip: 'Wear', toWardrobe: 'Put it on',
+    help: 'Each daskai wears up to 4 accessories, one per slot. Whatever you take off goes back to your storage for another one.',
+    newIn: 'New shop in {t}', leftH: '{h} h {m} min', leftM: '{m} min',
+    shopHi: 'Pick one to try it on', shopHint: 'This is how it would look on your daskai', onYour: 'on {name}',
+    eventSec: 'From the {name}', specialSec: 'Specials', specialHint: 'Epic and legendary: they change every day',
+    todaySec: 'Today', owned: 'You have {n}', needEmblems: 'You need {n} more emblems', bought: '{name} bought! It\'s in your storage.',
+    err: { emblems: 'Not enough emblems', gone: 'No longer for sale' },
+    passReward: 'Accessory: {name}', rewardTip: 'This trophy also gives an accessory',
+  },
   // v5.49: seasonal festivals
   fest: {
     kick: 'Festival', daysLeft: '{n} days left', go: 'Go to the festival', rewarded: 'Prize earned · {n} wins',
     started: 'The {name} has begun! It lasts {n} days: find it in Expeditions.', prize: '{name} prize',
     prizeLine: '+{e} emblems and {c} coins', prizeRune: 'a magic rune', prizeDeco: '{name} now wears the winter decoration',
+    amor: {
+      name: 'Festival of Love', boss: 'Wild Heart', sub: 'Lovestruck foes, at your level (team lv. {n}). The ones you recruit keep their heart crown, bow or glasses.',
+      chipTip: 'Festival of Love: foes at your level with Valentine decorations. Beat the Wild Heart for the first time this year to win the prize.',
+      deco: 'Decoration', decoTip: 'Your leader gets a Valentine decoration forever.',
+    },
+    pascua: {
+      name: 'Spring Festival', boss: 'Egg Keeper', sub: 'Spring foes, at your level (team lv. {n}). The ones you recruit keep their bunny ears, eggshell or daisies.',
+      chipTip: 'Spring Festival (Easter): foes at your level with seasonal decorations. Beat the Egg Keeper for the first time this year to win the prize.',
+      deco: 'Decoration', decoTip: 'Your leader gets a spring decoration forever.',
+    },
+    verano: {
+      name: 'Summer Festival', boss: 'Tide Queen', sub: 'Beach foes, at your level (team lv. {n}). The ones you recruit keep their straw hat, sunglasses or flower lei.',
+      chipTip: 'Summer Festival: foes at your level with beach decorations. Beat the Tide Queen for the first time this year to win the prize.',
+      deco: 'Decoration', decoTip: 'Your leader gets a summer decoration forever.',
+    },
+    halloween: {
+      name: 'Halloween Night', boss: 'Pumpkin Lord', sub: 'Foes in costume, at your level (team lv. {n}). The ones you recruit keep their witch hat, pumpkin or mask.',
+      chipTip: 'Halloween Night: costumed foes at your level. Beat the Pumpkin Lord for the first time this year to win the prize.',
+      deco: 'Costume', decoTip: 'Your leader gets a Halloween costume forever.',
+    },
     invierno: {
       name: 'Winter Festival', boss: 'Blizzard King', sub: 'Foes bundled up for the cold, at your level (team lv. {n}). The ones you recruit keep their hat, antlers or scarf.',
       chipTip: 'Winter Festival: foes at your level with seasonal decorations. Beat the Blizzard King for the first time this year to win the prize.',
@@ -1202,7 +1244,7 @@ DK.i18n.register('en', {
     ears: { cat: 'cat ears', bunny: 'bunny ears', bear: 'bear ears', droopy: 'droopy ears', horns: 'horns', unicorn: 'single horn', antenna: 'antennae', crest: 'crest', sprout: 'sprout', fins: 'fins', spikes: 'spikes', tuft: 'tuft', none: 'smooth', antlers: 'antlers', ram: 'ram horns', mushroom: 'mushroom cap', flower: 'flower', mohawk: 'mohawk', elf: 'elf ears', mouse: 'mouse ears', headwings: 'little wings', trihorn: 'three horns', lynx: 'lynx ears', leafy: 'leaf ears', plume: 'plume', devil: 'little horns', bow: 'bow', crystals: 'crystals' , curved: 'curved horns', nubs: 'horn nubs', feelers: 'long feelers', fan: 'fan crest', fox: 'fox ears', owl: 'owl tufts', gills: 'gills', dish: 'dish ears', lop: 'lop ears', flameears: 'flame ears', shellears: 'shell ears' },
     mark: { star: 'star', moon: 'moon', heart: 'heart', spots: 'spots', stripes: 'stripes', zigzag: 'zigzag', gem: 'gem', freckles: 'freckles', patch: 'eye patch', band: 'band', swirl: 'swirl', blaze: 'blaze', bolt: 'bolt', chevron: 'chevrons', ring: 'ring', bloom: 'flower', triad: 'three dots', dapple: 'dappled', saddlemark: 'dark back', mask: 'eye mask', tribal: 'tribal strokes', socks: 'socks' },
     hair: { fringe: 'fringe', curl: 'curl', spiky: 'spiky', ponytail: 'ponytail', cheektufts: 'sideburns', beard: 'goatee', bun: 'bun', afro: 'afro', swoop: 'side swoop', braids: 'braids', quiff: 'quiff' },
-    final: { mane: 'mane', crown: 'crown', halo: 'halo', aura: 'aura', gemstone: 'brow gem', orbit: 'orbiting orbs', runes: 'floating runes', scarf: 'scarf', thorns: 'crown of thorns', cape: 'cape', flowercrown: 'flower crown', bandana: 'bandana', goggles: 'goggles', collar: 'spiked collar' , tophat: 'top hat', wizard: 'wizard hat', headphones: 'headphones', bowtie: 'bow tie', beanie: 'beanie', cap: 'cap', pirate: 'pirate hat', propeller: 'propeller hat', necklace: 'pearl necklace', backpack: 'backpack', glasses: 'round glasses' , hood: 'hood', bonehelm: 'bone helm', candles: 'black candles', laurel: 'laurel wreath', eyepatch: 'eyepatch', chain: 'skull chain', bell: 'bell collar', sash: 'sash', lantern: 'lantern', flower: 'ear flower', viking: 'viking helmet', chef: 'chef hat', bobbers: 'bobble headband', santa: 'winter hat', reindeer: 'reindeer antlers', wscarf: 'winter scarf' },
+    final: { mane: 'mane', crown: 'crown', halo: 'halo', aura: 'aura', gemstone: 'brow gem', orbit: 'orbiting orbs', runes: 'floating runes', scarf: 'scarf', thorns: 'crown of thorns', cape: 'cape', flowercrown: 'flower crown', bandana: 'bandana', goggles: 'goggles', collar: 'spiked collar' , tophat: 'top hat', wizard: 'wizard hat', headphones: 'headphones', bowtie: 'bow tie', beanie: 'beanie', cap: 'cap', pirate: 'pirate hat', propeller: 'propeller hat', necklace: 'pearl necklace', backpack: 'backpack', glasses: 'round glasses' , hood: 'hood', bonehelm: 'bone helm', candles: 'black candles', laurel: 'laurel wreath', eyepatch: 'eyepatch', chain: 'skull chain', bell: 'bell collar', sash: 'sash', lantern: 'lantern', flower: 'ear flower', viking: 'viking helmet', chef: 'chef hat', bobbers: 'bobble headband', santa: 'winter hat', reindeer: 'reindeer antlers', wscarf: 'winter scarf', earmuffs: 'earmuffs', icecrown: 'ice crown', icewings: 'ice wings', heartcrown: 'heart crown', heartglasses: 'heart glasses', rosemouth: 'rose in mouth', lovebow: 'love bow', heartballoon: 'heart balloon', cupidwings: 'cupid wings', bunnyears: 'bunny ears', eggshell: 'eggshell hat', chick: 'chick', daisychain: 'daisy chain', pastelbow: 'pastel bow', easterbasket: 'egg basket', strawhat: 'straw hat', sunglasses: 'sunglasses', snorkel: 'snorkel mask', lei: 'flower lei', floatie: 'pool float', surfboard: 'surfboard', pumpkin: 'pumpkin', witchhat: 'witch hat', mask: 'masquerade mask', fangs: 'fangs', spiderweb: 'spider necklace', batwings: 'bat wings' },
     arms: { stubby: 'stubby', long: 'long', noodle: 'noodle', pincer: 'pincers', mitten: 'mittens' , none: 'no arms', tentacle: 'tentacle', leaf: 'leaf', wingarm: 'feather flaps', wave: 'waving', talon: 'long talons', crystal: 'crystal', scythe: 'scythes', vine: 'vines', gauntlet: 'gauntlets', fluff: 'cotton hands', hook: 'hook', shieldarm: 'shield arm', flamearm: 'flame arm', drill: 'drill', boxing: 'boxing glove', wand: 'magic wand' },
     hands: { paw: 'padded paws', claw: 'shadow claws', ember: 'ember claws', flipper: 'flippers', fist: 'stone fists' },
     fur: { fluff: 'light fluff', smoke: 'smoke', flame: 'flames', scales: 'scales', moss: 'moss and pebbles' },

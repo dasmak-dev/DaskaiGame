@@ -357,6 +357,45 @@ Se carga la última y sólo sobrescribe: paleta (piedra oscura, bronce, oro `--g
 - **Expedición:** al entrar en el mapa, el equipo, la mochila o un combate durante una expedición, `#zone-backdrop` (creado en `screens/expedition.js` con `screen:enter`) pinta detrás de todo la escena de la zona actual, oscurecida; `body.in-exp`.
 - **Combate:** la arena usa la escena de la zona (`components/scenes.js`, ahora con árboles muertos, ruinas, tumbas, cristales o tentáculos según la zona) y los **jefes tienen su propio fondo**: `DK.scenes.bossScene(zona, secreto)` → `boss_<escena>` (menhires bajo luna roja, bosque muerto, naufragio con tormenta, bosque de cristales, forja de lava, santuario con estatua, fauces del abismo, ruinas entre rayos) y `boss_secret` (cripta) para los jefes ocultos.
 
+### Cambios de la v5.50.0 — balance OTA, admin en local, accesorios (vestidor y tienda) y cuatro festivales nuevos
+
+- **Balance a distancia** (`systems/tuning.js`, panel → **Balance OTA**, SQL en docs/ONLINE-SUPABASE.md §13):
+  - `DK.tuning.PARAMS` tiene unos 50 ajustes con nombre, grupo, mínimo y máximo.
+  - `apply(data)` cambia los valores de `DK.config` y `DK.data.endgame`. Guarda los originales (`def`) para deshacer lo que ya no esté en la versión.
+  - `sync()` pide `tuning_get` al arrancar y cada 30 minutos.
+  - En el navegador se guarda en `localStorage['daskai.tuning']` y se aplica al cargar, antes de abrir la partida.
+  - El panel enseña cada ajuste con su valor del juego y una casilla «nuevo» (vacía = valor del juego), valida en rojo, tiene modo avanzado (cualquier ruta) e historial para volver atrás.
+  - Ojo: sólo sirve para valores que el juego lee mientras juega. Un número copiado a una constante al cargar un script no cambia hasta recargar.
+- **Admin en local:**
+  - `js/admin/admin.js` lleva su propia lista de estilos y scripts (`GAME_FILES`, entre marcas). Así, abierto desde el disco, también carga el juego y dibuja daskai, iconos y objetos.
+  - Se rehace con `node tools/admin-files.js`. `tools/check.js` avisa si no coincide con index.html.
+- **Accesorios** (`data/accessories.js`, `systems/accessories.js`, `components/accViews.js`, `css/accessories.css`):
+  - **Huecos:** cuatro fijos (`head`, `face`, `neck`, `back`). Los 45 accesorios de siempre y 30 de festival tienen hueco y rareza (común, raro, épico o legendario).
+  - **Puestos:** `d.look.acc` (uno por hueco) se dibuja en todas las etapas (`looks.js → shownAcc/accSvg`). `lookOf`, la caché (`ind`) y `pxKey` lo incluyen, así que se ve en duelos, perfiles y el panel.
+  - **El de nacimiento:** el de siempre (`ind.final`) sigue saliendo en la forma final.
+    - Si pones otro en su hueco, queda tapado pero no se pierde.
+    - `d.look.nn = 1` lo quita y lo manda al almacén. Es gratis si ya se ve (forma final o adorno de festival); si no, cuesta monedas según rareza (`D.accRarity[r].strip`).
+  - **Almacén:** `state.accessories = { id: n }`.
+  - **Tienda (`DK.accShop`):**
+    - Cada día salen 12 accesorios normales y 6 del festival en curso; sin festival, 6 especiales épicos y legendarios.
+    - La selección es la misma para todos (sale de la fecha) y cambia a las 21:00 de Madrid con `Intl` y la zona `Europe/Madrid`, también con el cambio de hora.
+    - Se paga con emblemas: 2, 4, 7 o 12 según rareza.
+  - **Vestidor:**
+    - Daskai en grande, sus 4 huecos y el almacén del hueco elegido. Al pulsar, lo pruebas; «Poner» lo coloca; la × lo devuelve al almacén.
+    - Entradas: botón ✦ del equipo, botón ✦ junto al nombre en la ficha y «Accesorios» en el campamento.
+  - **Premios:**
+    - 5 niveles de la Senda dan accesorio (`{ acc }`).
+    - 9 trofeos dan accesorio (`a.acc`). Los ya conseguidos lo dan al cargar la partida, una vez (`state.accFromAch`).
+- **Festivales nuevos** (`systems/festival.js → DEFS`):
+  - Del amor: 7–16 feb, Bosque.
+  - De primavera: Pascua ±7 días, fecha móvil calculada, Pradera.
+  - De verano: 10 jul – 20 ago, Costa.
+  - Noche de Halloween: 20 oct – 3 nov, Pantano.
+  - Cada uno tiene rivales, jefe con fases, adornos de nacimiento (`FEST_POOL`), 6 accesorios en la tienda y una tarjeta con sus colores.
+  - Fechas: `window(def, year)` y `current()` sustituyen al cálculo por mes y día. `next()` dice cuál es el siguiente.
+- **Dibujos nuevos en `finalRaw`:** 27 accesorios, más `accWings` (alas de hielo, cupido y murciélago) y `heartPath`.
+- La pastilla de «sin conexión» se oculta mientras hay una ventana abierta.
+
 ### Cambios de la v5.49.0 — sin conexión, Supabase despierto, Estado y Equilibrio en el panel, festival de invierno
 
 - **Ya existía (no se ha tocado):**

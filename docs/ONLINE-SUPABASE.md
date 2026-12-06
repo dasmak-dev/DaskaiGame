@@ -2387,3 +2387,98 @@ end $$;
 revoke all on function public.admin_status() from public, anon;
 grant execute on function public.admin_status() to authenticated;
 ```
+
+## 13. Balance a distancia («OTA») (v5.50)
+
+Desde el panel de admin → **Balance OTA** se pueden cambiar números del juego sin publicar una versión nueva:
+- vida y atributos de rivales, élites y jefes;
+- críticos y probabilidades de variocolor, doble casa y legendarios;
+- emblemas por jefe, runas y reliquias;
+- la corrupción nivel a nivel;
+- … y, en «Avanzado», cualquier número de `DK.config` o `DK.data.endgame`.
+
+Cómo funciona:
+- **Versiones:** cada publicación es una versión nueva en `game_tuning`, con su nota y quién la hizo. Sólo una está activa. Desde el historial se puede volver a cualquiera, o a los valores del juego.
+- **Cuándo llega:** el juego pide la versión activa (`tuning_get`) al arrancar y cada 30 minutos. La guarda en el navegador para usarla también sin conexión.
+- **Límites:** el juego comprueba cada valor antes de usarlo. Cada ajuste con nombre tiene su mínimo y su máximo (están en `js/systems/tuning.js → PARAMS`). En «Avanzado» se admite como mucho 10 veces el valor original y con el mismo signo. Un error al teclear no rompe el juego: ese valor se ignora.
+
+```sql
+-- =====================================================================
+-- Daskai v5.50: ajustes de equilibrio a distancia («OTA»), sin publicar una versión nueva del juego.
+-- Ejecútalo UNA vez en Supabase → SQL Editor → Run (se puede repetir sin problema).
+-- Necesita lo de la v5.49 (dk_meta, admin_status) y el panel de admin (public.admins, _dk_need_admin).
+--
+--   game_tuning              cada fila es una versión: { 'config.bossHpMult': 2.2, … } y una nota. Sólo una activa.
+--   tuning_get()             la versión activa (la piden todos los juegos al arrancar y cada 30 minutos).
+--   admin_tuning_list()      historial de versiones (panel → Balance).
+--   admin_tuning_save(…)     guarda una versión nueva y la deja activa.
+--   admin_tuning_activate(…) activa otra versión (volver atrás); 0 = ninguna (los valores del juego).
+-- El juego comprueba además cada valor (límites por ajuste) antes de usarlo.
+-- =====================================================================
+
+create table if not exists public.game_tuning (
+  id         bigserial primary key,
+  data       jsonb not null default '{}'::jsonb check (jsonb_typeof(data) = 'object' and pg_column_size(data) < 20000),
+  note       text check (char_length(note) <= 200),
+  active     boolean not null default false,
+  created_by uuid,
+  created_at timestamptz not null default now()
+);
+alter table public.game_tuning enable row level security; -- (sin políticas: sólo por las funciones)
+create unique index if not exists game_tuning_one_active on public.game_tuning (active) where active;
+
+create or replace function public.tuning_get() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce((select jsonb_build_object('v', id, 'data', data, 'at', created_at) from public.game_tuning where active limit 1),
+                  jsonb_build_object('v', 0, 'data', '{}'::jsonb, 'at', null));
+$$;
+revoke all on function public.tuning_get() from public;
+grant execute on function public.tuning_get() to anon, authenticated;
+
+create or replace function public.admin_tuning_list() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+begin
+  perform public._dk_need_admin();
+  return coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'data', t.data, 'note', t.note, 'active', t.active, 'at', t.created_at,
+      'by', (select u.email from auth.users u where u.id = t.created_by)) order by t.id desc)
+    from (select * from public.game_tuning order by id desc limit 40) t), '[]'::jsonb);
+end $$;
+
+create or replace function public.admin_tuning_save(p_data jsonb, p_note text default '') returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare k text; v jsonb; n int := 0; new_id bigint;
+begin
+  perform public._dk_need_admin();
+  if p_data is null or jsonb_typeof(p_data) <> 'object' then raise exception 'bad: tiene que ser un objeto'; end if;
+  for k, v in select * from jsonb_each(p_data) loop
+    n := n + 1;
+    if n > 200 then raise exception 'bad: demasiados ajustes'; end if;
+    if k !~ '^(config|endgame)(\.[A-Za-z0-9_]{1,40}){1,6}$' then raise exception 'bad: ruta no válida: %', k; end if;
+    if jsonb_typeof(v) <> 'number' then raise exception 'bad: % no es un número', k; end if;
+  end loop;
+  update public.game_tuning set active = false where active;
+  insert into public.game_tuning (data, note, active, created_by) values (p_data, left(coalesce(p_note, ''), 200), true, auth.uid()) returning id into new_id;
+  insert into public.admin_log (admin, action, target, detail) values (auth.uid(), 'tuning_save', new_id::text, jsonb_build_object('n', n, 'note', left(coalesce(p_note, ''), 200)));
+  return jsonb_build_object('id', new_id, 'n', n);
+end $$;
+
+create or replace function public.admin_tuning_activate(p_id bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public._dk_need_admin();
+  if coalesce(p_id, 0) <> 0 and not exists (select 1 from public.game_tuning where id = p_id) then raise exception 'bad: no existe esa versión'; end if;
+  update public.game_tuning set active = false where active;
+  if coalesce(p_id, 0) <> 0 then update public.game_tuning set active = true where id = p_id; end if;
+  insert into public.admin_log (admin, action, target, detail) values (auth.uid(), 'tuning_activate', coalesce(p_id, 0)::text, null);
+  return jsonb_build_object('active', coalesce(p_id, 0));
+end $$;
+
+revoke all on function public.admin_tuning_list() from public, anon;
+revoke all on function public.admin_tuning_save(jsonb, text) from public, anon;
+revoke all on function public.admin_tuning_activate(bigint) from public, anon;
+grant execute on function public.admin_tuning_list() to authenticated;
+grant execute on function public.admin_tuning_save(jsonb, text) to authenticated;
+grant execute on function public.admin_tuning_activate(bigint) to authenticated;
+
+insert into public.dk_meta (key, val) values ('schema', '"5.50"'::jsonb) on conflict (key) do update set val = excluded.val, at = now();
+```

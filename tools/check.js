@@ -42,6 +42,10 @@ for (const f of files) {
 try { execFileSync(process.execPath, [path.join(__dirname, 'data.js'), '--check'], { stdio: 'pipe' }); }
 catch (e) { problems++; console.log(String(e.stdout || e.message).trim()); }
 
+/* ---------- 2b. v5.50: lista de archivos del panel de admin (tools/admin-files.js) ---------- */
+try { execFileSync(process.execPath, [path.join(__dirname, 'admin-files.js'), '--check'], { stdio: 'pipe' }); }
+catch (e) { problems++; console.log(String(e.stdout || e.message).trim()); }
+
 /* ---------- 3. Textos ---------- */
 // Carga el núcleo de idiomas y los datos en un "navegador" falso
 global.window = global;

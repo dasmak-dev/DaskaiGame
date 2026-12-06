@@ -138,7 +138,8 @@
   const HEAD11 = new Set(['viking', 'chef', 'bobbers']);
   // v5.49: adornos de los festivales (sólo en daskai con look.ev; no salen en el sorteo normal)
   const FEST = { santa: 1, reindeer: 1, wscarf: 1 };
-  const FEST_POOL = { invierno: { santa: 5, reindeer: 3, wscarf: 3 } };
+  const FEST_POOL = { invierno: { santa: 5, reindeer: 3, wscarf: 3 }, amor: { heartcrown: 3, lovebow: 3, heartglasses: 2 }, pascua: { bunnyears: 4, eggshell: 3, daisychain: 3 },
+    verano: { strawhat: 4, sunglasses: 3, lei: 3 }, halloween: { witchhat: 4, pumpkin: 2, mask: 3 } };
   const ARMS_ROLL = Object.assign({}, ARMS, ARMS5); // (el sorteo de siempre: los aspectos ya creados no cambian)
   const ARMS_ALL = Object.assign({}, ARMS_ROLL, ARMS9, ARMS9B, ARMS10);
   // v4.71: más formas de cuerpo, patas, bocas y cuernos/orejas
@@ -1018,6 +1019,22 @@
     }
   }
 
+  /* ---- v5.50: accesorios puestos (look.acc, uno por hueco) además del de nacimiento ---- */
+  const accSlot = (id) => { const A = DK.data && DK.data.accessories; return A && A[id] ? A[id].slot : null; };
+  /** Altura extra que necesita cada accesorio por encima de la cabeza (para que no se corte el dibujo). */
+  const ACC_TOP = { santa: 14, reindeer: 12, crown: 8, halo: 8, thorns: 8, tophat: 16, wizard: 18, beanie: 8, headphones: 6, hood: 8, bonehelm: 8, candles: 16, laurel: 4,
+    witchhat: 20, strawhat: 6, pumpkin: 12, bunnyears: 20, icecrown: 10, heartcrown: 8, chick: 14, eggshell: 8, earmuffs: 4, viking: 12, chef: 14, bobbers: 12, heartballoon: 22 };
+  /** Accesorios que se ven: el de nacimiento (en la forma final o si es de un festival) y los puestos, ordenados por hueco. */
+  function shownAcc(ind, isFinal) {
+    const list = [];
+    if ((isFinal || ind.fest) && ind.final && ind.final !== 'none') list.push(ind.final);
+    (ind.accs || []).forEach((a) => { if (!list.includes(a)) list.push(a); });
+    const ord = (DK.data && DK.data.accSlots) || [];
+    return list.sort((a, b) => ord.indexOf(accSlot(a)) - ord.indexOf(accSlot(b)));
+  }
+  function accSvg(ind, P, layer, isFinal) {
+    return shownAcc(ind, isFinal).map((a) => finalSvg(a === ind.final ? ind : Object.assign({}, ind, { final: a }), P, layer)).join('');
+  }
   function finalSvg(ind, P, layer) {
     const { cx, cy, W, H, dk, skin, top } = P;
     const hx = cx - W * 0.15, hy = top(hx);
@@ -1029,9 +1046,30 @@
     const edges = (y) => { const pts = P.pts; if (!pts) return [cx - W * 0.95, cx + W * 0.95]; let lo = Infinity, hi = -Infinity;
       for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) { const x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); lo = Math.min(lo, x); hi = Math.max(hi, x); } }
       return lo === Infinity ? [cx - W * 0.95, cx + W * 0.95] : [lo, hi]; };
-    const scaled = ['crown', 'halo', 'tophat', 'wizard', 'beanie', 'goggles', 'cap', 'pirate', 'propeller', 'candles', 'viking', 'chef', 'bobbers', 'santa', 'reindeer'];
+    const scaled = ['crown', 'halo', 'tophat', 'wizard', 'beanie', 'goggles', 'cap', 'pirate', 'propeller', 'candles', 'viking', 'chef', 'bobbers', 'santa', 'reindeer', 'icecrown', 'heartcrown', 'bunnyears', 'eggshell', 'chick', 'strawhat', 'pumpkin', 'witchhat'];
     if (scaled.includes(ind.final)) { const raw = finalRaw(ind, P, layer, hx, hy, edges); return raw ? sc(raw, hx, ind.final === 'halo' ? hy - 12 : top(hx) + 3) : ''; }
     return finalRaw(ind, P, layer, hx, hy, edges);
+  }
+  /** v5.50: alas de accesorio (hielo, cupido, murciélago): grandes y a los dos lados, detrás del cuerpo. */
+  function accWings(P, kind) {
+    const { cx, cy, W, H } = P, y0 = cy - H * 0.3, span = Math.max(W * 1.05, 19), up = Math.max(H * 0.95, 20);
+    const one = (d, k) => {
+      const bx = cx + d * W * 0.35, tx = cx + d * (W * 0.6 + span * k), ty = y0 - up * k;
+      if (kind === 'ice') return `<path d="M ${f(bx)} ${f(y0)} L ${f(tx)} ${f(ty)} L ${f(tx - d * span * 0.25 * k)} ${f(y0 - up * 0.45 * k)} L ${f(tx + d * span * 0.2 * k)} ${f(y0 - up * 0.4 * k)} L ${f(tx - d * span * 0.2 * k)} ${f(y0 + up * 0.05)} L ${f(tx - d * span * 0.05 * k)} ${f(y0 + up * 0.25)} L ${f(bx)} ${f(y0 + up * 0.3)} Z" fill="#e0f2fe" fill-opacity=".7" ${STROKE('#0284c7', 1.3)}/>` +
+        `<path d="M ${f(bx)} ${f(y0)} L ${f(tx - d * span * 0.25 * k)} ${f(y0 - up * 0.45 * k)} M ${f(bx)} ${f(y0 + up * 0.12)} L ${f(tx - d * span * 0.2 * k)} ${f(y0 + up * 0.05)}" stroke="#38bdf8" stroke-width="1.1" opacity=".9"/>`;
+      if (kind === 'cupid') return `<path d="M ${f(bx)} ${f(y0)} Q ${f(bx + d * span * 0.4 * k)} ${f(ty)} ${f(tx)} ${f(ty + up * 0.15)} Q ${f(tx - d * span * 0.1)} ${f(y0 - up * 0.3 * k)} ${f(tx + d * span * 0.05)} ${f(y0 - up * 0.15 * k)} Q ${f(tx - d * span * 0.25)} ${f(y0 + up * 0.05)} ${f(tx - d * span * 0.15)} ${f(y0 + up * 0.25)} Q ${f(bx + d * span * 0.4)} ${f(y0 + up * 0.32)} ${f(bx)} ${f(y0 + up * 0.25)} Z" fill="#fff" ${STROKE('#f472b6', 1.5)}/>` +
+        `<path d="M ${f(bx + d * span * 0.25)} ${f(y0 - up * 0.2 * k)} q ${f(d * span * 0.3)} ${f(-up * 0.12)} ${f(d * span * 0.55)} ${f(-up * 0.05)} M ${f(bx + d * span * 0.25)} ${f(y0 + up * 0.08)} q ${f(d * span * 0.3)} 0 ${f(d * span * 0.5)} ${f(up * 0.08)}" fill="none" stroke="#fbcfe8" stroke-width="1.2"/>`;
+      // murciélago
+      const p = (fx, fy) => `${f(fx)} ${f(fy)}`;
+      return `<path d="M ${p(bx, y0)} L ${p(tx, ty)} Q ${p(tx - d * span * 0.05, y0 - up * 0.1)} ${p(tx - d * span * 0.1, y0 + up * 0.2)} Q ${p(tx - d * span * 0.3, y0 + up * 0.02)} ${p(tx - d * span * 0.42, y0 + up * 0.28)} Q ${p(tx - d * span * 0.6, y0 + up * 0.08)} ${p(tx - d * span * 0.75, y0 + up * 0.3)} Q ${p(bx + d * span * 0.1, y0 + up * 0.12)} ${p(bx, y0 + up * 0.22)} Z" fill="#3b0764" ${STROKE('#1e1b4b', 1.4)}/>` +
+        `<path d="M ${p(bx, y0)} L ${p(tx - d * span * 0.1, y0 + up * 0.2)} M ${p(bx, y0)} L ${p(tx - d * span * 0.42, y0 + up * 0.28)} M ${p(bx, y0)} L ${p(tx - d * span * 0.75, y0 + up * 0.3)}" stroke="#7e22ce" stroke-width="1.1"/>`;
+    };
+    const both = one(1, 1) + one(-1, 0.85);
+    return kind === 'ice' ? `<g>${both}<animate attributeName="opacity" values=".85;1;.85" dur="2.6s" repeatCount="indefinite"/></g>` : both;
+  }
+  /** v5.50: corazón (para los accesorios de San Valentín). */
+  function heartPath(x, y, r, fill, stroke, op = 1) {
+    return `<path d="M ${f(x)} ${f(y + r * 0.85)} C ${f(x - r * 1.5)} ${f(y - r * 0.1)} ${f(x - r * 0.9)} ${f(y - r * 1.25)} ${f(x)} ${f(y - r * 0.45)} C ${f(x + r * 0.9)} ${f(y - r * 1.25)} ${f(x + r * 1.5)} ${f(y - r * 0.1)} ${f(x)} ${f(y + r * 0.85)} Z" fill="${fill}" fill-opacity="${op}" ${STROKE(stroke, 1.1)}/>`;
   }
   function finalRaw(ind, P, layer, hx, hy, edges) {
     const { cx, cy, W, H, dk, skin, top } = P;
@@ -1139,6 +1177,81 @@
         const band = `M ${f(cx - W * 0.92)} ${f(y - 3)} Q ${f(cx)} ${f(y + 6)} ${f(cx + W * 0.9)} ${f(y - 4)} L ${f(cx + W * 0.9)} ${f(y + 4)} Q ${f(cx)} ${f(y + 14)} ${f(cx - W * 0.92)} ${f(y + 5)} Z`;
         return `<path d="${band}" fill="${c1}" ${STROKE(dk, 1.4)}/>` + [-0.6, -0.2, 0.2, 0.6].map((o) => { const x = cx + W * o; return `<path d="M ${f(x - 2)} ${f(y + 1 + (1 - Math.abs(o)) * 3)} l 3 0 l -1 ${f(6)} l -3 0 Z" fill="#fff" opacity=".85"/>`; }).join('') +
           `<path d="M ${f(cx + W * 0.5)} ${f(y + 6)} l 2 12 l 6 -1 l -2 -11 Z" fill="${c2}" ${STROKE(dk, 1.2)}/><path d="M ${f(cx + W * 0.5 + 2)} ${f(y + 18)} l 1 3 M ${f(cx + W * 0.5 + 5)} ${f(y + 17.5)} l 1 3" stroke="${c2}" stroke-width="1.2"/>`; }
+      /* ---- v5.50: accesorios de los festivales (tienda y adornos de los rivales) ---- */
+      // Invierno
+      case 'earmuffs': { if (layer !== 'front') return ''; const y = top(hx) + 3, [l, r] = edges(y + 10);
+        return `<path d="M ${f(l + 2)} ${f(y + 10)} Q ${f(hx)} ${f(y - 9)} ${f(r - 2)} ${f(y + 10)}" fill="none" stroke="#1c1917" stroke-width="4.4" stroke-linecap="round"/><path d="M ${f(l + 2)} ${f(y + 10)} Q ${f(hx)} ${f(y - 9)} ${f(r - 2)} ${f(y + 10)}" fill="none" stroke="#e11d48" stroke-width="2.6" stroke-linecap="round"/>` +
+          [l + 1, r - 1].map((x) => `<circle cx="${f(x)}" cy="${f(y + 11)}" r="6" fill="#fff1f2" ${STROKE(dk, 1.3)}/><circle cx="${f(x)}" cy="${f(y + 11)}" r="3.6" fill="#fda4af"/>`).join(''); }
+      case 'icecrown': { if (layer !== 'front') return ''; const y = top(hx) + 4;
+        return [[-10, 8], [-5, 13], [0, 17], [5, 13], [10, 8]].map(([o, hh]) => `<path d="M ${f(hx + o - 3)} ${f(y)} L ${f(hx + o)} ${f(y - hh)} L ${f(hx + o + 3)} ${f(y)} Z" fill="#bae6fd" fill-opacity=".9" ${STROKE('#0369a1', 1.1)}/><path d="M ${f(hx + o)} ${f(y - hh + 2)} v ${f(hh * 0.5)}" stroke="#fff" stroke-width=".9" opacity=".8"/>`).join('') +
+          `<rect x="${f(hx - 13)}" y="${f(y - 2)}" width="26" height="4" rx="2" fill="#7dd3fc" ${STROKE('#0369a1', 1.1)}/><circle cx="${f(hx)}" cy="${f(y)}" r="1.8" fill="#fff"/>`; }
+      case 'icewings': { if (layer !== 'back') return ''; return accWings(P, 'ice'); }
+      case 'heartcrown': { if (layer !== 'front') return ''; const y = top(hx) + 4;
+        return `<path d="M ${f(hx - 12)} ${f(y)} Q ${f(hx)} ${f(y - 4)} ${f(hx + 12)} ${f(y)}" fill="none" stroke="#be123c" stroke-width="3"/>` + [[-8, 5, 3.2], [0, 9, 4.2], [8, 5, 3.2]].map(([o, up, r]) => heartPath(hx + o, y - up, r, '#f43f5e', dk)).join(''); }
+      case 'heartglasses': { if (layer !== 'front') return ''; const r = P.er * 1.45, e1 = [P.fx - P.er * 1.25, P.ey + 0.5], e2 = [P.fx + P.er * 1.25, P.ey - 0.8];
+        return [e1, e2].map(([x, y]) => heartPath(x, y + r * 0.15, r, '#fb7185', '#881337', 0.55)).join('') + `<path d="M ${f(e1[0] + r * 0.9)} ${f(e1[1] - r * 0.2)} Q ${f((e1[0] + e2[0]) / 2)} ${f(e1[1] - r * 0.7)} ${f(e2[0] - r * 0.9)} ${f(e2[1] - r * 0.2)}" fill="none" stroke="#881337" stroke-width="1.4"/>`; }
+      case 'rosemouth': { if (layer !== 'front') return ''; const x = P.mx + 4, y = P.my + 1;
+        return `<path d="M ${f(x - 9)} ${f(y + 2)} Q ${f(x)} ${f(y - 1)} ${f(x + 8)} ${f(y - 5)}" fill="none" stroke="#15803d" stroke-width="1.6"/><path d="M ${f(x + 1)} ${f(y + 0.4)} q 2 -4 5 -1 z" fill="#22c55e"/>` +
+          `<circle cx="${f(x + 10)}" cy="${f(y - 7)}" r="4.2" fill="#e11d48" ${STROKE('#881337', 1.1)}/><path d="M ${f(x + 8)} ${f(y - 8)} q 2 -2 4 0 q -1 3 -3 2" fill="none" stroke="#881337" stroke-width=".9"/>`; }
+      case 'lovebow': { if (layer !== 'front') return ''; const y = Math.min(Math.max(cy - H * 0.04, P.my + 6), cy + H * 0.12), x = cx - W * 0.05;
+        return `<path d="M ${f(x)} ${f(y)} L ${f(x - 11)} ${f(y - 7)} Q ${f(x - 14)} ${f(y)} ${f(x - 11)} ${f(y + 7)} Z M ${f(x)} ${f(y)} L ${f(x + 11)} ${f(y - 7)} Q ${f(x + 14)} ${f(y)} ${f(x + 11)} ${f(y + 7)} Z" fill="#e11d48" ${STROKE(dk, 1.3)}/><path d="M ${f(x - 2)} ${f(y + 2)} l -4 10 M ${f(x + 2)} ${f(y + 2)} l 4 10" stroke="#be123c" stroke-width="2.4" stroke-linecap="round"/>` + heartPath(x, y + 0.5, 2.8, '#fecdd3', dk); }
+      case 'heartballoon': { if (layer !== 'back') return ''; const x0 = edges(cy)[1] - 2, y0 = cy, bx = x0 + 10, by = cy - H * 1.35;
+        return `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -3;0 0" dur="3s" repeatCount="indefinite"/><path d="M ${f(x0)} ${f(y0)} Q ${f(bx + 6)} ${f((y0 + by) / 2)} ${f(bx)} ${f(by + 9)}" fill="none" stroke="#9f1239" stroke-width="1"/>` + heartPath(bx, by, 9, '#f43f5e', '#881337') + `<ellipse cx="${f(bx - 3.5)}" cy="${f(by - 3)}" rx="2.2" ry="3" fill="#fff" opacity=".55"/></g>`; }
+      case 'cupidwings': { if (layer !== 'back') return ''; return accWings(P, 'cupid'); }
+      case 'bunnyears': { if (layer !== 'front') return ''; const y = top(hx) + 4;
+        const ear = (o, tilt) => `<path d="M ${f(hx + o - 3.5)} ${f(y)} Q ${f(hx + o - 5 + tilt)} ${f(y - 20)} ${f(hx + o + tilt)} ${f(y - 24)} Q ${f(hx + o + 5 + tilt)} ${f(y - 20)} ${f(hx + o + 3.5)} ${f(y)} Z" fill="#fff" ${STROKE(dk, 1.3)}/><path d="M ${f(hx + o - 1.4)} ${f(y - 2)} Q ${f(hx + o - 2 + tilt * 0.8)} ${f(y - 16)} ${f(hx + o + tilt * 0.8)} ${f(y - 19)} Q ${f(hx + o + 2 + tilt * 0.8)} ${f(y - 16)} ${f(hx + o + 1.4)} ${f(y - 2)} Z" fill="#fbcfe8"/>`;
+        return ear(-5, -3) + ear(5, 4) + `<path d="M ${f(hx - 12)} ${f(y + 1)} Q ${f(hx)} ${f(y - 4)} ${f(hx + 12)} ${f(y + 1)}" fill="none" stroke="#c4b5fd" stroke-width="3" stroke-linecap="round"/>`; }
+      case 'eggshell': { if (layer !== 'front') return ''; const y = top(hx) + 6;
+        return `<path d="M ${f(hx - 12)} ${f(y)} Q ${f(hx - 13)} ${f(y - 11)} ${f(hx - 6)} ${f(y - 13)} L ${f(hx - 3)} ${f(y - 9)} L ${f(hx)} ${f(y - 14)} L ${f(hx + 3)} ${f(y - 9)} L ${f(hx + 7)} ${f(y - 13)} Q ${f(hx + 13)} ${f(y - 11)} ${f(hx + 12)} ${f(y)} Q ${f(hx)} ${f(y - 3)} ${f(hx - 12)} ${f(y)} Z" fill="#fefce8" ${STROKE('#a16207', 1.3)}/>` +
+          `<circle cx="${f(hx - 6)}" cy="${f(y - 6)}" r="1.6" fill="#a5b4fc"/><circle cx="${f(hx + 5)}" cy="${f(y - 5)}" r="1.4" fill="#f9a8d4"/><path d="M ${f(hx - 1)} ${f(y - 4)} l 2 -2 l 2 2" fill="none" stroke="#86efac" stroke-width="1.2"/>`; }
+      case 'chick': { if (layer !== 'front') return ''; const y = top(hx) + 1;
+        return `<ellipse cx="${f(hx)}" cy="${f(y - 5)}" rx="7.5" ry="6" fill="#fde047" ${STROKE('#a16207', 1.2)}/><circle cx="${f(hx - 4)}" cy="${f(y - 12)}" r="4.6" fill="#fde047" ${STROKE('#a16207', 1.2)}/>` +
+          `<path d="M ${f(hx - 8.5)} ${f(y - 12.5)} l -3 1.2 l 3 1" fill="#f97316"/><circle cx="${f(hx - 5)}" cy="${f(y - 13)}" r=".9" fill="#1c1917"/><path d="M ${f(hx + 2)} ${f(y - 6)} q 3 -2 5 0" fill="none" stroke="#ca8a04" stroke-width="1"/><path d="M ${f(hx - 4)} ${f(y - 16.5)} q 1 -2 2 0" fill="none" stroke="#a16207" stroke-width="1"/>`; }
+      case 'daisychain': { if (layer !== 'front') return ''; const y = Math.min(Math.max(cy - H * 0.04, P.my + 5), cy + H * 0.12);
+        return [-0.7, -0.4, -0.1, 0.2, 0.5].map((o) => { const x = cx + W * o, yy = y + Math.cos(o * 1.4) * 5; return [0, 1, 2, 3, 4, 5].map((j) => { const a = (j / 6) * Math.PI * 2; return `<ellipse cx="${f(x + Math.cos(a) * 2.6)}" cy="${f(yy + Math.sin(a) * 2.6)}" rx="1.9" ry="1.3" transform="rotate(${f(a * 57.3)} ${f(x + Math.cos(a) * 2.6)} ${f(yy + Math.sin(a) * 2.6)})" fill="#fff" ${STROKE('#a3a3a3', 0.5)}/>`; }).join('') + `<circle cx="${f(x)}" cy="${f(yy)}" r="1.6" fill="#facc15"/>`; }).join(''); }
+      case 'pastelbow': { if (layer !== 'front') return ''; const y = Math.min(Math.max(cy - H * 0.04, P.my + 6), cy + H * 0.12), x = cx - W * 0.05;
+        return `<path d="M ${f(x)} ${f(y)} L ${f(x - 10)} ${f(y - 6)} Q ${f(x - 12)} ${f(y)} ${f(x - 10)} ${f(y + 6)} Z M ${f(x)} ${f(y)} L ${f(x + 10)} ${f(y - 6)} Q ${f(x + 12)} ${f(y)} ${f(x + 10)} ${f(y + 6)} Z" fill="#c4b5fd" ${STROKE(dk, 1.2)}/>` +
+          [[-6, -1.5], [-7, 2.5], [6, -2], [7, 2]].map(([ox, oy]) => `<circle cx="${f(x + ox)}" cy="${f(y + oy)}" r=".9" fill="#fff"/>`).join('') + `<circle cx="${f(x)}" cy="${f(y)}" r="2.4" fill="#f9a8d4" ${STROKE(dk, 1)}/>`; }
+      case 'easterbasket': { if (layer !== 'back') return ''; const w = Math.max(W * 0.85, 16), hh = w * 0.62, y = cy - H * 0.05, x = edges(y + hh * 0.5)[1] - w * 0.12;
+        return [['#f9a8d4', 0.22], ['#a5b4fc', 0.5], ['#86efac', 0.78]].map(([c, o]) => `<ellipse cx="${f(x + w * o)}" cy="${f(y - 1)}" rx="${f(w * 0.15)}" ry="${f(w * 0.2)}" fill="${c}" ${STROKE(dk, 1)}/>`).join('') +
+          `<path d="M ${f(x)} ${f(y)} H ${f(x + w)} L ${f(x + w * 0.88)} ${f(y + hh)} H ${f(x + w * 0.12)} Z" fill="#d97706" ${STROKE(dk, 1.4)}/><path d="M ${f(x + w * 0.05)} ${f(y + hh * 0.35)} H ${f(x + w * 0.95)} M ${f(x + w * 0.09)} ${f(y + hh * 0.7)} H ${f(x + w * 0.91)}" stroke="#92400e" stroke-width="1"/>` +
+          `<path d="M ${f(x + w * 0.1)} ${f(y)} Q ${f(x + w * 0.5)} ${f(y - hh * 1.3)} ${f(x + w * 0.9)} ${f(y)}" fill="none" stroke="#b45309" stroke-width="2"/>`; }
+      case 'strawhat': { if (layer !== 'front') return ''; const y = top(hx) + 4;
+        return `<ellipse cx="${f(hx)}" cy="${f(y)}" rx="19" ry="4.6" fill="#fde68a" ${STROKE('#a16207', 1.3)}/><path d="M ${f(hx - 9)} ${f(y - 1)} Q ${f(hx - 9)} ${f(y - 11)} ${f(hx)} ${f(y - 11)} Q ${f(hx + 9)} ${f(y - 11)} ${f(hx + 9)} ${f(y - 1)} Z" fill="#fcd34d" ${STROKE('#a16207', 1.3)}/>` +
+          `<path d="M ${f(hx - 9)} ${f(y - 4)} H ${f(hx + 9)} V ${f(y - 1.5)} H ${f(hx - 9)} Z" fill="#dc2626"/><path d="M ${f(hx - 15)} ${f(y + 1)} q 4 1.5 8 0 M ${f(hx + 6)} ${f(y + 1.5)} q 4 1 8 -1" fill="none" stroke="#ca8a04" stroke-width=".8"/>`; }
+      case 'sunglasses': { if (layer !== 'front') return ''; const r = P.er * 1.5, e1 = [P.fx - P.er * 1.25, P.ey + 0.5], e2 = [P.fx + P.er * 1.25, P.ey - 0.8];
+        return [e1, e2].map(([x, y]) => `<rect x="${f(x - r)}" y="${f(y - r * 0.75)}" width="${f(r * 2)}" height="${f(r * 1.45)}" rx="${f(r * 0.55)}" fill="#111827" ${STROKE('#000', 1.3)}/><path d="M ${f(x - r * 0.5)} ${f(y - r * 0.35)} l ${f(r * 0.5)} ${f(-r * 0.2)}" stroke="#fff" stroke-width="1.3" opacity=".7"/>`).join('') +
+          `<path d="M ${f(e1[0] + r)} ${f(e1[1] - r * 0.3)} Q ${f((e1[0] + e2[0]) / 2)} ${f(e1[1] - r * 0.75)} ${f(e2[0] - r)} ${f(e2[1] - r * 0.3)}" fill="none" stroke="#000" stroke-width="1.6"/>`; }
+      case 'snorkel': { if (layer !== 'front') return ''; const r = P.er * 1.5, x1 = P.fx - P.er * 1.25 - r, x2 = P.fx + P.er * 1.25 + r, y = P.ey - 0.2, [, re] = edges(y - r);
+        return `<path d="M ${f(x2)} ${f(y - r * 0.3)} Q ${f(re)} ${f(y - r * 1.2)} ${f(re + 2)} ${f(y - r * 2)}" fill="none" stroke="#1c1917" stroke-width="1.6"/>` +
+          `<rect x="${f(x1)}" y="${f(y - r * 0.95)}" width="${f(x2 - x1)}" height="${f(r * 1.85)}" rx="${f(r * 0.7)}" fill="#bae6fd" fill-opacity=".35" stroke="#0284c7" stroke-width="2.4"/><path d="M ${f(x1 + r * 0.6)} ${f(y - r * 0.5)} l ${f(r * 0.6)} ${f(-r * 0.25)}" stroke="#fff" stroke-width="1.3"/>` +
+          `<path d="M ${f(re + 2)} ${f(y - r * 2)} V ${f(y - r * 2 - 14)}" stroke="#facc15" stroke-width="3.4" stroke-linecap="round"/><path d="M ${f(re + 2)} ${f(y - r * 2 - 14)} q 0 -3 3 -3" fill="none" stroke="#f97316" stroke-width="3.4" stroke-linecap="round"/>`; }
+      case 'lei': { if (layer !== 'front') return ''; const y = Math.min(Math.max(cy - H * 0.04, P.my + 5), cy + H * 0.12);
+        return [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75].map((o, i) => { const x = cx + W * o, yy = y + Math.cos(o * 1.3) * 6, c = ['#f472b6', '#facc15', '#fb923c', '#f472b6', '#facc15', '#fb923c', '#f472b6'][i];
+          return [0, 1, 2, 3, 4].map((j) => { const a = (j / 5) * Math.PI * 2 + i; return `<circle cx="${f(x + Math.cos(a) * 2.3)}" cy="${f(yy + Math.sin(a) * 2.3)}" r="2" fill="${c}" ${STROKE(dk, 0.5)}/>`; }).join('') + `<circle cx="${f(x)}" cy="${f(yy)}" r="1" fill="#fff7ed"/>`; }).join(''); }
+      case 'floatie': { if (layer !== 'front') return ''; const y = cy + H * 0.38, [l, r] = edges(y), rx = (r - l) / 2 + 5, mx = (l + r) / 2;
+        return `<ellipse cx="${f(mx)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(H * 0.17)}" fill="none" stroke="${dk}" stroke-width="${f(H * 0.17 + 2.4)}"/><ellipse cx="${f(mx)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(H * 0.17)}" fill="none" stroke="#f87171" stroke-width="${f(H * 0.17)}"/>` +
+          `<ellipse cx="${f(mx)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(H * 0.17)}" fill="none" stroke="#fff" stroke-width="${f(H * 0.17)}" stroke-dasharray="${f(rx * 0.5)} ${f(rx * 0.5)}"/><path d="M ${f(mx - rx * 0.6)} ${f(y + H * 0.1)} q ${f(rx * 0.3)} ${f(H * 0.06)} ${f(rx * 0.6)} ${f(H * 0.05)}" stroke="#fff" stroke-width="1.4" opacity=".6" fill="none"/>`; }
+      case 'surfboard': { if (layer !== 'back') return ''; const L = Math.max(H * 2.3, 44), x = edges(cy)[1] + Math.max(W * 0.25, 5), y = cy + H * 0.2 - L * 0.35, w = L * 0.17;
+        return `<g transform="rotate(12 ${f(x)} ${f(y)})"><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w)}" ry="${f(L / 2)}" fill="#38bdf8" ${STROKE(dk, 1.6)}/><path d="M ${f(x)} ${f(y - L * 0.47)} V ${f(y + L * 0.47)}" stroke="#fff" stroke-width="2.4"/><path d="M ${f(x - w * 0.8)} ${f(y - L * 0.2)} H ${f(x + w * 0.8)}" stroke="#f97316" stroke-width="3"/><path d="M ${f(x - w * 0.9)} ${f(y - L * 0.14)} H ${f(x + w * 0.9)}" stroke="#facc15" stroke-width="2"/></g>`; }
+      case 'pumpkin': { if (layer !== 'front') return ''; const y = top(hx) + 5;
+        return `<path d="M ${f(hx)} ${f(y - 15)} q 1 -5 4 -6" fill="none" stroke="#15803d" stroke-width="2.4" stroke-linecap="round"/>` +
+          [[-6, 6], [6, 6], [0, 7.5]].map(([o, rx]) => `<ellipse cx="${f(hx + o)}" cy="${f(y - 7)}" rx="${f(rx)}" ry="8.5" fill="#f97316" ${STROKE('#7c2d12', 1.3)}/>`).join('') +
+          `<path d="M ${f(hx - 6)} ${f(y - 9)} l 2.4 -3 l 2.4 3 Z M ${f(hx + 1.5)} ${f(y - 9)} l 2.4 -3 l 2.4 3 Z" fill="#fde047"/><path d="M ${f(hx - 6)} ${f(y - 4)} q 6 4 12 0 l -2 1.4 l -2 -1.4 l -2 1.4 l -2 -1.4 l -2 1.4 Z" fill="#fde047"/>`; }
+      case 'witchhat': { if (layer !== 'front') return ''; const y = top(hx) + 3;
+        return `<ellipse cx="${f(hx)}" cy="${f(y)}" rx="16" ry="3.6" fill="#3b0764" ${STROKE('#1e1b4b', 1.3)}/><path d="M ${f(hx - 9)} ${f(y - 1)} Q ${f(hx - 4)} ${f(y - 14)} ${f(hx + 1)} ${f(y - 22)} Q ${f(hx + 6)} ${f(y - 27)} ${f(hx + 12)} ${f(y - 24)} Q ${f(hx + 6)} ${f(y - 20)} ${f(hx + 5)} ${f(y - 12)} L ${f(hx + 9)} ${f(y - 1)} Z" fill="#4c1d95" ${STROKE('#1e1b4b', 1.3)}/>` +
+          `<path d="M ${f(hx - 8)} ${f(y - 5)} Q ${f(hx)} ${f(y - 7)} ${f(hx + 8.5)} ${f(y - 5)} L ${f(hx + 8.8)} ${f(y - 2)} Q ${f(hx)} ${f(y - 4)} ${f(hx - 8.4)} ${f(y - 2)} Z" fill="#f97316"/><rect x="${f(hx - 2)}" y="${f(y - 6.6)}" width="4" height="4" rx=".6" fill="none" stroke="#fde047" stroke-width="1.1"/>`; }
+      case 'mask': { if (layer !== 'front') return ''; const r = P.er * 1.45, e1 = [P.fx - P.er * 1.25, P.ey + 0.5], e2 = [P.fx + P.er * 1.25, P.ey - 0.8], [l, rr] = edges(P.ey - 1);
+        return `<path d="M ${f(l)} ${f(P.ey - 1)} L ${f(e1[0] - r)} ${f(e1[1] - 1)} M ${f(e2[0] + r)} ${f(e2[1] - 1)} L ${f(rr)} ${f(P.ey - 2)}" stroke="#1c1917" stroke-width="1.4"/>` +
+          `<path d="M ${f(e1[0] - r * 1.1)} ${f(e1[1] - r * 0.2)} Q ${f(e1[0] - r)} ${f(e1[1] - r * 1.2)} ${f(e1[0])} ${f(e1[1] - r * 1.05)} Q ${f((e1[0] + e2[0]) / 2)} ${f(e1[1] - r * 0.6)} ${f(e2[0])} ${f(e2[1] - r * 1.05)} Q ${f(e2[0] + r)} ${f(e2[1] - r * 1.2)} ${f(e2[0] + r * 1.1)} ${f(e2[1] - r * 0.2)} Q ${f(e2[0] + r * 0.6)} ${f(e2[1] + r * 1)} ${f(e2[0])} ${f(e2[1] + r * 0.8)} Q ${f((e1[0] + e2[0]) / 2)} ${f(e1[1] + r * 0.1)} ${f(e1[0])} ${f(e1[1] + r * 0.8)} Q ${f(e1[0] - r * 0.6)} ${f(e1[1] + r * 1)} ${f(e1[0] - r * 1.1)} ${f(e1[1] - r * 0.2)} Z" fill="#6d28d9" fill-opacity=".88" ${STROKE('#2e1065', 1.2)}/>` +
+          [e1, e2].map(([x, y]) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(r * 0.55)}" ry="${f(r * 0.45)}" fill="#0b0a12" opacity=".35"/>`).join(''); }
+      case 'fangs': { if (layer !== 'front') return ''; const x = P.mx, y = P.my + 1.5;
+        return [-3, 3].map((o) => `<path d="M ${f(x + o - 1.8)} ${f(y)} L ${f(x + o)} ${f(y + 5)} L ${f(x + o + 1.8)} ${f(y)} Z" fill="#fff" ${STROKE(dk, 0.9)}/>`).join(''); }
+      case 'spiderweb': { if (layer !== 'front') return ''; const y = Math.min(Math.max(cy - H * 0.04, P.my + 5), cy + H * 0.12), px = cx + W * 0.05, py = y + 9;
+        return `<path d="M ${f(cx - W * 0.85)} ${f(y - 3)} Q ${f(cx)} ${f(y + 6)} ${f(cx + W * 0.82)} ${f(y - 4)}" fill="none" stroke="#1c1917" stroke-width="1.6"/><path d="M ${f(px)} ${f(y + 1.5)} V ${f(py - 2)}" stroke="#a1a1aa" stroke-width=".8"/>` +
+          `<ellipse cx="${f(px)}" cy="${f(py)}" rx="3.2" ry="2.6" fill="#18181b"/>` + [-1, 1].map((d) => [-1.5, 0, 1.5].map((o) => `<path d="M ${f(px + d * 2.5)} ${f(py + o * 0.6)} q ${f(d * 2.5)} ${f(-1.5 + o)} ${f(d * 4)} ${f(1 + o)}" fill="none" stroke="#18181b" stroke-width=".9"/>`).join('')).join('') +
+          `<circle cx="${f(px - 1)}" cy="${f(py - 0.6)}" r=".6" fill="#ef4444"/><circle cx="${f(px + 1)}" cy="${f(py - 0.6)}" r=".6" fill="#ef4444"/>`; }
+      case 'batwings': { if (layer !== 'back') return ''; return accWings(P, 'bat'); }
       case 'gemstone': if (layer !== 'front') return ''; return `<path d="M ${f(cx - W * 0.2)} ${f(cy - H * 0.62)} l 5 -6 h 8 l 5 6 l -9 10 Z" fill="#c084fc" ${STROKE('#581c87', 1.5)}/><path d="M ${f(cx - W * 0.2 + 3)} ${f(cy - H * 0.62 - 3)} l 3 -2" stroke="#fff" stroke-width="1.2"/>`;
       default: return '';
     }
@@ -1521,7 +1634,7 @@
         // las formas pequeñas sobraba mucho arriba: se veían desplazados hacia abajo). Un poco
         // más de aire abajo que arriba para que «pise» el suelo.
         let side = Math.max(VIEW_SIDE[st], boss ? 150 : 0) + (tier === 4 ? 30 : tier === 3 ? 8 : 0);
-        const extraTop = (ind.ears && ind.ears !== 'none' ? 16 : 6) * s + (tier === 4 ? 46 * s : tier === 3 ? 10 * s : 0) + (o.final || ind.fest ? ({ santa: 14, reindeer: 12, crown: 8, halo: 8, thorns: 8, tophat: 16, wizard: 18, beanie: 8, headphones: 6, hood: 8, bonehelm: 8, candles: 16, laurel: 4 })[ind.final] || 0 : 0) + (ind.hair === 'afro' || ind.hair === 'bun' ? 6 : 0);
+        const extraTop = (ind.ears && ind.ears !== 'none' ? 16 : 6) * s + (tier === 4 ? 46 * s : tier === 3 ? 10 * s : 0) + Math.max(0, ...shownAcc(ind, !!o.final).map((a) => ACC_TOP[a] || 0)) + (ind.hair === 'afro' || ind.hair === 'bun' ? 6 : 0);
         // v5.15: las alas grandes llegan hasta ~92·s por encima del hombro: la caja crece hasta que quepan
         const wingTop = epic ? cy - H * 0.45 - (tier === 3 ? 58 : 92) * s : Infinity;
         const cTop = Math.min(cy - H - extraTop, wingTop), cBot = groundY + 6, cH = cBot - cTop;
@@ -1545,7 +1658,7 @@
       `<clipPath id="c${id}"><path d="${body}"/></clipPath></defs>` +
       `<g ${flip}><g class="sprite-body">` +
       (o.focus ? '' : `<ellipse class="sprite-shadow" cx="${f(cx + (kind === 'long' ? W * 0.5 : 0))}" cy="${groundY + 1}" rx="${f(shadowRx)}" ry="5" fill="#000" opacity="${legKind === 'hover' ? 0.12 : 0.22}"/>`) +
-      (isFinal || ind.fest ? finalSvg(ind, P, 'back') : '') + auraT + (extra ? extraSvg(extra, P, 'back', glow) : '') +
+      accSvg(ind, P, 'back', isFinal) + auraT + (extra ? extraSvg(extra, P, 'back', glow) : '') +
       `<g transform="rotate(${f(ind.lean * 10)} ${f(cx)} ${groundY})">` +
       (plain || ['dino', 'scorpion', 'beast'].includes(ind.arch) ? '' : tailSvg(o.tail, skin2 ? Object.assign({}, P, { skin: skin2 }) : P)) + archSvg(ind, P, 'back') + wings + spikes + fur.back + hairSvg(ind, P, 'back') + earsSvg(ind, P, false) + segs +
       legsSvg(legKind, P, 'far') + (plain ? '' : armSvg(ind, P, 'far')) +
@@ -1555,7 +1668,7 @@
       (ind.arch === 'scorpion' ? [0.15, 0.45, 0.75].map((o) => `<path d="M ${f(cx + W * o)} ${f(top(cx + W * o) + 1.5)} Q ${f(cx + W * (o + 0.12))} ${f(cy)} ${f(cx + W * o)} ${f(cy + H * 0.9)}" fill="none" stroke="${dk}" stroke-width="1.4" opacity=".55"/>`).join('') : '') +
       archSvg(ind, P, 'front') +
       legsSvg(legKind, P, 'near') + (plain ? '' : armSvg(ind, P, 'near')) + shinyMark + earsSvg(ind, P, true) + horns + (extra ? extraSvg(extra, P, 'front', glow) : '') +
-      hairSvg(ind, P, 'front') + headTop + (o.blink ? blinkSvg(ind, P) : eyesSvg(ind, P)) + cheeks + mouthSvg(ind, P) + (isFinal || ind.fest ? finalSvg(ind, P, 'front') : '') +
+      hairSvg(ind, P, 'front') + headTop + (o.blink ? blinkSvg(ind, P) : eyesSvg(ind, P)) + cheeks + mouthSvg(ind, P) + accSvg(ind, P, 'front', isFinal) +
       `</g></g></g></svg>`;
   }
 
@@ -1591,7 +1704,9 @@
     const seed = look && look.s != null ? look.s >>> 0 : hash('typ:' + root);
     const h2 = look && look.h2 && HOUSES[look.h2] && look.h2 !== sp.house ? look.h2 : null;
     const ev = look && look.ev && FEST_POOL[look.ev] ? look.ev : null; // v5.49: daskai de un festival
-    const key = root + ':' + seed + (h2 ? ':' + h2 : '') + (ev ? ':' + ev : '');
+    const acc = look && Array.isArray(look.acc) ? look.acc.filter((a, i, all) => accSlot(a) && all.findIndex((b) => accSlot(b) === accSlot(a)) === i).slice(0, 4) : []; // v5.50
+    const nn = !!(look && look.nn);
+    const key = root + ':' + seed + (h2 ? ':' + h2 : '') + (ev ? ':' + ev : '') + (acc.length ? ':a' + acc.join(',') : '') + (nn ? ':nn' : '');
     if (indCache.has(key)) return indCache.get(key);
     const r = roll(sp.house || 'luz', seed);
     // La especie fija su cola y, en algunas, el cuerpo (fantasmas, serpientes sin patas)
@@ -1604,9 +1719,12 @@
     evolveBody(r, root, sprite);
     if (ev) { // el adorno del festival sustituye al accesorio y se ve en todas las etapas
       const RF = rng(seed ^ 0x5eed1a7e); let k = pick(FEST_POOL[ev], RF);
-      if (k !== 'wscarf' && TALL_EARS.includes(r.ears)) k = 'wscarf';
+      if (accSlot(k) === 'head' && TALL_EARS.includes(r.ears)) k = Object.keys(FEST_POOL[ev]).find((x) => accSlot(x) !== 'head') || k; // (con orejas altas, mejor algo que no vaya en la cabeza)
       r.final = k; r.fest = ev;
     }
+    // v5.50: el de nacimiento se quita (nn) o queda tapado si hay otro accesorio puesto en su hueco
+    if (nn) { r.final = 'none'; r.fest = null; }
+    if (acc.length) { const taken = new Set(acc.map(accSlot)); if (r.final && r.final !== 'none' && taken.has(accSlot(r.final))) { r.final = 'none'; r.fest = null; } r.accs = acc; }
     const out = h2 ? withHouse2(r, h2) : r;
     if (indCache.size > 600) indCache.clear();
     indCache.set(key, out);
@@ -1648,7 +1766,7 @@
   /** Aspecto de un daskai (las partidas antiguas: sale fijo de su uid). */
   function lookOf(d, form) {
     if (!d) return null;
-    if (d.boss || d.legendary) { const b = d.house2 ? { h2: d.house2, boss: 1 } : { boss: 1 }; if (d.look && d.look.ev) b.ev = d.look.ev; return b; } // (v5.49: el jefe del festival, con su adorno) // v5.18: un legendario que se une se ve como cuando lo venciste // v4.71: jefe de doble casa → su aspecto típico con los colores de las dos · v5.12: imponente
+    if (d.boss || d.legendary) { const b = d.house2 ? { h2: d.house2, boss: 1 } : { boss: 1 }; if (d.look && d.look.ev) b.ev = d.look.ev; if (d.look && d.look.acc) b.acc = d.look.acc; if (d.look && d.look.nn) b.nn = 1; return b; } // (v5.49: el jefe del festival, con su adorno) // v5.18: un legendario que se une se ve como cuando lo venciste // v4.71: jefe de doble casa → su aspecto típico con los colores de las dos · v5.12: imponente
     if (!d.look) d.look = { s: hash('uid:' + (d.uid || d.species)) };
     // Con formas (v4.51) la etapa del dibujo sale de su forma, no de la especie
     const v = DK.daskai && DK.daskai.visual ? DK.daskai.visual(d, form) : null;
@@ -1656,7 +1774,21 @@
     const tot = DK.daskai && DK.daskai.formsOf ? DK.daskai.formsOf(d).total : 0;
     const out = v ? { s: d.look.s, st: v.st, fin: v.final, tot } : Object.assign({}, d.look, { tot });
     if (d.look.ev) out.ev = d.look.ev; // v5.49: adorno de un festival
+    if (d.look.acc && d.look.acc.length) out.acc = d.look.acc.slice(0, 4); // v5.50: accesorios puestos
+    if (d.look.nn) out.nn = 1; // v5.50: le quitaron el de nacimiento
     return d.house2 ? Object.assign({}, out, { h2: d.house2 }) : out;
+  }
+  /**
+   * v5.50: accesorio de nacimiento de un daskai: { id, slot, visible, fest } o null.
+   * visible = ya se ve (forma final o adorno de festival): quitarlo es gratis; si no, cuesta monedas.
+   */
+  function natural(d) {
+    if (!d || (d.look && d.look.nn)) return null;
+    const L = Object.assign({}, lookOf(d)); delete L.acc; delete L.nn;
+    const i = ind(d.species, L);
+    if (!i.final || i.final === 'none') return null;
+    const g = stageOf(d.species), fin = L.fin != null ? L.fin : g.final;
+    return { id: i.final, slot: accSlot(i.final), visible: !!(fin || i.fest), fest: i.fest || null };
   }
   /** SVG para la interfaz. */
   function svg(sid, look, { flip = false, shiny = false, blink = false } = {}) {
@@ -1682,7 +1814,7 @@
   /* ---------- Pixel art (bordes duros, pocos colores, contorno) ---------- */
   const PAD = 0.25, PIX_H = 64, PIX_W = Math.round(PIX_H * (1 + PAD * 2)), LEVELS = 8;
   const pxCache = new Map(), pxPending = new Map();
-  const pxKey = (sid, look, shiny, blink) => sid + ':' + (look && look.s != null ? look.s : 't') + (look && look.h2 ? '/' + look.h2 : '') + (look && look.boss ? 'B' : '') + (look && look.ev ? 'E' + look.ev : '') + (look && look.tot ? 'T' + look.tot : '') + (look && look.st != null ? '@' + look.st + (look.fin ? 'f' : '') : '') + (shiny ? '*' : '') + (blink ? '~' : '');
+  const pxKey = (sid, look, shiny, blink) => sid + ':' + (look && look.s != null ? look.s : 't') + (look && look.h2 ? '/' + look.h2 : '') + (look && look.boss ? 'B' : '') + (look && look.ev ? 'E' + look.ev : '') + (look && look.acc && look.acc.length ? 'A' + look.acc.join(',') : '') + (look && look.nn ? 'N' : '') + (look && look.tot ? 'T' + look.tot : '') + (look && look.st != null ? '@' + look.st + (look.fin ? 'f' : '') : '') + (shiny ? '*' : '') + (blink ? '~' : '');
   function pixelCached(sid, look, { shiny = false, blink = false } = {}) { return pxCache.get(pxKey(sid, look, shiny, blink)) || null; }
   function pixel(sid, look, { shiny = false, blink = false } = {}) {
     const key = pxKey(sid, look, shiny, blink);
@@ -1722,7 +1854,7 @@
   }
 
   /* ---------- Rasgos: lista, iconos y colección del Códice ---------- */
-  const CATS = { hair: Object.fromEntries(Object.entries(HAIR).filter(([k]) => k !== 'none')), wings: WINGS, body: ALL.body, legs: Object.fromEntries(Object.entries(ALL_LEGS).map(([k, v]) => [k, v[1]])), eyes: ALL.eyes, mouth: ALL.mouth, ears: ALL.ears, mark: ALL.mark, final: Object.assign({}, FINALS, FINALS4, FINALS5, FINALS9, FINALS10, FINALS11, FEST), arms: Object.fromEntries(Object.entries(ARMS_ALL).filter(([k]) => k !== 'none')), arch: { dino: 1, scorpion: 1, beast: 1, shell: 1 } };
+  const CATS = { hair: Object.fromEntries(Object.entries(HAIR).filter(([k]) => k !== 'none')), wings: WINGS, body: ALL.body, legs: Object.fromEntries(Object.entries(ALL_LEGS).map(([k, v]) => [k, v[1]])), eyes: ALL.eyes, mouth: ALL.mouth, ears: ALL.ears, mark: ALL.mark, final: Object.assign({}, FINALS, FINALS4, FINALS5, FINALS9, FINALS10, FINALS11, FEST, ...Object.keys((DK.data && DK.data.accessories) || {}).map((k) => ({ [k]: 1 }))), arms: Object.fromEntries(Object.entries(ARMS_ALL).filter(([k]) => k !== 'none')), arch: { dino: 1, scorpion: 1, beast: 1, shell: 1 } };
   const CAT_ICON = { arch: 'paw', arms: 'hand', hair: 'sparkles', wings: 'feather', size: 'maximize', body: 'paw', legs: 'footprints', eyes: 'eye', mouth: 'smile', ears: 'sparkles', mark: 'star', final: 'crown' };
   const sizeKey = (z) => (z < 0.76 ? 'xxs' : z < 0.86 ? 'xs' : z < 0.95 ? 's' : z <= 1.06 ? 'm' : z <= 1.15 ? 'l' : z <= 1.24 ? 'xl' : 'xxl');
   /** Rasgos de un individuo, para pintarlos como iconos. */
@@ -1850,7 +1982,7 @@
   DK.looks = {
     image, paint,
     rarityScore, isFresh, freshCount, clearFresh,
-    svg, pixel, pixelCached, canBlink, ind, regalia, stageOf, lineOf, rootOf, rollLook, of: lookOf, see, seenOf, traitSeen, collection, traits, icon, label,
+    natural, accSlot, svg, pixel, pixelCached, canBlink, ind, regalia, stageOf, lineOf, rootOf, rollLook, of: lookOf, see, seenOf, traitSeen, collection, traits, icon, label,
     typical: (sid) => ind(sid, null), houses: HOUSES, rng, catIcon: CAT_ICON, allKeys, draw, hash,
     /** Para pruebas: genera el aspecto de una casa con una semilla. */
     roll,
