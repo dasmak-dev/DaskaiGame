@@ -366,7 +366,7 @@
       n.special && state !== 'done' ? h('span', { class: 'node-special' }, DK.icon('star', 11)) : null);
       return b;
     });
-    const zone = D.zones[e.zone];
+    const zone = (E().zoneNow() || D.zones[e.zone]);
     // Tu daskai líder, de pie sobre el nodo en el que estás (o al que vas)
     const heroId = e.pending || e.pos;
     const leader = !readonly && heroId && byId[heroId] ? fighter() : null;
@@ -596,7 +596,7 @@
    * o = { npc, role, icon, title, text, tone, result, special }
    */
   function stage(o, ...below) {
-    const e = E().active(), z = D.zones[e.zone];
+    const e = E().active(), z = (E().zoneNow() || D.zones[e.zone]);
     const who = o.npc
       ? h('button', { class: 'ev-npc', type: 'button', style: { '--npc': o.npc.color }, tip: t('exp.npcLook'), 'aria-label': t('exp.npcLook'), onClick: () => npcZoom(o.npc, o.role || o.title) },
         h('span', { class: 'ev-npc-glow' }), V.npc(o.npc.key, Object.assign({}, o.npc, { size: 150 })), h('span', { class: 'ev-npc-hint' }, DK.icon('search', 12)))
@@ -967,7 +967,7 @@
         const pick = () => { E().bless(d.uid); DK.audio.sfx('levelup'); refresh(); };
         DK.keys.on(String(i + 1), pick);
         const s2 = DK.daskai.stats(d), hp = DK.util.percent(d.cur.hp, s2.hp);
-        return h('button', { class: 'exp-pick' + (e.blessed === d.uid ? ' on' : ''), type: 'button', style: { '--c': D.houseColor(DK.daskai.species(d).house) }, tip: `${t('exp.bless')} · ${DK.daskai.name(d)}`, onClick: pick },
+        return h('button', { class: 'exp-pick' + (e.blessed === d.uid ? ' on' : ''), type: 'button', style: { '--c': D.houseColor(DK.daskai.house(d)) }, tip: `${t('exp.bless')} · ${DK.daskai.name(d)}`, onClick: pick },
           h('span', { class: 'exp-pick-art' }, V.dSprite(d, { size: 44 }), e.blessed === d.uid ? h('span', { class: 'exp-pick-mark' }, DK.icon('sparkles', 12)) : null),
           h('b', null, DK.daskai.name(d)), h('small', null, `${t('common.lvl')} ${d.level}`),
           h('span', { class: 'exp-pick-hp' }, h('i', { style: { width: hp + '%' } })),
@@ -987,7 +987,7 @@
     const ns = DK.daskai.stats(d), keys = D.statKeys;
     const total = (st) => keys.reduce((a, k) => a + (st[k] || 0), 0);
     const head = (x, extra) => h('div', { class: 'rj-head' },
-      h('span', { class: 'rj-art', style: { '--c': D.houseColor(DK.daskai.species(x).house) } }, V.dSprite(x, { size: extra ? 72 : 46 })),
+      h('span', { class: 'rj-art', style: { '--c': D.houseColor(DK.daskai.house(x)) } }, V.dSprite(x, { size: extra ? 72 : 46 })),
       h('div', { class: 'grow stack-xs' },
         h('div', { class: 'row gap-s wrap' }, h('b', null, DK.daskai.name(x)), V.level(x.level), V.shinyTag(x)),
         h('div', { class: 'row gap-s wrap' }, V.housesBadge(x), V.roleBadge(x), extra ? V.tempTag(x) : null)));
@@ -1248,7 +1248,7 @@
     const on = !!e && ['expedition', 'team', 'inventory', 'battle'].includes(id);
     document.body.classList.toggle('in-exp', on);
     if (!on) { if (bd) bd.classList.remove('on'); return; }
-    const z = D.zones[e.zone];
+    const z = (E().zoneNow() || D.zones[e.zone]);
     if (!bd) { bd = h('div', { id: 'zone-backdrop', 'aria-hidden': 'true' }); document.body.prepend(bd); }
     if (bd.dataset.zone !== z.id) {
       bd.dataset.zone = z.id;
@@ -1262,7 +1262,7 @@
 
   /** Tarjeta de la barra lateral durante una expedición: zona, mapa y piso. */
   DK.views.expNavCard = (e) => {
-    const z = D.zones[e.zone];
+    const z = (E().zoneNow() || D.zones[e.zone]);
     return h('button', { class: 'nav-exp', type: 'button', style: { '--z1': z.colors[0], '--z2': z.colors[1] }, onClick: () => DK.router.reset('expedition') },
       h('span', { class: 'nav-exp-icon' }, DK.icon(z.icon, 20)),
       h('span', { class: 'nav-profile-text' }, h('b', null, z.name),
@@ -1270,7 +1270,7 @@
   };
 
   DK.screens.register('expedition', {
-    title: () => { const e = E().active(); return e ? t('exp.title', { zone: D.zones[e.zone].name }) : t('exp.titleNone'); },
+    title: () => { const e = E().active(); return e ? t('exp.title', { zone: (E().zoneNow() || D.zones[e.zone]).name }) : t('exp.titleNone'); },
     icon: 'flag', section: 'battle', music: () => expTrack(), tutorial: 'expedition',
     render(params) {
       const refresh = () => DK.router.refresh();
@@ -1284,9 +1284,9 @@
       const introKey = `${e.depth || 1}|${e.seed}`;
       if (e.introShown !== introKey) {
         e.introShown = introKey; DK.store.save();
-        const z = D.zones[e.zone];
-        const sub = [t('exp.depth', { n: e.depth || 1 }), t('size.label', { name: t('size.' + (e.size || 'small') + '.name'), n: E().sizeFloors(e.size) }), e.mod ? t('mod.' + e.mod + '.name') : null].filter(Boolean).join(' · ');
-        DK.fx.curtain({ title: z.name, subtitle: sub, icon: z.icon, colors: z.colors, kind: 'zone' });
+        const z = (E().zoneNow() || D.zones[e.zone]);
+        const sub = [z.sub != null ? `${['I', 'II', 'III', 'IV', 'V'][z.sub]} · ${z.name}` : null, t('exp.depth', { n: e.depth || 1 }), t('size.label', { name: t('size.' + (e.size || 'small') + '.name'), n: E().sizeFloors(e.size) }), e.mod ? t('mod.' + e.mod + '.name') : null].filter(Boolean).join(' · ');
+        DK.fx.curtain({ title: z.zoneName || z.name, subtitle: sub, icon: z.icon, colors: z.colors, kind: 'zone' }); // v5.55: la zona y, debajo, su mini zona
       }
       const pend = E().pendingNode();
       // Vista centrada: mientras eliges una reliquia o estás en un nodo sin combate
@@ -1294,7 +1294,7 @@
       const focus = e.awaitingChoice ? choicePanel(refresh) : e.curseOffer ? cursePanel(e, params, refresh) : (e.relicChoice && e.relicChoice.length) ? relicPanel(e, refresh) : pend && !E().TYPES[pend.type].battle ? (nodePanel(pend, refresh) || stuckPanel(refresh)) : null;
       if (focus) {
         setTimeout(() => window.scrollTo({ top: 0 }), 0);
-        const zone = D.zones[e.zone];
+        const zone = (E().zoneNow() || D.zones[e.zone]);
         return h('div', { class: 'screen exp-screen exp-focus' },
           h('div', { class: 'exp-focus-bar xs-bar', style: { '--z1': zone.colors[0], '--z2': zone.colors[1] } },
             DK.icon(zone.icon, 16), h('b', { class: 'xs-zone' }, zone.name), xsProg(e), xsMods(e),

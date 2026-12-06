@@ -77,10 +77,10 @@
   function playBar(refresh) {
     const exp = DK.expedition.active();
     // Sin expedición: la zona del primer mapa de la próxima (se elige al azar)
-    const z = exp ? D.zones[exp.zone] : D.zones[DK.expedition.nextStart().zone];
+    const z = exp ? DK.expedition.zoneNow() : (() => { const n = DK.expedition.nextStart(); return DK.world.zoneData(n.zone, n.sub); })(); // v5.54: con su mini zona
     const rec = DK.world.recommended();
     if (!z) return null;
-    const problems = DK.world.warnings(z.id).filter((w) => w.kind !== 'good');
+    const problems = DK.world.warnings(z.id, z.sub).filter((w) => w.kind !== 'good');
     const art = h('div', { class: 'play-art', style: { '--z1': z.colors[0], '--z2': z.colors[1] } }, DK.scenes.render(z.scene, z.colors),
       h('div', { class: 'play-sprites' }, z.enemies.slice(0, 3).map((e) => V.sprite(e.species, { size: 40, silhouette: !DK.codex.getEntry(z.id, e.species), cls: 'float' }))));
     // Avisos (equipo herido, zona fácil…) en una línea; si alguno se cura con objetos, al pulsar se cura

@@ -7,6 +7,10 @@
 DK.i18n.register('en', {
   meta: { name: 'English' },
 
+  mini: {
+    beaten: 'You beat {name}! (win #{n})', firstTime: '{name} flees, badly hurt… Beat it again and it might want to follow you.',
+    offerQ: 'Does {name} want to join you?', offerText: '{name} has seen how strong your team is and wants to follow you (level {lv}). Accept?',
+  },
   legend: {
     title: 'Legendary: {name}', beaten: 'You defeated the legendary {name}! (win #{n})',
     firstTime: '{name} retreats… Beat it again and it may deem you worthy.',
@@ -196,6 +200,7 @@ DK.i18n.register('en', {
     effect: 'Effect', bonus: 'Bonus', madeWith: 'Crafted from', usedFor: 'Used to create', value: 'Value',
     sellValue: 'sell price', owned: 'You have {n}',
     heals: 'Heals {n} HP', healsPct: 'Heals {n}% HP', mana: 'Restores {n} MP', manaPct: 'Restores {n}% MP',
+    house: 'Grants the {house} house', pureHouse: 'Removes the second house', naturePick: 'Changes the nature (you choose)', natureRandom: 'Changes the nature (random)',
     cures: 'Cures: {list}', capture: 'Bond power {n}%',
   },
   heal: {
@@ -400,6 +405,7 @@ DK.i18n.register('en', {
   },
 
   battle: {
+    critShort: 'Critical!',
     wave: { next: 'Another rival arrives! {name} ({n}/{total})', swap: '{name} tags in at full health!', back: '{name} is back in the fight!', retreat: '{name} falls back to catch its breath…',
       badge: { chain: 'Wave {i}/{n}', swap: 'Tag team' },
       tip: { chain: 'Wave fight: {n} rivals in a row without leaving the battle. Bigger rewards.', swap: 'Tag-team fight: at half health the rival retreats and a fresh one comes in; then the first one returns. Bigger rewards.' } },
@@ -709,6 +715,7 @@ DK.i18n.register('en', {
   update: { ready: 'A new version of the game is available.', reload: 'Reload' },
   xs: { map: 'map {n}' },
   wt: {
+    foesHouses: 'Foes', bossHouse: 'Boss', bring: 'Bring', // v5.56
     dest: 'Destination', danger: 'Danger', dangerTip: 'How hard it will be: zone level against your team, Corruption, Nightmare and Abyss.', foes: 'Foes',
     floors: '{n} floors', modifier: 'modifier', noMod: 'Clear', perBoss: 'emblems per boss', boss: 'boss', from: 'from {zone}', series: 'Boss series',
     noExit: 'No way out', noRecruits: 'No recruits', bossesRow: 'bosses in a row', record: 'record', betweenShort: 'Campfire', between: 'or merchant between bosses', roundPrize: 'Prize', roundPrizeSub: 'every round',
@@ -785,6 +792,7 @@ DK.i18n.register('en', {
     reroll: 'Change mission', rerollTip: 'Swap this mission for another (once a day)', rerolled: 'Mission changed', rerollLeft: 'Today you can swap one mission you do not like (↻ button).', rerollUsed: 'You already swapped a mission today. You can swap another tomorrow.',
     title: 'Missions', daily: 'Daily', weekly: 'Weekly', dailyHelp: 'Renewed every day at midnight.', weeklyHelp: 'Renewed every Monday. Bigger rewards.',
     resetIn: 'Change in {time}', claim: 'Claim', claimed: 'Claimed', claimedToast: 'Reward claimed: +{coins} coins', ready: 'Mission complete: {name}',
+    miniBoss: 'Beat {n} mini-bosses', subClear: 'Clear {n} new sub-zones',
     defeatHouse: 'Defeat {n} {house} daskai', defeatAny: 'Defeat {n} daskai', win: 'Win {n} battles', capture: 'Bond {n} daskai',
     craft: 'Craft {n} items', useItem: 'Use {n} items', damage: 'Deal {n} damage', levelUp: 'Gain {n} levels',
     expedition: 'Complete {n} expeditions', boss: 'Defeat {n} bosses',
@@ -805,6 +813,11 @@ DK.i18n.register('en', {
     xlClear: { hint: 'The biggest maps hold this reward.', name: 'Long journey', desc: 'Clear an XL map.' },
     breaks25: { hint: 'Hit bosses until their guard breaks.', name: 'Wall breaker', desc: 'Break the guard of bosses or mini bosses {n} times.' },
     quests10: { hint: 'Each map brings a task. Complete them.', name: 'Professional', desc: 'Complete {n} map jobs.' },
+    subs10: { name: 'Trailblazer', desc: 'Clear {n} sub-zones.' },
+    subs25: { name: 'Tireless walker', desc: 'Clear {n} sub-zones.' },
+    subsAll: { name: 'World cartographer', desc: 'Clear all {n} sub-zones.' },
+    guardians5: { name: 'Guardian bane', desc: 'Beat the 4 guardians of {n} zones.' },
+    guardZone: { name: 'Guardians of {zone}', desc: 'Beat the {n} mini-bosses of {zone}.' },
     title: 'Achievements', tab: 'Achievements', unlocked: 'Achievement unlocked: {name}! +{coins} coins',
     firstWin: { name: 'First victory', desc: 'Win your first battle.' },
     wins50: { name: 'Veteran', desc: 'Win {n} battles.' },
@@ -860,7 +873,23 @@ DK.i18n.register('en', {
     resetAll: 'Reset settings', resetAllText: 'All settings will return to defaults (saves are kept).',
   },
 
+  sub: {
+    title: 'Sub-zone', part: { 0: '{zone} · Outskirts', 1: '{zone} · Trail', 2: '{zone} · Heart', 3: '{zone} · Depths', 4: '{zone} · Lair' },
+    short: { 0: 'Outskirts', 1: 'Trail', 2: 'Heart', 3: 'Depths', 4: 'Lair' },
+    guard: { 0: 'Outskirts Guardian', 1: 'Trail Guardian', 2: 'Heart Guardian', 3: 'Depths Guardian' },
+    progress: 'Sub-zones cleared: {n}/{total}', locked: 'Clear the previous sub-zone first', all: 'All',
+    allTip: 'The whole zone (as before): foes of every level and its boss', miniBoss: 'Mini-boss',
+    hint: 'Sub-zones cleared: {n}/{total}. Beat its mini-boss to open the next one.', finalHint: 'The last one: beat the zone boss to open the next zone.',
+    cleared: '{name} cleared!', opened: '{name} is now open!',
+  },
+  houseItem: {
+    lock: { temp: 'Not possible with this daskai', legendary: 'Legendaries cannot change house', notFinal: 'Only in its final evolution' },
+    has: 'Already {house}', single: 'It only has one house', err: 'Could not use it', youPick: 'you choose', random: 'random', neutral: 'No changes',
+    pickTitle: 'Which house do you change?', pickText: '{name} has two houses. Choose which one becomes {house}.', main: 'Main', second: 'Second',
+    natTitle: 'Choose the nature', done: '{name}: {from} → {to}', natureDone: '{name} is now {nat}. Its past growth has been redone.',
+  },
   tips: {
+    alteredHouse: 'Houses changed with an essence.',
     dualHouse: 'Dual house: defends with both and gets the same-house bonus with moves of either.', house: 'Strong against {strong} · Weak against {weak}', unknownHouse: 'Unknown house: fight it to discover it',
     rarity: 'Item rarity', shiny: 'Shiny: unique colors and +10% stats', physical: 'Physical move: costs no MP',
     magical: 'Magic move: costs MP', nature: 'Nature decides which stats grow more on level up',
@@ -1251,7 +1280,7 @@ DK.i18n.register('en', {
     ears: { cat: 'cat ears', bunny: 'bunny ears', bear: 'bear ears', droopy: 'droopy ears', horns: 'horns', unicorn: 'single horn', antenna: 'antennae', crest: 'crest', sprout: 'sprout', fins: 'fins', spikes: 'spikes', tuft: 'tuft', none: 'smooth', antlers: 'antlers', ram: 'ram horns', mushroom: 'mushroom cap', flower: 'flower', mohawk: 'mohawk', elf: 'elf ears', mouse: 'mouse ears', headwings: 'little wings', trihorn: 'three horns', lynx: 'lynx ears', leafy: 'leaf ears', plume: 'plume', devil: 'little horns', bow: 'bow', crystals: 'crystals' , curved: 'curved horns', nubs: 'horn nubs', feelers: 'long feelers', fan: 'fan crest', fox: 'fox ears', owl: 'owl tufts', gills: 'gills', dish: 'dish ears', lop: 'lop ears', flameears: 'flame ears', shellears: 'shell ears' },
     mark: { star: 'star', moon: 'moon', heart: 'heart', spots: 'spots', stripes: 'stripes', zigzag: 'zigzag', gem: 'gem', freckles: 'freckles', patch: 'eye patch', band: 'band', swirl: 'swirl', blaze: 'blaze', bolt: 'bolt', chevron: 'chevrons', ring: 'ring', bloom: 'flower', triad: 'three dots', dapple: 'dappled', saddlemark: 'dark back', mask: 'eye mask', tribal: 'tribal strokes', socks: 'socks' },
     hair: { fringe: 'fringe', curl: 'curl', spiky: 'spiky', ponytail: 'ponytail', cheektufts: 'sideburns', beard: 'goatee', bun: 'bun', afro: 'afro', swoop: 'side swoop', braids: 'braids', quiff: 'quiff' },
-    final: { mane: 'mane', crown: 'crown', halo: 'halo', aura: 'aura', gemstone: 'brow gem', orbit: 'orbiting orbs', runes: 'floating runes', scarf: 'scarf', thorns: 'crown of thorns', cape: 'cape', flowercrown: 'flower crown', bandana: 'bandana', goggles: 'goggles', collar: 'spiked collar' , tophat: 'top hat', wizard: 'wizard hat', headphones: 'headphones', bowtie: 'bow tie', beanie: 'beanie', cap: 'cap', pirate: 'pirate hat', propeller: 'propeller hat', necklace: 'pearl necklace', backpack: 'backpack', glasses: 'round glasses' , hood: 'hood', bonehelm: 'bone helm', candles: 'black candles', laurel: 'laurel wreath', eyepatch: 'eyepatch', chain: 'skull chain', bell: 'bell collar', sash: 'sash', lantern: 'lantern', flower: 'ear flower', viking: 'viking helmet', chef: 'chef hat', bobbers: 'bobble headband', santa: 'winter hat', reindeer: 'reindeer antlers', wscarf: 'winter scarf', earmuffs: 'earmuffs', icecrown: 'ice crown', icewings: 'ice wings', heartcrown: 'heart crown', heartglasses: 'heart glasses', rosemouth: 'rose in mouth', lovebow: 'love bow', heartballoon: 'heart balloon', cupidwings: 'cupid wings', bunnyears: 'bunny ears', eggshell: 'eggshell hat', chick: 'chick', daisychain: 'daisy chain', pastelbow: 'pastel bow', easterbasket: 'egg basket', strawhat: 'straw hat', sunglasses: 'sunglasses', snorkel: 'snorkel mask', lei: 'flower lei', floatie: 'pool float', surfboard: 'surfboard', pumpkin: 'pumpkin', witchhat: 'witch hat', mask: 'masquerade mask', fangs: 'fangs', spiderweb: 'spider necklace', batwings: 'bat wings' },
+    final: { mane: 'mane', crown: 'crown', halo: 'halo', aura: 'aura', gemstone: 'brow gem', orbit: 'orbiting orbs', runes: 'floating runes', scarf: 'scarf', thorns: 'crown of thorns', cape: 'cape', flowercrown: 'flower crown', bandana: 'bandana', goggles: 'goggles', collar: 'spiked collar' , tophat: 'top hat', wizard: 'wizard hat', headphones: 'headphones', bowtie: 'bow tie', beanie: 'beanie', cap: 'cap', pirate: 'pirate hat', propeller: 'propeller hat', necklace: 'pearl necklace', backpack: 'backpack', glasses: 'round glasses' , hood: 'hood', bonehelm: 'bone helm', candles: 'black candles', laurel: 'laurel wreath', eyepatch: 'eyepatch', chain: 'skull chain', bell: 'bell collar', sash: 'sash', lantern: 'lantern', flower: 'ear flower', viking: 'viking helmet', chef: 'chef hat', bobbers: 'bobble headband', santa: 'winter hat', reindeer: 'reindeer antlers', wscarf: 'winter scarf', earmuffs: 'earmuffs', icecrown: 'ice crown', icewings: 'ice wings', heartcrown: 'heart crown', heartglasses: 'heart glasses', rosemouth: 'rose in mouth', lovebow: 'love bow', heartballoon: 'heart balloon', cupidwings: 'cupid wings', bunnyears: 'bunny ears', eggshell: 'eggshell hat', chick: 'chick', daisychain: 'daisy chain', pastelbow: 'pastel bow', easterbasket: 'egg basket', strawhat: 'straw hat', sunglasses: 'sunglasses', snorkel: 'snorkel mask', lei: 'flower lei', floatie: 'pool float', surfboard: 'surfboard', pumpkin: 'pumpkin', witchhat: 'witch hat', mask: 'masquerade mask', fangs: 'fangs', spiderweb: 'spider necklace', batwings: 'bat wings' , guardhelm: 'guardians’ helm', guardmedal: 'guardians’ medal' },
     arms: { stubby: 'stubby', long: 'long', noodle: 'noodle', pincer: 'pincers', mitten: 'mittens' , none: 'no arms', tentacle: 'tentacle', leaf: 'leaf', wingarm: 'feather flaps', wave: 'waving', talon: 'long talons', crystal: 'crystal', scythe: 'scythes', vine: 'vines', gauntlet: 'gauntlets', fluff: 'cotton hands', hook: 'hook', shieldarm: 'shield arm', flamearm: 'flame arm', drill: 'drill', boxing: 'boxing glove', wand: 'magic wand' },
     hands: { paw: 'padded paws', claw: 'shadow claws', ember: 'ember claws', flipper: 'flippers', fist: 'stone fists' },
     fur: { fluff: 'light fluff', smoke: 'smoke', flame: 'flames', scales: 'scales', moss: 'moss and pebbles' },

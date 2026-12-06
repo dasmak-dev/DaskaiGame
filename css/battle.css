@@ -463,3 +463,33 @@
   .arena.shake, .arena.shake-s { animation: none !important; }
   .camp-firelight { mix-blend-mode: normal !important; opacity: .55; }
 }
+
+/* v5.56: luz de cada mini zona (I amanecer · II día · III atardecer · IV noche · V guarida del jefe) */
+.arena-tod { position: absolute; inset: 0; z-index: 0; pointer-events: none; mix-blend-mode: soft-light; }
+.arena.tod-0 > .scene { filter: saturate(1.05) brightness(1.06) hue-rotate(-6deg); }
+.arena.tod-0 > .arena-tod { background: linear-gradient(180deg, rgba(253, 186, 116, .55), rgba(244, 114, 182, .18) 55%, transparent); }
+.arena.tod-1 > .scene { filter: saturate(1.12) brightness(1.08); }
+.arena.tod-1 > .arena-tod { background: radial-gradient(ellipse at 75% 0%, rgba(255, 255, 230, .55), transparent 60%); }
+.arena.tod-2 > .scene { filter: saturate(1.15) sepia(.18) hue-rotate(-12deg); }
+.arena.tod-2 > .arena-tod { background: linear-gradient(180deg, rgba(249, 115, 22, .55), rgba(190, 24, 93, .35) 60%, rgba(30, 27, 75, .25)); mix-blend-mode: overlay; }
+.arena.tod-3 > .scene { filter: brightness(.68) saturate(.85) hue-rotate(12deg); }
+.arena.tod-3 > .arena-tod { background: radial-gradient(circle at 78% 14%, rgba(224, 231, 255, .55) 0 3%, transparent 9%), linear-gradient(180deg, rgba(30, 41, 99, .75), rgba(15, 23, 42, .45)); mix-blend-mode: multiply; }
+.arena.tod-4 > .scene { filter: brightness(.82) saturate(1.2) contrast(1.08); }
+.arena.tod-4 > .arena-tod { background: radial-gradient(ellipse at 50% 110%, rgba(220, 38, 38, .5), transparent 65%), linear-gradient(180deg, rgba(23, 6, 10, .45), transparent 50%); mix-blend-mode: multiply; }
+
+/* v5.56: barra del jefe con las fases marcadas */
+.bar.boss-bar .bar-track { height: 12px; }
+.phase-mark { width: 3px; margin-left: -1.5px; background: #fde68a; opacity: 1; z-index: 2; }
+.phase-mark .pm-ic { position: absolute; left: 50%; top: -15px; width: 15px; height: 15px; margin-left: -7.5px; display: grid; place-items: center; border-radius: 4px; transform: rotate(45deg);
+  background: #1f2937; border: 1.5px solid #fde68a; color: #fde68a; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+.phase-mark .pm-ic .icon { transform: rotate(-45deg); }
+.phase-mark.p-shield .pm-ic { border-color: #93c5fd; color: #93c5fd; } .phase-mark.p-shield { background: #93c5fd; }
+.phase-mark.p-regen .pm-ic { border-color: #86efac; color: #86efac; } .phase-mark.p-regen { background: #86efac; }
+.phase-mark.p-enrage .pm-ic, .phase-mark.p-frenzy .pm-ic { border-color: #fca5a5; color: #fca5a5; } .phase-mark.p-enrage, .phase-mark.p-frenzy { background: #fca5a5; }
+.phase-mark.done { opacity: .35; } .phase-mark.done .pm-ic { filter: grayscale(1); }
+.hud-enemy:has(.phase-mark) .bar-hp { margin-top: 14px; }
+
+/* v5.56: críticos más grandes, con su rótulo */
+.float-num.crit { display: flex; flex-direction: column; align-items: center; font-size: 3.1rem; line-height: 1; }
+.float-num.crit .fn-crit { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; -webkit-text-stroke: 0; color: #fff7ed; background: linear-gradient(90deg, #f97316, #dc2626); padding: 2px 8px; border-radius: 999px; margin-bottom: 2px; text-shadow: none; box-shadow: 0 2px 8px rgba(220, 38, 38, .5); }
+.bar-track:has(.phase-mark) { overflow: visible; }

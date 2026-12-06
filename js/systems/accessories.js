@@ -150,7 +150,7 @@
     items(ms = this.time()) {
       const key = this.dayKey(ms);
       const pickN = (rnd, pool, n) => { const a = pool.slice(), out = []; while (out.length < n && a.length) { const tot = a.reduce((s, id) => s + D.accRarity[def(id).rarity].weight, 0); let r = rnd() * tot, i = 0; for (; i < a.length - 1; i++) { r -= D.accRarity[def(a[i]).rarity].weight; if (r <= 0) break; } out.push(a.splice(i, 1)[0]); } return out; };
-      const all = Object.keys(D.accessories).filter((id) => !def(id).event);
+      const all = Object.keys(D.accessories).filter((id) => !def(id).event && !def(id).exclusive); // v5.56: los exclusivos no se venden
       const pool = all.filter((id) => ['comun', 'raro', 'epico'].includes(def(id).rarity));
       // La tienda base es la misma para todos; cada cambio saca 12 que no hayan salido antes ese día (si quedan)
       const seen = new Set(); let normal = [];

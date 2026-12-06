@@ -162,7 +162,7 @@
     const ok = DK.party.aliveActive().length > 0;
     const team = DK.party.active();
     const pv = exp ? null : DK.expedition.preview();
-    const z = D.zones[exp ? exp.zone : pv.zone];
+    const z = exp ? DK.expedition.zoneNow() : DK.world.zoneData(pv.zone, pv.sub); // v5.54: con su mini zona
     const best = DK.expedition.bestDepth();
     const chips = exp
       ? [h('span', { class: 'chip' }, DK.icon('compass', 13), t('exp.depth', { n: exp.depth || 1 })),
@@ -171,7 +171,7 @@
       : [h('span', { class: 'chip' }, DK.icon(z.icon, 13), t('exp.nextZone', { zone: z.name })), V.kindChip(pv.kind), V.sizeChip(pv.size), V.modChip(pv.mod),
         best ? h('span', { class: 'chip pos' }, DK.icon('trophy', 13), t('exp.best', { n: best })) : null,
         DK.rules.permadeath() ? h('span', { class: 'chip neg', tip: t('zones.permadeath') }, DK.icon('skull', 13), t('zones.hardMode')) : null];
-    const problems = DK.world.warnings(z.id).filter((w) => w.kind !== 'good');
+    const problems = DK.world.warnings(z.id, z.sub).filter((w) => w.kind !== 'good');
     return h('section', { class: 'bt-hero' + (exp ? ' on' : ''), style: { '--z1': z.colors[0], '--z2': z.colors[1] } },
       h('div', { class: 'bt-hero-bg', 'aria-hidden': 'true' }, DK.scenes.render(z.scene, z.colors)),
       h('div', { class: 'bt-hero-main' },
@@ -208,10 +208,12 @@
 
   /** Carta del destino. */
   function destCard(n, pv, refresh) {
-    const E = DK.expedition, z = D.zones[pv.zone], AVR = DK.averno;
+    const E = DK.expedition, AVR = DK.averno;
+    const z = DK.world.zoneData(pv.zone, n.sub); // v5.54: con su mini zona (niveles, rivales y jefe)
     const averno = AVR.isZone(pv.zone), abyss = pv.kind === 'abismo';
     const lvBonus = E.levelBonus(1) + ((pv.mod && D.mapMods[pv.mod].levels) || 0);
-    const bossDone = z.boss && DK.world.boss(z.id).defeated > 0;
+    const subD = n.sub != null ? DK.world.sub(z.id, n.sub) : null;
+    const bossDone = z.boss && (subD && !subD.final ? DK.world.subsCleared(z.id) > n.sub : DK.world.boss(z.id).defeated > 0);
     const art = h('div', { class: 'wt-art', style: { '--z1': z.colors[0], '--z2': z.colors[1] } }, DK.scenes.render(z.scene, z.colors),
       h('span', { class: 'wt-zic' }, DK.icon(z.icon, 18)),
       abyss ? h('div', { class: 'wt-series' }, DK.abyss.series(n.zone).map((zz) => V.sprite(D.zones[zz].boss.species, { size: 46, silhouette: true })))
@@ -229,7 +231,7 @@
         : [fact(DK.config.expedition.sizes[pv.size] ? DK.config.expedition.sizes[pv.size].icon : 'map', t('size.' + pv.size + '.name'), t('wt.floors', { n: E.sizeFloors(pv.size) })),
           pv.mod && D.mapMods[pv.mod] ? fact(D.mapMods[pv.mod].icon, t('mod.' + pv.mod + '.name'), t('wt.modifier'), 'good', t('mod.' + pv.mod + '.desc')) : fact('sun', t('wt.noMod'), t('wt.modifier')),
           fact('emblem', '+' + E.bossEmblems(pv.size, pv.kind), t('wt.perBoss'), 'good'),
-          z.boss ? fact('crown', D.species[z.boss.species] && bossDone ? D.species[z.boss.species].name : '???', t('wt.boss')) : fact('crown', '—', t('wt.boss'))];
+          z.boss ? fact('crown', D.species[z.boss.species] && bossDone ? D.species[z.boss.species].name : '???', subD && !subD.final ? t('sub.miniBoss') : t('wt.boss'), '', z.boss.title || null) : fact('crown', '—', t('wt.boss'))];
     // Tipo de expedición: una línea con sus probabilidades en pequeño
     const cur = E.kindDef(pv.kind), chances = E.kindChances(), sel = DK.runes.selected();
     const kline = averno ? null : h('div', { class: 'wt-kind' },
@@ -242,10 +244,13 @@
     const free = DK.world.freeUnlocked(z.id), ok = DK.party.aliveActive().length > 0;
     return h('section', { class: 'wt-dest', style: { '--z1': z.colors[0], '--z2': z.colors[1] } }, art,
       h('div', { class: 'wt-dbody' },
-        h('div', null, h('span', { class: 'wt-kick' }, t('wt.dest')), h('h3', null, abyss ? t('abyss.title') : z.name), abyss ? h('small', { class: 'wt-from' }, t('wt.from', { zone: z.name })) : null),
+        h('div', null, h('span', { class: 'wt-kick' }, t('wt.dest')), h('h3', null, abyss ? t('abyss.title') : z.zoneName || z.name), abyss ? h('small', { class: 'wt-from' }, t('wt.from', { zone: z.zoneName || z.name })) : null,
+          subD ? h('div', { class: 'wt-subname' }, h('b', null, `${ROMAN[n.sub]} · ${subD.name || t('sub.short.' + n.sub)}`), h('small', null, subD.final ? t('sub.finalHint') : t('sub.hint', { n: DK.world.subsCleared(z.id), total: D.SUBZONES }))) : null),
+        !abyss && !averno && DK.world.hasSubs(z.id) && !n.weekly && !n.festival ? subPicker(n, refresh) : null,
         h('div', { class: 'wt-danger', tip: t('wt.dangerTip') }, h('small', null, t('wt.danger')), h('span', { class: 'wt-skulls' }, [1, 2, 3, 4, 5].map((i) => h('i', { class: i <= danger ? 'on' : '' }))),
           averno ? null : h('small', { class: 'wt-foes' }, t('wt.foes'), ' ', h('b', null, `${t('common.lvl')} ${z.levels[0] + lvBonus}–${z.levels[1] + lvBonus}`))),
         h('div', { class: 'wt-facts' }, facts),
+        averno || abyss ? null : weakRow(z),
         kline,
         h('div', { class: 'wt-links' },
           h('button', { class: 'wt-link', type: 'button', onClick: () => recordsModal(z) }, DK.icon('trophy', 13), t('zones.records')),
@@ -458,10 +463,10 @@
 
   /** Barra de embarque: zona, insignias, iconos (con su explicación al pasar el ratón) y «Partir». */
   function launchBar(n, pv, params, go, ok) {
-    const E = DK.expedition, z = D.zones[pv.zone], team = DK.party.active(), used = E.packSize(params.pack), cap = E.packCapacity();
+    const E = DK.expedition, z = DK.world.zoneData(pv.zone, pv.sub), team = DK.party.active(), used = E.packSize(params.pack), cap = E.packCapacity(); // v5.54: con su mini zona
     const abyss = pv.kind === 'abismo', averno = DK.averno.isZone(pv.zone);
     const cur = E.kindDef(pv.kind), cor = n.corruption || 0, nm = n.nightmare && n.nightmare === n.zone;
-    const problems = DK.world.warnings(pv.zone).filter((w) => w.kind !== 'good');
+    const problems = DK.world.warnings(pv.zone, pv.sub).filter((w) => w.kind !== 'good');
     const healCost = E.healCost(team);
     const ic = (icon, txt, cls, tip, onClick) => h(onClick ? 'button' : 'span', { class: 'wt-li ' + (cls || ''), tip, 'aria-label': tip, type: onClick ? 'button' : null, onClick }, DK.icon(icon, 13), txt != null ? h('em', null, txt) : null);
     const icons = [
@@ -579,6 +584,43 @@
   const STEP = 168, MAP_H = 262, PAD = 90;
   const yAt = (i) => [172, 108, 180, 102, 164, 112][i % 6];
 
+  /**
+   * v5.56: casas de los rivales (las que más salen) y del jefe, y qué casas les vienen bien a tu equipo.
+   */
+  function weakRow(z) {
+    if (!z || !z.enemies || !z.enemies.length) return null;
+    const w = {}; let tot = 0;
+    z.enemies.forEach((e) => { const hs = D.species[e.species] && D.species[e.species].house; if (hs) { w[hs] = (w[hs] || 0) + e.weight; tot += e.weight; } });
+    const top = Object.entries(w).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    const bossH = z.boss && D.species[z.boss.species] ? D.species[z.boss.species].house : null;
+    const strongVs = (hs) => Object.values(D.houses).find((x) => x.strongVs === hs);
+    const good = [...new Set(top.map(([hs]) => hs).concat(bossH ? [bossH] : []).map((hs) => strongVs(hs)).filter(Boolean).map((x) => x.id))].slice(0, 3);
+    const chip = (hs, extra) => h('span', { class: 'wt-hb', style: { '--c': D.houseColor(hs) }, tip: DK.tr('houses', D.houses[hs]) }, DK.icon(D.houses[hs].icon, 12), extra != null ? h('em', null, extra) : DK.tr('houses', D.houses[hs]));
+    return h('div', { class: 'wt-weak' },
+      h('div', { class: 'wt-weak-r' }, h('small', null, t('wt.foesHouses')), top.map(([hs, n]) => chip(hs, Math.round((n / tot) * 100) + '%')),
+        bossH ? [h('small', { class: 'wt-weak-sep' }, t('wt.bossHouse')), chip(bossH, '')] : null),
+      good.length ? h('div', { class: 'wt-weak-r good' }, h('small', null, t('wt.bring')), good.map((hs) => chip(hs))) : null);
+  }
+
+  /** v5.54: puntitos de las mini zonas superadas (en el mapa del mundo). */
+  function subPips(zoneId) {
+    const n = DK.data.SUBZONES, c = DK.world.subsCleared(zoneId);
+    return h('span', { class: 'wm2-subs', tip: t('sub.progress', { n: c, total: n }) }, Array.from({ length: n }, (_, i) => h('i', { class: i < c ? 'on' : i === c ? 'next' : '' })));
+  }
+  /** v5.54: selector de mini zona en la carta del destino. */
+  function subPicker(n, redraw) {
+    const Z = n.zone, N = DK.data.SUBZONES, c = DK.world.subsCleared(Z), done = c >= N;
+    const pick = (v) => { DK.audio.sfx('select'); DK.expedition.setStart({ sub: v }); redraw(); };
+    return h('div', { class: 'wt-subs', role: 'radiogroup', 'aria-label': t('sub.title') },
+      Array.from({ length: N }, (_, i) => {
+        const open = i <= c, on = n.sub === i, last = i === N - 1;
+        return h('button', { class: 'wt-sub' + (on ? ' on' : '') + (i < c ? ' done' : '') + (open ? '' : ' locked') + (last ? ' boss' : ''), type: 'button', role: 'radio', 'aria-checked': String(on), disabled: !open,
+          tip: open ? `${DK.world.subName(Z, i)} · ${t('common.lvl')} ${DK.world.sub(Z, i).levels.join('–')}` : t('sub.locked'), onClick: () => pick(i) },
+          h('b', null, ROMAN[i]), i < c ? DK.icon('check', 10) : !open ? DK.icon('lock', 10) : last ? DK.icon('crown', 10) : null);
+      }),
+      done ? h('button', { class: 'wt-sub all' + (n.sub == null ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': String(n.sub == null), tip: t('sub.allTip'), onClick: () => pick('all') }, t('sub.all')) : null);
+  }
+
   function worldMap(sel, choose) {
     const rec = DK.world.recommended();
     const exp = DK.expedition.active();
@@ -639,7 +681,8 @@
         'aria-pressed': String(!!isSel), 'aria-label': z.name, onClick: () => { DK.audio.sfx('select'); choose(z); } },
         isSel && leader ? h('span', { class: 'wm2-leader', 'aria-hidden': 'true' }, V.dSprite(leader, { size: 46 })) : null,
         h('span', { class: 'wm2-pin' }, DK.icon(z.icon, 24), bossDone ? h('span', { class: 'wm2-crown', tip: t('zones.bossDone') }, DK.icon('crown', 12)) : null),
-        h('span', { class: 'wm2-label' }, h('b', null, z.name), h('small', null, `${t('common.lvl')} ${z.levels[0]}-${z.levels[1]}`)),
+        h('span', { class: 'wm2-label' }, h('b', null, z.name), h('small', null, `${t('common.lvl')} ${z.levels[0]}-${z.levels[1]}`),
+          DK.world.hasSubs(z.id) ? subPips(z.id) : null),
         here ? h('span', { class: 'wm2-tag exp' }, DK.icon('flag', 11), t('zones.inExpedition'))
           : !exp && start === z.id ? h('span', { class: 'wm2-tag start' }, DK.icon('flag', 11), t('zones.startTag'))
           : isRec ? h('span', { class: 'wm2-tag' }, DK.icon('star', 11), t('zones.recommended')) : null);

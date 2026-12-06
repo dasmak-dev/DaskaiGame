@@ -98,6 +98,66 @@
     /** Suma una victoria en la zona. */
     addWin(zoneId) { this.progress(zoneId).wins++; return null; },
 
+    /* ---------- v5.54: mini zonas (D.zones[id].subs) ---------- */
+    /** ¿La zona tiene mini zonas? */
+    hasSubs(zoneId) { return !!(D.zones[zoneId] && D.zones[zoneId].subs); },
+    /** Mini zonas superadas (0-5). Las zonas cuyo jefe ya venciste cuentan como superadas del todo. */
+    subsCleared(zoneId) {
+      if (!this.hasSubs(zoneId)) return 0;
+      const p = this.progress(zoneId), n = D.SUBZONES;
+      if (p.sub == null || (p.sub < n && this.boss(zoneId).defeated > 0)) p.sub = this.boss(zoneId).defeated > 0 ? n : 0;
+      return Math.min(n, p.sub | 0);
+    },
+    /** ¿Están todas superadas? (sin mini zonas: siempre) */
+    subsDone(zoneId) { return !this.hasSubs(zoneId) || this.subsCleared(zoneId) >= D.SUBZONES; },
+    /** Mini zona a la que toca ir (la primera sin superar; la última si ya están todas). */
+    nextSub(zoneId) { return this.hasSubs(zoneId) ? Math.min(D.SUBZONES - 1, this.subsCleared(zoneId)) : null; },
+    /** ¿Se puede jugar esa mini zona? (las superadas y la siguiente) */
+    subOpen(zoneId, i) { return this.hasSubs(zoneId) && i >= 0 && i < D.SUBZONES && i <= this.subsCleared(zoneId) && this.isUnlocked(zoneId); },
+    /** Datos de una mini zona. */
+    sub(zoneId, i) { return this.hasSubs(zoneId) && i != null ? D.zones[zoneId].subs[i] || null : null; },
+    /** Nombre de una mini zona («Pradera Verde · Lindes»). */
+    subName(zoneId, i) { const s = this.sub(zoneId, i); if (!s) return D.zones[zoneId] ? D.zones[zoneId].name : ''; return s.name || DK.t('sub.part.' + i, { zone: D.zones[zoneId].name }); },
+    /** Título del mini jefe de una mini zona. */
+    subBossTitle(zoneId, i) { const s = this.sub(zoneId, i); if (!s) return ''; return s.boss.title || DK.t('sub.guard.' + i); },
+    /**
+     * La zona tal y como se juega: con mini zona, sus niveles, rivales y jefe; si no, la zona entera.
+     * @returns {Object} objeto con la forma de D.zones[id] (id, levels, enemies, boss, …) + sub
+     */
+    zoneData(zoneId, i) {
+      const z = D.zones[zoneId], s = this.sub(zoneId, i);
+      if (!z || !s) return z;
+      const boss = s.final ? z.boss : Object.assign({}, s.boss, { title: this.subBossTitle(zoneId, i) });
+      return Object.assign({}, z, { name: this.subName(zoneId, i), zoneName: z.name, levels: s.levels, enemies: s.enemies, boss, sub: i, subFinal: !!s.final });
+    },
+    /** v5.56: registro de un mini jefe { defeated, joined }. */
+    miniRec(species) { const s = DK.store.state; s.miniBosses = s.miniBosses || {}; return (s.miniBosses[species] = s.miniBosses[species] || { defeated: 0, joined: 0 }); },
+    /** Al vencer a un mini jefe: ¿quiere unirse? (como los legendarios: desde la 2.ª victoria y si aún no lo tienes) */
+    miniDefeated(species) {
+      const r = this.miniRec(species); r.defeated++; DK.emit('mini:defeated', { species });
+      const J = (DK.config.miniBoss && DK.config.miniBoss.join) || [], p = r.joined ? 0 : J[Math.min(r.defeated, J.length - 1)] || 0;
+      return { n: r.defeated, offer: Math.random() < p };
+    },
+    /** Se une a tu equipo. */
+    miniJoin(species, level) {
+      const d = DK.daskai.create(species, level, {});
+      DK.daskai.fullHeal(d);
+      this.miniRec(species).joined++;
+      if (DK.expedition.active()) DK.expedition.addRecruit(d); else DK.party.add(d);
+      DK.store.state.stats.captures = (DK.store.state.stats.captures || 0) + 1;
+      DK.emit('captured', { d, mini: true });
+      DK.store.save();
+      return d;
+    },
+    /** Al vencer al jefe de una mini zona: la marca como superada. @returns {number|null} la mini zona que se abre */
+    clearSub(zoneId, i) {
+      if (!this.hasSubs(zoneId) || i == null) return null;
+      const p = this.progress(zoneId), before = this.subsCleared(zoneId);
+      p.sub = Math.max(before, Math.min(D.SUBZONES, i + 1));
+      if (p.sub > before) { DK.emit('sub:cleared', { zone: zoneId, sub: i }); return p.sub < D.SUBZONES ? p.sub : null; }
+      return null;
+    },
+
     /** Desbloquea la zona siguiente (al derrotar al jefe). Devuelve la zona nueva o null. */
     unlockNext(zoneId) {
       const next = Object.values(D.zones).find((z) => z.unlock === zoneId);
@@ -144,8 +204,8 @@
      * Avisos antes de entrar en una zona.
      * @returns {Array<{kind:'warn'|'bad'|'good', icon, text, action?}>}
      */
-    warnings(zoneId) {
-      const t = DK.t, z = D.zones[zoneId], out = [];
+    warnings(zoneId, sub = null) {
+      const t = DK.t, z = this.zoneData(zoneId, sub), out = []; // v5.54: con los niveles de su mini zona
       const team = DK.party.active(), alive = DK.party.aliveActive();
       const leader = alive[0];
       const maxLv = team.reduce((m, d) => Math.max(m, d.level), 0);

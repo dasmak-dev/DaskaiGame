@@ -105,7 +105,7 @@ if (!errors.length) {
   // Especies
   for (const [id, s] of Object.entries(SP)) {
     const w = id;
-    known('species', w, s, ['name', 'house', 'from', 'base', 'exp', 'passives', 'starter', 'desc', 'learn', 'learnExtra', 'drops', 'sprite', 'evolves']);
+    known('species', w, s, ['name', 'house', 'from', 'base', 'exp', 'passives', 'starter', 'desc', 'learn', 'learnExtra', 'drops', 'sprite', 'evolves', 'subBoss']);
     if (typeof s.name !== 'string') err('species', w, 'falta "name"');
     if (s.from && !SP[s.from]) err('species', w, `"from": la especie «${s.from}» no existe`);
     const houseOf = (x, n = 0) => (!x || n > 10 ? null : x.house || houseOf(SP[x.from], n + 1));
@@ -145,7 +145,10 @@ if (!errors.length) {
   };
   for (const [id, z] of Object.entries(ZN)) {
     const w = id;
-    known('zones', w, z, ['name', 'desc', 'icon', 'levels', 'colors', 'scene', 'unlock', 'enemies', 'boss', 'secretBoss', 'secretZone', 'drops']);
+    // v5.55: mini zonas
+    if (z.subs) { if (!Array.isArray(z.subs) || z.subs.length !== 5) err('zones', `${w}.subs`, 'debe ser una lista de 5 mini zonas');
+      else z.subs.forEach((sb, i) => { if (sb.boss) boss(`${w}.subs[${i}].boss`, sb.boss); (sb.enemies || []).forEach((e) => { if (!SP[e[0]]) err('zones', `${w}.subs[${i}].enemies`, `la especie «${e[0]}» no existe`); }); }); }
+    known('zones', w, z, ['name', 'desc', 'icon', 'levels', 'colors', 'scene', 'unlock', 'enemies', 'boss', 'secretBoss', 'secretZone', 'drops', 'subs']);
     if (typeof z.name !== 'string') err('zones', w, 'falta "name"');
     if (!Array.isArray(z.levels) || z.levels.length !== 2 || z.levels[0] > z.levels[1]) err('zones', w, '"levels" debe ser [mínimo, máximo]');
     if (z.unlock && !ZN[z.unlock]) err('zones', w, `"unlock": la zona «${z.unlock}» no existe`);
@@ -159,7 +162,7 @@ if (!errors.length) {
   }
   // Cada especie debería aparecer en algún sitio
   const seen = new Set();
-  Object.values(ZN).forEach((z) => { (z.enemies || []).forEach((e) => seen.add(e[0])); if (z.boss) seen.add(z.boss.species); if (z.secretBoss) seen.add(z.secretBoss.species); });
+  Object.values(ZN).forEach((z) => { (z.enemies || []).forEach((e) => seen.add(e[0])); if (z.boss) seen.add(z.boss.species); if (z.secretBoss) seen.add(z.secretBoss.species); (z.subs || []).forEach((sb) => { if (sb.boss) seen.add(sb.boss.species); (sb.enemies || []).forEach((e) => seen.add(e[0])); }); });
   Object.entries(SP).forEach(([id, s]) => { if (!s.starter && !s.from && !seen.has(id)) warn('species', id, 'no aparece en ninguna zona ni es inicial'); });
 }
 

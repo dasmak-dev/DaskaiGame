@@ -54,4 +54,22 @@
     { id: 'breaks25', hidden: true, icon: 'bolt', target: 25, reward: 600, value: S('breaks') },
     { id: 'quests10', hidden: true, icon: 'checkCircle', target: 10, reward: 800, value: S('questsDone') },
   );
+
+  /* ---------- v5.56: mini zonas ----------
+   * subsN: mini zonas superadas en total · guard_<zona>: vencer a sus 4 mini jefes · guardians5: guardianes de 5 zonas */
+  const subZones = () => Object.values(DK.data.zones).filter((z) => z.subs);
+  const subsCleared = (st) => subZones().reduce((n, z) => n + Math.min(5, (st.bosses[z.id] && st.bosses[z.id].defeated > 0) ? 5 : ((st.zones[z.id] || {}).sub | 0)), 0);
+  const minis = (z) => z.subs.filter((s) => s.boss && s.boss.mini).map((s) => s.boss.species);
+  const guardsOf = (z) => (st) => minis(z).filter((sp) => st.miniBosses && st.miniBosses[sp] && st.miniBosses[sp].defeated > 0).length;
+  const nSubs = subZones().length * 5;
+  A.push(
+    { id: 'subs10', icon: 'flag', target: 10, reward: 500, value: subsCleared },
+    { id: 'subs25', icon: 'flag', target: 25, reward: 1500, value: subsCleared },
+    { id: 'subsAll', acc: 'guardmedal', icon: 'map', target: nSubs, reward: 5000, value: subsCleared },
+    { id: 'guardians5', acc: 'guardhelm', icon: 'shieldStar', target: 5, reward: 2500, value: (st) => subZones().filter((z) => guardsOf(z)(st) >= minis(z).length).length },
+  );
+  subZones().forEach((z, i) => A.push({
+    id: 'guard_' + z.id, text: 'guardZone', icon: 'shieldStar', target: minis(z).length, reward: 200 + i * 150, value: guardsOf(z),
+    vars: () => ({ zone: z.name }),
+  }));
 })();

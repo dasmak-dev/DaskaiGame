@@ -8092,5 +8092,3460 @@
       "eyes": "sharp",
       "body": "block"
     }
+  },
+  "rocibrin": {
+    "name": "Rocibrín",
+    "house": "agua",
+    "base": {
+      "hp": 40,
+      "mp": 24,
+      "atk": 10,
+      "matk": 33,
+      "def": 14,
+      "mdef": 21,
+      "spd": 14
+    },
+    "exp": 80,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "corazon_musgo",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Una gota de rocío con dos hojitas. Por las mañanas se esconde en cada brizna del prado.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        9,
+        "aguas_curativas"
+      ],
+      [
+        15,
+        "concentracion"
+      ],
+      [
+        22,
+        "vapor"
+      ],
+      [
+        28,
+        "aliento_helado"
+      ],
+      [
+        35,
+        "hidrochorro"
+      ]
+    ],
+    "sprite": {
+      "c1": "#7dd3fc",
+      "c2": "#e0f2fe",
+      "rx": 22,
+      "ry": 24,
+      "body": "drop",
+      "ears": "leaf",
+      "tail": "none",
+      "eyes": "big",
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "amapolon": {
+    "name": "Amapolón",
+    "house": "tierra",
+    "base": {
+      "hp": 40,
+      "mp": 15,
+      "atk": 19,
+      "matk": 13,
+      "def": 29,
+      "mdef": 22,
+      "spd": 13
+    },
+    "exp": 81,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "pluma_ligera",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Un torito con una amapola en cada cuerno. Embiste a quien pisa sus flores.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        6,
+        "muralla"
+      ],
+      [
+        10,
+        "coraza"
+      ],
+      [
+        14,
+        "raiz_drenante"
+      ],
+      [
+        18,
+        "mordisco"
+      ],
+      [
+        23,
+        "embestida"
+      ],
+      [
+        27,
+        "golpe_roca"
+      ],
+      [
+        31,
+        "avalancha"
+      ],
+      [
+        35,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#ef4444",
+      "c2": "#fecaca",
+      "rx": 27,
+      "ry": 24,
+      "body": "round",
+      "ears": "leaf",
+      "tail": "leaf",
+      "eyes": "sleepy",
+      "legs": "quad",
+      "extra": [
+        "horn"
+      ],
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "ventolin": {
+    "name": "Ventolín",
+    "house": "luz",
+    "base": {
+      "hp": 40,
+      "mp": 16,
+      "atk": 24,
+      "matk": 21,
+      "def": 15,
+      "mdef": 15,
+      "spd": 33
+    },
+    "exp": 82,
+    "drops": [
+      [
+        "polvo_brillante",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "corazon_musgo",
+        0.04
+      ]
+    ],
+    "passives": [
+      "pies_ligeros",
+      "arranque",
+      "adrenalina"
+    ],
+    "desc": "Pájaro que se deja llevar por el viento de la colina y nunca toca el suelo.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "destello"
+      ],
+      [
+        6,
+        "curacion"
+      ],
+      [
+        10,
+        "agilidad"
+      ],
+      [
+        14,
+        "rayo_luz"
+      ],
+      [
+        18,
+        "mordisco"
+      ],
+      [
+        23,
+        "embestida"
+      ],
+      [
+        27,
+        "juicio"
+      ],
+      [
+        31,
+        "supernova"
+      ],
+      [
+        35,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#a7f3d0",
+      "c2": "#f0fdf4",
+      "rx": 22,
+      "ry": 22,
+      "body": "egg",
+      "ears": "crest",
+      "tail": "curl",
+      "eyes": "big",
+      "wings": true,
+      "extra": [
+        "beak"
+      ],
+      "mark": "star"
+    },
+    "subBoss": true
+  },
+  "robledo": {
+    "name": "Robledo",
+    "house": "tierra",
+    "base": {
+      "hp": 40,
+      "mp": 15,
+      "atk": 20,
+      "matk": 14,
+      "def": 30,
+      "mdef": 23,
+      "spd": 14
+    },
+    "exp": 83,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "pluma_ligera",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Un tronco viejo que echó patas. Lleva siglos guardando el camino al nido.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        6,
+        "muralla"
+      ],
+      [
+        10,
+        "coraza"
+      ],
+      [
+        14,
+        "raiz_drenante"
+      ],
+      [
+        18,
+        "mordisco"
+      ],
+      [
+        23,
+        "embestida"
+      ],
+      [
+        27,
+        "golpe_roca"
+      ],
+      [
+        31,
+        "avalancha"
+      ],
+      [
+        35,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#78350f",
+      "c2": "#d6d3d1",
+      "rx": 28,
+      "ry": 30,
+      "body": "block",
+      "ears": "horns",
+      "tail": "none",
+      "eyes": "sleepy",
+      "legs": "tall",
+      "extra": [
+        "arms"
+      ],
+      "mark": "stripes"
+    },
+    "subBoss": true
+  },
+  "musgarra": {
+    "name": "Musgarra",
+    "house": "tierra",
+    "base": {
+      "hp": 40,
+      "mp": 14,
+      "atk": 35,
+      "matk": 13,
+      "def": 23,
+      "mdef": 18,
+      "spd": 27
+    },
+    "exp": 86,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "raiz_maestra",
+        0.04
+      ]
+    ],
+    "passives": [
+      "furia",
+      "instinto",
+      "rompecorazas"
+    ],
+    "desc": "Gato montés cubierto de musgo. Sus garras dejan surcos verdes en la corteza.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        7,
+        "muralla"
+      ],
+      [
+        12,
+        "rugido"
+      ],
+      [
+        16,
+        "raiz_drenante"
+      ],
+      [
+        21,
+        "mordisco"
+      ],
+      [
+        26,
+        "embestida"
+      ],
+      [
+        30,
+        "golpe_roca"
+      ],
+      [
+        35,
+        "avalancha"
+      ],
+      [
+        40,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#4d7c0f",
+      "c2": "#d9f99d",
+      "rx": 26,
+      "ry": 24,
+      "ears": "cat",
+      "tail": "curl",
+      "eyes": "sharp",
+      "legs": "quad",
+      "extra": [
+        "claws",
+        "whiskers"
+      ],
+      "mark": "stripes"
+    },
+    "subBoss": true
+  },
+  "setaruga": {
+    "name": "Setaruga",
+    "house": "oscuridad",
+    "base": {
+      "hp": 40,
+      "mp": 17,
+      "atk": 22,
+      "matk": 15,
+      "def": 33,
+      "mdef": 25,
+      "spd": 15
+    },
+    "exp": 88,
+    "drops": [
+      [
+        "esencia_sombria",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "colmillo_umbrio",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Caracol con una seta venenosa por concha. Deja un rastro de esporas brillantes.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "esporas"
+      ],
+      [
+        7,
+        "nana_lunar"
+      ],
+      [
+        12,
+        "coraza"
+      ],
+      [
+        16,
+        "sombra_vil"
+      ],
+      [
+        21,
+        "mordisco"
+      ],
+      [
+        26,
+        "embestida"
+      ],
+      [
+        30,
+        "colmillo_venenoso"
+      ],
+      [
+        35,
+        "garra_umbria"
+      ],
+      [
+        40,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#7c3aed",
+      "c2": "#ede9fe",
+      "rx": 26,
+      "ry": 22,
+      "arch": "shell",
+      "ears": "antenna",
+      "tail": "none",
+      "eyes": "sleepy",
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "lucernia": {
+    "name": "Lucernia",
+    "house": "luz",
+    "base": {
+      "hp": 40,
+      "mp": 29,
+      "atk": 12,
+      "matk": 39,
+      "def": 17,
+      "mdef": 26,
+      "spd": 17
+    },
+    "exp": 90,
+    "drops": [
+      [
+        "polvo_brillante",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "raiz_maestra",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Polilla que reúne a todas las luciérnagas del bosque en su claro.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "destello"
+      ],
+      [
+        10,
+        "curacion"
+      ],
+      [
+        17,
+        "concentracion"
+      ],
+      [
+        25,
+        "rayo_luz"
+      ],
+      [
+        32,
+        "juicio"
+      ],
+      [
+        40,
+        "supernova"
+      ]
+    ],
+    "sprite": {
+      "c1": "#facc15",
+      "c2": "#fef9c3",
+      "rx": 22,
+      "ry": 24,
+      "body": "egg",
+      "ears": "antenna",
+      "tail": "orb",
+      "eyes": "glow",
+      "wings": true,
+      "mark": "star"
+    },
+    "subBoss": true
+  },
+  "umbralamo": {
+    "name": "Umbrálamo",
+    "house": "oscuridad",
+    "base": {
+      "hp": 40,
+      "mp": 16,
+      "atk": 39,
+      "matk": 14,
+      "def": 25,
+      "mdef": 19,
+      "spd": 30
+    },
+    "exp": 92,
+    "drops": [
+      [
+        "esencia_sombria",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "colmillo_umbrio",
+        0.04
+      ]
+    ],
+    "passives": [
+      "furia",
+      "instinto",
+      "rompecorazas"
+    ],
+    "desc": "Ciervo de sombra con astas de rama muerta. Sólo se le ve al anochecer.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "esporas"
+      ],
+      [
+        7,
+        "nana_lunar"
+      ],
+      [
+        12,
+        "rugido"
+      ],
+      [
+        16,
+        "sombra_vil"
+      ],
+      [
+        21,
+        "mordisco"
+      ],
+      [
+        26,
+        "embestida"
+      ],
+      [
+        30,
+        "colmillo_venenoso"
+      ],
+      [
+        35,
+        "garra_umbria"
+      ],
+      [
+        40,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#312e81",
+      "c2": "#a5b4fc",
+      "rx": 28,
+      "ry": 26,
+      "body": "long",
+      "ears": "horns",
+      "tail": "none",
+      "eyes": "glow",
+      "eyeColor": "#a5f3fc",
+      "legs": "quad",
+      "extra": [
+        "mane"
+      ],
+      "mark": "moon"
+    },
+    "subBoss": true
+  },
+  "conchito": {
+    "name": "Conchito",
+    "house": "agua",
+    "base": {
+      "hp": 40,
+      "mp": 17,
+      "atk": 22,
+      "matk": 15,
+      "def": 33,
+      "mdef": 25,
+      "spd": 15
+    },
+    "exp": 88,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "perla_marina",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Se esconde en la concha más bonita de la playa y no deja que nadie la coja.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        8,
+        "aguas_curativas"
+      ],
+      [
+        13,
+        "coraza"
+      ],
+      [
+        18,
+        "vapor"
+      ],
+      [
+        24,
+        "mordisco"
+      ],
+      [
+        30,
+        "embestida"
+      ],
+      [
+        35,
+        "acua_cola"
+      ],
+      [
+        40,
+        "aliento_helado"
+      ],
+      [
+        46,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#fda4af",
+      "c2": "#fff1f2",
+      "rx": 24,
+      "ry": 22,
+      "arch": "shell",
+      "ears": "none",
+      "tail": "none",
+      "eyes": "big",
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "dunagarra": {
+    "name": "Dunagarra",
+    "house": "tierra",
+    "base": {
+      "hp": 40,
+      "mp": 16,
+      "atk": 38,
+      "matk": 14,
+      "def": 25,
+      "mdef": 19,
+      "spd": 30
+    },
+    "exp": 91,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "caracola_marea",
+        0.04
+      ]
+    ],
+    "passives": [
+      "furia",
+      "instinto",
+      "rompecorazas"
+    ],
+    "desc": "Escorpión de arena que duerme enterrado y salta al menor ruido.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        8,
+        "muralla"
+      ],
+      [
+        13,
+        "rugido"
+      ],
+      [
+        18,
+        "raiz_drenante"
+      ],
+      [
+        24,
+        "mordisco"
+      ],
+      [
+        30,
+        "embestida"
+      ],
+      [
+        35,
+        "golpe_roca"
+      ],
+      [
+        40,
+        "avalancha"
+      ],
+      [
+        46,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#d97706",
+      "c2": "#fef3c7",
+      "rx": 26,
+      "ry": 22,
+      "arch": "scorpion",
+      "ears": "none",
+      "tail": "spike",
+      "eyes": "sharp",
+      "mark": "stripes"
+    },
+    "subBoss": true
+  },
+  "meduson": {
+    "name": "Medusón",
+    "house": "agua",
+    "base": {
+      "hp": 40,
+      "mp": 31,
+      "atk": 13,
+      "matk": 42,
+      "def": 18,
+      "mdef": 27,
+      "spd": 18
+    },
+    "exp": 94,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "perla_marina",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Medusa que se queda atrapada en las pozas cuando baja la marea. Pica, y mucho.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        11,
+        "aguas_curativas"
+      ],
+      [
+        20,
+        "concentracion"
+      ],
+      [
+        28,
+        "vapor"
+      ],
+      [
+        37,
+        "aliento_helado"
+      ],
+      [
+        46,
+        "hidrochorro"
+      ]
+    ],
+    "sprite": {
+      "c1": "#67e8f9",
+      "c2": "#ecfeff",
+      "rx": 24,
+      "ry": 26,
+      "body": "ghost",
+      "ears": "antenna",
+      "tail": "none",
+      "eyes": "sleepy",
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "gaviotron": {
+    "name": "Gaviotrón",
+    "house": "luz",
+    "base": {
+      "hp": 40,
+      "mp": 21,
+      "atk": 31,
+      "matk": 27,
+      "def": 19,
+      "mdef": 19,
+      "spd": 42
+    },
+    "exp": 97,
+    "drops": [
+      [
+        "polvo_brillante",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "caracola_marea",
+        0.04
+      ]
+    ],
+    "passives": [
+      "pies_ligeros",
+      "arranque",
+      "adrenalina"
+    ],
+    "desc": "Gaviota enorme que roba lo que brille. Su nido está lleno de tesoros.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "destello"
+      ],
+      [
+        8,
+        "curacion"
+      ],
+      [
+        13,
+        "agilidad"
+      ],
+      [
+        18,
+        "rayo_luz"
+      ],
+      [
+        24,
+        "mordisco"
+      ],
+      [
+        30,
+        "embestida"
+      ],
+      [
+        35,
+        "juicio"
+      ],
+      [
+        40,
+        "supernova"
+      ],
+      [
+        46,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#e2e8f0",
+      "c2": "#ffffff",
+      "rx": 24,
+      "ry": 22,
+      "body": "egg",
+      "ears": "crest",
+      "tail": "fin",
+      "eyes": "sharp",
+      "eyeColor": "#f59e0b",
+      "wings": true,
+      "extra": [
+        "beak"
+      ],
+      "mark": "star"
+    },
+    "subBoss": true
+  },
+  "estalactin": {
+    "name": "Estalactín",
+    "house": "tierra",
+    "base": {
+      "hp": 43,
+      "mp": 18,
+      "atk": 23,
+      "matk": 16,
+      "def": 36,
+      "mdef": 27,
+      "spd": 16
+    },
+    "exp": 93,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "corazon_roca",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Cuelga del techo como una estalactita y cae encima de los despistados.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        8,
+        "muralla"
+      ],
+      [
+        15,
+        "coraza"
+      ],
+      [
+        22,
+        "raiz_drenante"
+      ],
+      [
+        28,
+        "mordisco"
+      ],
+      [
+        34,
+        "embestida"
+      ],
+      [
+        41,
+        "golpe_roca"
+      ],
+      [
+        48,
+        "avalancha"
+      ],
+      [
+        54,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#57534e",
+      "c2": "#d6d3d1",
+      "rx": 24,
+      "ry": 30,
+      "body": "tall",
+      "ears": "spikes",
+      "tail": "spike",
+      "eyes": "sharp",
+      "mark": "stripes"
+    },
+    "subBoss": true
+  },
+  "irisol": {
+    "name": "Irisol",
+    "house": "luz",
+    "base": {
+      "hp": 40,
+      "mp": 32,
+      "atk": 13,
+      "matk": 44,
+      "def": 19,
+      "mdef": 29,
+      "spd": 19
+    },
+    "exp": 97,
+    "drops": [
+      [
+        "polvo_brillante",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "cristal_vital",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Un cristal vivo que reparte la poca luz de la cueva en mil colores.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "destello"
+      ],
+      [
+        12,
+        "curacion"
+      ],
+      [
+        23,
+        "concentracion"
+      ],
+      [
+        33,
+        "rayo_luz"
+      ],
+      [
+        44,
+        "juicio"
+      ],
+      [
+        54,
+        "supernova"
+      ]
+    ],
+    "sprite": {
+      "c1": "#c4b5fd",
+      "c2": "#f5f3ff",
+      "rx": 24,
+      "ry": 24,
+      "body": "block",
+      "ears": "spikes",
+      "tail": "orb",
+      "eyes": "cyclops",
+      "extra": [
+        "crown"
+      ],
+      "mark": "gem"
+    },
+    "subBoss": true
+  },
+  "ciegofin": {
+    "name": "Ciegofín",
+    "house": "agua",
+    "base": {
+      "hp": 40,
+      "mp": 22,
+      "atk": 32,
+      "matk": 28,
+      "def": 20,
+      "mdef": 20,
+      "spd": 44
+    },
+    "exp": 101,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "corazon_roca",
+        0.04
+      ]
+    ],
+    "passives": [
+      "pies_ligeros",
+      "arranque",
+      "adrenalina"
+    ],
+    "desc": "Pez de las aguas sin luz. No tiene ojos, pero nota cada onda del lago.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        8,
+        "aguas_curativas"
+      ],
+      [
+        15,
+        "agilidad"
+      ],
+      [
+        22,
+        "vapor"
+      ],
+      [
+        28,
+        "mordisco"
+      ],
+      [
+        34,
+        "embestida"
+      ],
+      [
+        41,
+        "aliento_helado"
+      ],
+      [
+        48,
+        "hidrochorro"
+      ],
+      [
+        54,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#94a3b8",
+      "c2": "#f1f5f9",
+      "rx": 28,
+      "ry": 20,
+      "body": "long",
+      "ears": "fins",
+      "tail": "fin",
+      "eyes": "sleepy",
+      "legs": "none",
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "picomina": {
+    "name": "Picomina",
+    "house": "tierra",
+    "base": {
+      "hp": 41,
+      "mp": 19,
+      "atk": 47,
+      "matk": 17,
+      "def": 30,
+      "mdef": 24,
+      "spd": 36
+    },
+    "exp": 105,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "cristal_vital",
+        0.04
+      ]
+    ],
+    "passives": [
+      "furia",
+      "instinto",
+      "rompecorazas"
+    ],
+    "desc": "Topo minero con un farol en la frente. Excava galerías nuevas cada noche.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        8,
+        "muralla"
+      ],
+      [
+        15,
+        "rugido"
+      ],
+      [
+        22,
+        "raiz_drenante"
+      ],
+      [
+        28,
+        "mordisco"
+      ],
+      [
+        34,
+        "embestida"
+      ],
+      [
+        41,
+        "golpe_roca"
+      ],
+      [
+        48,
+        "avalancha"
+      ],
+      [
+        54,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#a16207",
+      "c2": "#fde68a",
+      "rx": 26,
+      "ry": 24,
+      "arch": "beast",
+      "ears": "none",
+      "tail": "none",
+      "eyes": "glow",
+      "extra": [
+        "claws",
+        "cap"
+      ],
+      "mark": "gem"
+    },
+    "subBoss": true
+  },
+  "ceniciento": {
+    "name": "Ceniciento",
+    "house": "fuego",
+    "base": {
+      "hp": 40,
+      "mp": 32,
+      "atk": 13,
+      "matk": 43,
+      "def": 19,
+      "mdef": 28,
+      "spd": 19
+    },
+    "exp": 95,
+    "drops": [
+      [
+        "brasa",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "anillo_brasas",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Fantasma de ceniza caliente. Donde pasa, todo se queda gris.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "chispa"
+      ],
+      [
+        18,
+        "concentracion"
+      ],
+      [
+        33,
+        "lanzallamas"
+      ],
+      [
+        48,
+        "llamarada"
+      ],
+      [
+        64,
+        "infierno"
+      ]
+    ],
+    "sprite": {
+      "c1": "#44403c",
+      "c2": "#f97316",
+      "rx": 24,
+      "ry": 26,
+      "body": "ghost",
+      "ears": "flame",
+      "tail": "flame",
+      "eyes": "glow",
+      "eyeColor": "#fb923c",
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "lavarrana": {
+    "name": "Lavarrana",
+    "house": "fuego",
+    "base": {
+      "hp": 40,
+      "mp": 17,
+      "atk": 42,
+      "matk": 15,
+      "def": 27,
+      "mdef": 21,
+      "spd": 33
+    },
+    "exp": 97,
+    "drops": [
+      [
+        "brasa",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "ascua_eterna",
+        0.04
+      ]
+    ],
+    "passives": [
+      "furia",
+      "instinto",
+      "rompecorazas"
+    ],
+    "desc": "Rana que nada en la lava como si fuera agua tibia. Su lengua quema.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "chispa"
+      ],
+      [
+        11,
+        "rugido"
+      ],
+      [
+        20,
+        "colmillo_ardiente"
+      ],
+      [
+        29,
+        "mordisco"
+      ],
+      [
+        37,
+        "embestida"
+      ],
+      [
+        46,
+        "puno_igneo"
+      ],
+      [
+        55,
+        "mordisco_brasa"
+      ],
+      [
+        64,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#ea580c",
+      "c2": "#fed7aa",
+      "rx": 27,
+      "ry": 22,
+      "body": "squat",
+      "ears": "none",
+      "tail": "none",
+      "eyes": "big",
+      "legs": "quad",
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "fumarolo": {
+    "name": "Fumarolo",
+    "house": "agua",
+    "base": {
+      "hp": 47,
+      "mp": 20,
+      "atk": 26,
+      "matk": 18,
+      "def": 39,
+      "mdef": 30,
+      "spd": 18
+    },
+    "exp": 99,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "anillo_brasas",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Vive en el vapor de las fumarolas. Al enfadarse suelta chorros hirviendo.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        10,
+        "aguas_curativas"
+      ],
+      [
+        18,
+        "coraza"
+      ],
+      [
+        25,
+        "vapor"
+      ],
+      [
+        33,
+        "mordisco"
+      ],
+      [
+        41,
+        "embestida"
+      ],
+      [
+        48,
+        "acua_cola"
+      ],
+      [
+        56,
+        "aliento_helado"
+      ],
+      [
+        64,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#a8a29e",
+      "c2": "#fafaf9",
+      "rx": 26,
+      "ry": 26,
+      "body": "egg",
+      "ears": "horns",
+      "tail": "curl",
+      "eyes": "sleepy",
+      "mark": "stripes",
+      "extra": [
+        "arms"
+      ]
+    },
+    "subBoss": true
+  },
+  "yunquear": {
+    "name": "Yunquear",
+    "house": "tierra",
+    "base": {
+      "hp": 48,
+      "mp": 20,
+      "atk": 26,
+      "matk": 18,
+      "def": 40,
+      "mdef": 30,
+      "spd": 18
+    },
+    "exp": 101,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "ascua_eterna",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Su espalda es un yunque. Los herreros del volcán forjaban sobre él.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        10,
+        "muralla"
+      ],
+      [
+        18,
+        "coraza"
+      ],
+      [
+        25,
+        "raiz_drenante"
+      ],
+      [
+        33,
+        "mordisco"
+      ],
+      [
+        41,
+        "embestida"
+      ],
+      [
+        48,
+        "golpe_roca"
+      ],
+      [
+        56,
+        "avalancha"
+      ],
+      [
+        64,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#292524",
+      "c2": "#fb923c",
+      "rx": 30,
+      "ry": 26,
+      "body": "block",
+      "ears": "horns",
+      "tail": "spike",
+      "eyes": "glow",
+      "legs": "quad",
+      "extra": [
+        "arms",
+        "horn"
+      ],
+      "mark": "stripes"
+    },
+    "subBoss": true
+  },
+  "dorabel": {
+    "name": "Dorabel",
+    "house": "luz",
+    "base": {
+      "hp": 40,
+      "mp": 17,
+      "atk": 42,
+      "matk": 15,
+      "def": 26,
+      "mdef": 21,
+      "spd": 32
+    },
+    "exp": 96,
+    "drops": [
+      [
+        "polvo_brillante",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "orbe_solar",
+        0.04
+      ]
+    ],
+    "passives": [
+      "furia",
+      "instinto",
+      "rompecorazas"
+    ],
+    "desc": "León dorado que vigila los escalones del templo. Ruge al amanecer.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "destello"
+      ],
+      [
+        11,
+        "curacion"
+      ],
+      [
+        20,
+        "rugido"
+      ],
+      [
+        28,
+        "golpe_aureo"
+      ],
+      [
+        37,
+        "mordisco"
+      ],
+      [
+        46,
+        "embestida"
+      ],
+      [
+        54,
+        "rayo_luz"
+      ],
+      [
+        63,
+        "juicio"
+      ],
+      [
+        72,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#eab308",
+      "c2": "#fef9c3",
+      "rx": 28,
+      "ry": 26,
+      "body": "long",
+      "ears": "cat",
+      "tail": "orb",
+      "eyes": "sharp",
+      "legs": "quad",
+      "extra": [
+        "mane"
+      ],
+      "mark": "star"
+    },
+    "subBoss": true
+  },
+  "estatuin": {
+    "name": "Estatuín",
+    "house": "tierra",
+    "base": {
+      "hp": 48,
+      "mp": 20,
+      "atk": 26,
+      "matk": 18,
+      "def": 40,
+      "mdef": 30,
+      "spd": 18
+    },
+    "exp": 100,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "prisma_juicio",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Parece una estatua más del patio… hasta que te das la vuelta.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        11,
+        "muralla"
+      ],
+      [
+        20,
+        "coraza"
+      ],
+      [
+        28,
+        "raiz_drenante"
+      ],
+      [
+        37,
+        "mordisco"
+      ],
+      [
+        46,
+        "embestida"
+      ],
+      [
+        54,
+        "golpe_roca"
+      ],
+      [
+        63,
+        "avalancha"
+      ],
+      [
+        72,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#a8a29e",
+      "c2": "#e7e5e4",
+      "rx": 26,
+      "ry": 28,
+      "body": "block",
+      "ears": "horns",
+      "tail": "none",
+      "eyes": "cyclops",
+      "legs": "tall",
+      "mark": "gem",
+      "extra": [
+        "arms"
+      ]
+    },
+    "subBoss": true
+  },
+  "pergamin": {
+    "name": "Pergamín",
+    "house": "oscuridad",
+    "base": {
+      "hp": 40,
+      "mp": 36,
+      "atk": 15,
+      "matk": 48,
+      "def": 21,
+      "mdef": 32,
+      "spd": 21
+    },
+    "exp": 104,
+    "drops": [
+      [
+        "esencia_sombria",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "orbe_solar",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Un pergamino maldito que cobró vida. Lee en voz alta conjuros prohibidos.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "esporas"
+      ],
+      [
+        16,
+        "nana_lunar"
+      ],
+      [
+        30,
+        "concentracion"
+      ],
+      [
+        44,
+        "sombra_vil"
+      ],
+      [
+        58,
+        "drenaje_vital"
+      ],
+      [
+        72,
+        "pulso_umbrio"
+      ]
+    ],
+    "sprite": {
+      "c1": "#d6d3d1",
+      "c2": "#fafaf9",
+      "rx": 22,
+      "ry": 28,
+      "body": "ghost",
+      "ears": "antenna",
+      "tail": "curl",
+      "eyes": "glow",
+      "eyeColor": "#a855f7",
+      "mark": "moon"
+    },
+    "subBoss": true
+  },
+  "oraculux": {
+    "name": "Oraculux",
+    "house": "luz",
+    "base": {
+      "hp": 40,
+      "mp": 37,
+      "atk": 15,
+      "matk": 51,
+      "def": 22,
+      "mdef": 33,
+      "spd": 22
+    },
+    "exp": 107,
+    "drops": [
+      [
+        "polvo_brillante",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "prisma_juicio",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Ve lo que vas a hacer antes de que lo pienses. Responde a todo con acertijos.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "destello"
+      ],
+      [
+        16,
+        "curacion"
+      ],
+      [
+        30,
+        "concentracion"
+      ],
+      [
+        44,
+        "rayo_luz"
+      ],
+      [
+        58,
+        "juicio"
+      ],
+      [
+        72,
+        "supernova"
+      ]
+    ],
+    "sprite": {
+      "c1": "#fde047",
+      "c2": "#ffffff",
+      "rx": 24,
+      "ry": 24,
+      "body": "egg",
+      "ears": "halo",
+      "tail": "orb",
+      "eyes": "cyclops",
+      "wings": true,
+      "mark": "star"
+    },
+    "subBoss": true
+  },
+  "juncador": {
+    "name": "Juncador",
+    "house": "tierra",
+    "base": {
+      "hp": 40,
+      "mp": 21,
+      "atk": 31,
+      "matk": 27,
+      "def": 19,
+      "mdef": 19,
+      "spd": 42
+    },
+    "exp": 97,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "colmillo_vampiro",
+        0.04
+      ]
+    ],
+    "passives": [
+      "pies_ligeros",
+      "arranque",
+      "adrenalina"
+    ],
+    "desc": "Garza de juncos que pesca sin hacer ruido entre la niebla.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        12,
+        "muralla"
+      ],
+      [
+        22,
+        "agilidad"
+      ],
+      [
+        32,
+        "raiz_drenante"
+      ],
+      [
+        42,
+        "mordisco"
+      ],
+      [
+        52,
+        "embestida"
+      ],
+      [
+        62,
+        "golpe_roca"
+      ],
+      [
+        72,
+        "terremoto"
+      ],
+      [
+        82,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#65a30d",
+      "c2": "#ecfccb",
+      "rx": 22,
+      "ry": 26,
+      "body": "long",
+      "ears": "crest",
+      "tail": "leaf",
+      "eyes": "sharp",
+      "legs": "tall",
+      "extra": [
+        "beak"
+      ],
+      "mark": "stripes"
+    },
+    "subBoss": true
+  },
+  "lodazor": {
+    "name": "Lodazor",
+    "house": "oscuridad",
+    "base": {
+      "hp": 40,
+      "mp": 18,
+      "atk": 44,
+      "matk": 16,
+      "def": 28,
+      "mdef": 22,
+      "spd": 34
+    },
+    "exp": 100,
+    "drops": [
+      [
+        "esencia_sombria",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "velo_mistico",
+        0.04
+      ]
+    ],
+    "passives": [
+      "furia",
+      "instinto",
+      "rompecorazas"
+    ],
+    "desc": "Cocodrilo de lodo negro. Sólo se le ven los ojos sobre el agua.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "esporas"
+      ],
+      [
+        12,
+        "nana_lunar"
+      ],
+      [
+        22,
+        "rugido"
+      ],
+      [
+        32,
+        "sombra_vil"
+      ],
+      [
+        42,
+        "mordisco"
+      ],
+      [
+        52,
+        "embestida"
+      ],
+      [
+        62,
+        "colmillo_venenoso"
+      ],
+      [
+        72,
+        "garra_umbria"
+      ],
+      [
+        82,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#3f6212",
+      "c2": "#a3e635",
+      "rx": 30,
+      "ry": 22,
+      "arch": "dino",
+      "ears": "spikes",
+      "tail": "spike",
+      "eyes": "slit",
+      "eyeColor": "#facc15",
+      "extra": [
+        "fangs"
+      ],
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "farolanima": {
+    "name": "Farolánima",
+    "house": "oscuridad",
+    "base": {
+      "hp": 40,
+      "mp": 36,
+      "atk": 15,
+      "matk": 49,
+      "def": 21,
+      "mdef": 32,
+      "spd": 21
+    },
+    "exp": 104,
+    "drops": [
+      [
+        "esencia_sombria",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "colmillo_vampiro",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Lleva un farol con las almas perdidas del pantano. No las suelta.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "esporas"
+      ],
+      [
+        18,
+        "nana_lunar"
+      ],
+      [
+        34,
+        "concentracion"
+      ],
+      [
+        50,
+        "sombra_vil"
+      ],
+      [
+        66,
+        "drenaje_vital"
+      ],
+      [
+        82,
+        "pulso_umbrio"
+      ]
+    ],
+    "sprite": {
+      "c1": "#6d28d9",
+      "c2": "#ddd6fe",
+      "rx": 22,
+      "ry": 26,
+      "body": "ghost",
+      "ears": "none",
+      "tail": "orb",
+      "eyes": "glow",
+      "eyeColor": "#4ade80",
+      "extra": [
+        "crown"
+      ],
+      "mark": "moon"
+    },
+    "subBoss": true
+  },
+  "manglaro": {
+    "name": "Manglaro",
+    "house": "agua",
+    "base": {
+      "hp": 53,
+      "mp": 22,
+      "atk": 29,
+      "matk": 20,
+      "def": 44,
+      "mdef": 33,
+      "spd": 20
+    },
+    "exp": 107,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "velo_mistico",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Árbol de manglar que camina sobre sus raíces y atrapa con ellas.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        12,
+        "aguas_curativas"
+      ],
+      [
+        22,
+        "coraza"
+      ],
+      [
+        32,
+        "vapor"
+      ],
+      [
+        42,
+        "mordisco"
+      ],
+      [
+        52,
+        "embestida"
+      ],
+      [
+        62,
+        "acua_cola"
+      ],
+      [
+        72,
+        "aliento_helado"
+      ],
+      [
+        82,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#0f766e",
+      "c2": "#99f6e4",
+      "rx": 28,
+      "ry": 30,
+      "body": "tall",
+      "ears": "leaf",
+      "tail": "none",
+      "eyes": "sleepy",
+      "legs": "tall",
+      "extra": [
+        "arms"
+      ],
+      "mark": "stripes"
+    },
+    "subBoss": true
+  },
+  "linternix": {
+    "name": "Linternix",
+    "house": "agua",
+    "base": {
+      "hp": 40,
+      "mp": 37,
+      "atk": 15,
+      "matk": 50,
+      "def": 22,
+      "mdef": 33,
+      "spd": 22
+    },
+    "exp": 107,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "caracola_marea",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Pez abisal con un farolillo que atrae a los curiosos… a su boca.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        20,
+        "aguas_curativas"
+      ],
+      [
+        38,
+        "concentracion"
+      ],
+      [
+        56,
+        "vapor"
+      ],
+      [
+        74,
+        "aliento_helado"
+      ],
+      [
+        92,
+        "hidrochorro"
+      ]
+    ],
+    "sprite": {
+      "c1": "#1e3a8a",
+      "c2": "#93c5fd",
+      "rx": 26,
+      "ry": 22,
+      "body": "long",
+      "ears": "antenna",
+      "tail": "fin",
+      "eyes": "glow",
+      "eyeColor": "#fde047",
+      "legs": "none",
+      "extra": [
+        "fangs"
+      ],
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "algasombra": {
+    "name": "Algasombra",
+    "house": "oscuridad",
+    "base": {
+      "hp": 40,
+      "mp": 25,
+      "atk": 36,
+      "matk": 31,
+      "def": 22,
+      "mdef": 22,
+      "spd": 49
+    },
+    "exp": 108,
+    "drops": [
+      [
+        "esencia_sombria",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "pendiente_arcano",
+        0.04
+      ]
+    ],
+    "passives": [
+      "pies_ligeros",
+      "arranque",
+      "adrenalina"
+    ],
+    "desc": "Serpiente marina de algas negras. Se enreda en las piernas de los buzos.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "esporas"
+      ],
+      [
+        13,
+        "nana_lunar"
+      ],
+      [
+        24,
+        "agilidad"
+      ],
+      [
+        36,
+        "sombra_vil"
+      ],
+      [
+        47,
+        "mordisco"
+      ],
+      [
+        58,
+        "embestida"
+      ],
+      [
+        70,
+        "drenaje_vital"
+      ],
+      [
+        81,
+        "pulso_umbrio"
+      ],
+      [
+        92,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#047857",
+      "c2": "#a7f3d0",
+      "rx": 28,
+      "ry": 20,
+      "body": "long",
+      "ears": "fins",
+      "tail": "curl",
+      "eyes": "sharp",
+      "legs": "none",
+      "mark": "stripes"
+    },
+    "subBoss": true
+  },
+  "ancloso": {
+    "name": "Ancloso",
+    "house": "tierra",
+    "base": {
+      "hp": 55,
+      "mp": 23,
+      "atk": 30,
+      "matk": 21,
+      "def": 46,
+      "mdef": 34,
+      "spd": 21
+    },
+    "exp": 110,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "caracola_marea",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Una vieja ancla con caparazón que se niega a soltar el barco hundido.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        13,
+        "muralla"
+      ],
+      [
+        24,
+        "coraza"
+      ],
+      [
+        36,
+        "raiz_drenante"
+      ],
+      [
+        47,
+        "mordisco"
+      ],
+      [
+        58,
+        "embestida"
+      ],
+      [
+        70,
+        "golpe_roca"
+      ],
+      [
+        81,
+        "avalancha"
+      ],
+      [
+        92,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#57534e",
+      "c2": "#fbbf24",
+      "rx": 28,
+      "ry": 26,
+      "arch": "shell",
+      "ears": "horns",
+      "tail": "spike",
+      "eyes": "sleepy",
+      "extra": [
+        "horn"
+      ],
+      "mark": "gem"
+    },
+    "subBoss": true
+  },
+  "remolinor": {
+    "name": "Remolinor",
+    "house": "agua",
+    "base": {
+      "hp": 42,
+      "mp": 40,
+      "atk": 16,
+      "matk": 54,
+      "def": 23,
+      "mdef": 35,
+      "spd": 23
+    },
+    "exp": 112,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "pendiente_arcano",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Un remolino con ojos. Arrastra hacia el fondo todo lo que se acerca.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        20,
+        "aguas_curativas"
+      ],
+      [
+        38,
+        "concentracion"
+      ],
+      [
+        56,
+        "vapor"
+      ],
+      [
+        74,
+        "aliento_helado"
+      ],
+      [
+        92,
+        "hidrochorro"
+      ]
+    ],
+    "sprite": {
+      "c1": "#0e7490",
+      "c2": "#cffafe",
+      "rx": 24,
+      "ry": 26,
+      "body": "ghost",
+      "ears": "fins",
+      "tail": "curl",
+      "eyes": "glow",
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "zorrescarcha": {
+    "name": "Zorrescarcha",
+    "house": "agua",
+    "base": {
+      "hp": 40,
+      "mp": 23,
+      "atk": 34,
+      "matk": 29,
+      "def": 21,
+      "mdef": 21,
+      "spd": 46
+    },
+    "exp": 104,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "escama_dura",
+        0.04
+      ]
+    ],
+    "passives": [
+      "pies_ligeros",
+      "arranque",
+      "adrenalina"
+    ],
+    "desc": "Zorrito blanco que corre sobre la escarcha sin dejar huellas.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        14,
+        "aguas_curativas"
+      ],
+      [
+        26,
+        "agilidad"
+      ],
+      [
+        39,
+        "vapor"
+      ],
+      [
+        51,
+        "mordisco"
+      ],
+      [
+        63,
+        "embestida"
+      ],
+      [
+        76,
+        "aliento_helado"
+      ],
+      [
+        88,
+        "hidrochorro"
+      ],
+      [
+        100,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#bae6fd",
+      "c2": "#ffffff",
+      "rx": 24,
+      "ry": 22,
+      "ears": "cat",
+      "tail": "curl",
+      "eyes": "big",
+      "legs": "quad",
+      "extra": [
+        "whiskers"
+      ],
+      "mark": "star"
+    },
+    "subBoss": true
+  },
+  "grieton": {
+    "name": "Grietón",
+    "house": "tierra",
+    "base": {
+      "hp": 54,
+      "mp": 22,
+      "atk": 29,
+      "matk": 20,
+      "def": 45,
+      "mdef": 34,
+      "spd": 20
+    },
+    "exp": 109,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "sello_equilibrio",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Gólem de hielo y roca que tapona las grietas del glaciar con su cuerpo.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        14,
+        "muralla"
+      ],
+      [
+        26,
+        "coraza"
+      ],
+      [
+        39,
+        "raiz_drenante"
+      ],
+      [
+        51,
+        "mordisco"
+      ],
+      [
+        63,
+        "embestida"
+      ],
+      [
+        76,
+        "golpe_roca"
+      ],
+      [
+        88,
+        "avalancha"
+      ],
+      [
+        100,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#7dd3fc",
+      "c2": "#e0f2fe",
+      "rx": 30,
+      "ry": 28,
+      "body": "block",
+      "ears": "spikes",
+      "tail": "none",
+      "eyes": "cyclops",
+      "legs": "tall",
+      "extra": [
+        "arms"
+      ],
+      "mark": "gem"
+    },
+    "subBoss": true
+  },
+  "morsalud": {
+    "name": "Morsalud",
+    "house": "agua",
+    "base": {
+      "hp": 58,
+      "mp": 24,
+      "atk": 31,
+      "matk": 22,
+      "def": 48,
+      "mdef": 36,
+      "spd": 22
+    },
+    "exp": 114,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "escama_dura",
+        0.04
+      ]
+    ],
+    "passives": [
+      "guardia_alta",
+      "caparazon",
+      "vitalidad"
+    ],
+    "desc": "Morsa anciana que rompe el hielo del lago con sus colmillos.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        14,
+        "aguas_curativas"
+      ],
+      [
+        26,
+        "coraza"
+      ],
+      [
+        39,
+        "vapor"
+      ],
+      [
+        51,
+        "mordisco"
+      ],
+      [
+        63,
+        "embestida"
+      ],
+      [
+        76,
+        "acua_cola"
+      ],
+      [
+        88,
+        "aliento_helado"
+      ],
+      [
+        100,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#94a3b8",
+      "c2": "#f8fafc",
+      "rx": 30,
+      "ry": 24,
+      "body": "chubby",
+      "ears": "none",
+      "tail": "fin",
+      "eyes": "sleepy",
+      "extra": [
+        "fangs",
+        "whiskers"
+      ],
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "auralis": {
+    "name": "Auralis",
+    "house": "luz",
+    "base": {
+      "hp": 46,
+      "mp": 43,
+      "atk": 18,
+      "matk": 59,
+      "def": 26,
+      "mdef": 38,
+      "spd": 26
+    },
+    "exp": 119,
+    "drops": [
+      [
+        "polvo_brillante",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "sello_equilibrio",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Nace de la aurora y desaparece con ella. Sus alas cambian de color sin parar.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "destello"
+      ],
+      [
+        22,
+        "curacion"
+      ],
+      [
+        41,
+        "concentracion"
+      ],
+      [
+        61,
+        "rayo_luz"
+      ],
+      [
+        80,
+        "juicio"
+      ],
+      [
+        100,
+        "supernova"
+      ]
+    ],
+    "sprite": {
+      "c1": "#a5f3fc",
+      "c2": "#f0abfc",
+      "rx": 24,
+      "ry": 24,
+      "body": "egg",
+      "ears": "halo",
+      "tail": "orb",
+      "eyes": "glow",
+      "wings": true,
+      "mark": "star"
+    },
+    "subBoss": true
+  },
+  "tronubio": {
+    "name": "Tronubio",
+    "house": "agua",
+    "base": {
+      "hp": 42,
+      "mp": 40,
+      "atk": 16,
+      "matk": 54,
+      "def": 23,
+      "mdef": 35,
+      "spd": 23
+    },
+    "exp": 112,
+    "drops": [
+      [
+        "gota",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "pluma_huracan",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Una nube gruñona. Cuando se enfada, llueve encima de quien tenga delante.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "burbuja"
+      ],
+      [
+        22,
+        "aguas_curativas"
+      ],
+      [
+        41,
+        "concentracion"
+      ],
+      [
+        61,
+        "vapor"
+      ],
+      [
+        80,
+        "aliento_helado"
+      ],
+      [
+        100,
+        "hidrochorro"
+      ]
+    ],
+    "sprite": {
+      "c1": "#e2e8f0",
+      "c2": "#ffffff",
+      "rx": 28,
+      "ry": 24,
+      "body": "ghost",
+      "ears": "none",
+      "tail": "curl",
+      "eyes": "sleepy",
+      "mark": "spots"
+    },
+    "subBoss": true
+  },
+  "truenix": {
+    "name": "Truenix",
+    "house": "luz",
+    "base": {
+      "hp": 41,
+      "mp": 27,
+      "atk": 39,
+      "matk": 34,
+      "def": 24,
+      "mdef": 24,
+      "spd": 53
+    },
+    "exp": 115,
+    "drops": [
+      [
+        "polvo_brillante",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "botas_viento",
+        0.04
+      ]
+    ],
+    "passives": [
+      "pies_ligeros",
+      "arranque",
+      "adrenalina"
+    ],
+    "desc": "Ave del trueno. Su graznido suena justo después del relámpago.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "destello"
+      ],
+      [
+        14,
+        "curacion"
+      ],
+      [
+        26,
+        "agilidad"
+      ],
+      [
+        39,
+        "rayo_luz"
+      ],
+      [
+        51,
+        "mordisco"
+      ],
+      [
+        63,
+        "embestida"
+      ],
+      [
+        76,
+        "juicio"
+      ],
+      [
+        88,
+        "supernova"
+      ],
+      [
+        100,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#fde047",
+      "c2": "#1e293b",
+      "rx": 24,
+      "ry": 22,
+      "body": "egg",
+      "ears": "crest",
+      "tail": "spike",
+      "eyes": "sharp",
+      "wings": true,
+      "extra": [
+        "beak"
+      ],
+      "mark": "stripes"
+    },
+    "subBoss": true
+  },
+  "florastral": {
+    "name": "Florastral",
+    "house": "tierra",
+    "base": {
+      "hp": 45,
+      "mp": 43,
+      "atk": 18,
+      "matk": 58,
+      "def": 25,
+      "mdef": 38,
+      "spd": 25
+    },
+    "exp": 118,
+    "drops": [
+      [
+        "piedra_runica",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "pluma_huracan",
+        0.04
+      ]
+    ],
+    "passives": [
+      "mente_arcana",
+      "foco_arcano",
+      "pozo_mana"
+    ],
+    "desc": "Una flor que sólo crece donde las nubes tocan la montaña. Huele a estrellas.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "lodo"
+      ],
+      [
+        22,
+        "muralla"
+      ],
+      [
+        41,
+        "concentracion"
+      ],
+      [
+        61,
+        "raiz_drenante"
+      ],
+      [
+        80,
+        "golpe_roca"
+      ],
+      [
+        100,
+        "terremoto"
+      ]
+    ],
+    "sprite": {
+      "c1": "#86efac",
+      "c2": "#f0fdf4",
+      "rx": 24,
+      "ry": 26,
+      "body": "egg",
+      "ears": "leaf",
+      "tail": "leaf",
+      "eyes": "big",
+      "mark": "star",
+      "extra": [
+        "crown"
+      ]
+    },
+    "subBoss": true
+  },
+  "draquin": {
+    "name": "Draquín",
+    "house": "fuego",
+    "base": {
+      "hp": 50,
+      "mp": 23,
+      "atk": 57,
+      "matk": 21,
+      "def": 37,
+      "mdef": 29,
+      "spd": 44
+    },
+    "exp": 121,
+    "drops": [
+      [
+        "brasa",
+        0.5
+      ],
+      [
+        "tonico_exp",
+        0.08
+      ],
+      [
+        "botas_viento",
+        0.04
+      ]
+    ],
+    "passives": [
+      "furia",
+      "instinto",
+      "rompecorazas"
+    ],
+    "desc": "Cría de dragón que ya se cree el rey de la cumbre. Escupe chispas al hablar.",
+    "learn": [
+      [
+        1,
+        "placaje"
+      ],
+      [
+        1,
+        "chispa"
+      ],
+      [
+        16,
+        "rugido"
+      ],
+      [
+        30,
+        "colmillo_ardiente"
+      ],
+      [
+        44,
+        "mordisco"
+      ],
+      [
+        58,
+        "embestida"
+      ],
+      [
+        72,
+        "puno_igneo"
+      ],
+      [
+        86,
+        "mordisco_brasa"
+      ],
+      [
+        100,
+        "golpe_feroz"
+      ]
+    ],
+    "sprite": {
+      "c1": "#b91c1c",
+      "c2": "#fecaca",
+      "rx": 28,
+      "ry": 24,
+      "arch": "dino",
+      "ears": "horns",
+      "tail": "flame",
+      "eyes": "sharp",
+      "wings": true,
+      "extra": [
+        "fangs"
+      ],
+      "mark": "stripes"
+    },
+    "subBoss": true
   }
 }

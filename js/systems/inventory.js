@@ -70,6 +70,14 @@
         if (inBattle) return t('bag.notInBattle');
         if (it.use.perm) return DK.daskai.tonicsUsed(d) >= DK.config.tonic.cap ? t('bag.tonicCap', { n: DK.config.tonic.cap }) : null;
         if (it.use.resetPerm) return DK.daskai.tonicsUsed(d) ? null : t('bag.noTonics');
+        // v5.53: esencias de casa, cristal de pureza y mentas
+        if (it.use.house || it.use.pureHouse) {
+          const lock = DK.daskai.houseLock(d); if (lock) return t('houseItem.lock.' + lock);
+          if (it.use.house && DK.daskai.houses(d).includes(it.use.house)) return t('houseItem.has', { house: DK.tr('houses', D.houses[it.use.house]) });
+          if (it.use.pureHouse && !DK.daskai.isDual(d)) return t('houseItem.single');
+          return null;
+        }
+        if (it.use.nature) return d.temp ? t('houseItem.lock.temp') : null;
         if (it.use.variant) return d.variant ? t('variant.already') : !DK.variants.isFinal(d) ? t('variant.notFinal') : null;
         if (d.level >= DK.config.maxLevel) return t('bag.maxLevel');
         return null;
@@ -103,11 +111,31 @@
     },
 
     /** Usar fuera de combate. Devuelve {ok, msg}. */
-    use(itemId, d) {
+    use(itemId, d, o = {}) {
       const why = this.cannotUse(itemId, d);
       if (why) return { ok: false, msg: why };
       this.remove(itemId);
       const u = D.items[itemId].use || {};
+      // v5.53: casas y naturaleza (o = { slot: 0|1, nature })
+      if (u.house || u.pureHouse || u.nature) {
+        const before = { hs: DK.daskai.houses(d), nat: d.nature };
+        let err = null;
+        if (u.house) err = DK.daskai.giveHouse(d, u.house, o.slot);
+        else if (u.pureHouse) err = DK.daskai.pureHouse(d);
+        else {
+          const pool = Object.keys(D.natures).filter((n) => n !== d.nature);
+          const n = u.nature === 'pick' ? o.nature : DK.util.pick(pool);
+          if (!pool.includes(n)) err = 'nature'; else DK.daskai.setNature(d, n);
+        }
+        if (err) { this.add(itemId); return { ok: false, msg: t('houseItem.err') }; }
+        DK.store.state.stats.itemsUsed++;
+        DK.emit('item:used', { id: itemId });
+        DK.store.save();
+        const hs = (l) => l.map((x) => DK.tr('houses', D.houses[x])).join(' · ');
+        const msg = u.nature ? t('houseItem.natureDone', { name: DK.daskai.name(d), nat: DK.tr('natures', D.natures[d.nature]) })
+          : t('houseItem.done', { name: DK.daskai.name(d), from: hs(before.hs), to: hs(DK.daskai.houses(d)) });
+        return { ok: true, msg, d, houses: !u.nature };
+      }
       if (u.variant) {
         // Forma alternativa (DK.variants): más fuerte y con otro aspecto, para siempre
         d.variant = u.variant; DK.daskai.touch();

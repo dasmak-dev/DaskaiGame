@@ -205,6 +205,9 @@
     if (u.levels) eff.push(t('item.levels', { n: u.levels }));
     if (u.perm) eff.push(t('item.perm', { stat: DK.tr('stats', D.stats[u.perm]), n: DK.config.tonic.per[u.perm] }));
     if (u.resetPerm) eff.push(t('item.resetPerm'));
+    if (u.house) eff.push(t('item.house', { house: DK.tr('houses', D.houses[u.house]) })); // v5.53
+    if (u.pureHouse) eff.push(t('item.pureHouse'));
+    if (u.nature) eff.push(t(u.nature === 'pick' ? 'item.naturePick' : 'item.natureRandom'));
     return eff.join(' · ');
   };
 

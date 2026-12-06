@@ -60,6 +60,7 @@
       if (x.lk) d.look = x.lk;
       d.shiny = !!x.sh;
       if (x.h2 && D.houses[x.h2]) d.house2 = x.h2;
+      if (x.h1 && D.houses[x.h1]) d.house1 = x.h1; // v5.53
       if (x.fs) { d.forms = x.fs | 0; d.form = Math.max(0, Math.min(d.forms - 1, x.f | 0)); }
       if (x.v) d.variant = x.v;
       if (x.n) d.nickname = String(x.n).slice(0, 24);

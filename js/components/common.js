@@ -30,11 +30,13 @@
   V.housesBadge = (d, { known = true } = {}) => {
     if (!d) return null;
     const hs = DK.daskai.houses(d);
-    if (hs.length < 2 || !known) return V.houseBadge(hs[0], { known });
+    // v5.53: casas cambiadas con esencias → destello y aviso en el tip
+    const alt = (el) => { if (known && DK.daskai.alteredHouses && DK.daskai.alteredHouses(d)) { el.classList.add('altered'); el.append(h('span', { class: 'hb-alt' }, DK.icon('sparkle', 11))); el.dataset.tip = (el.dataset.tip || '') + '\n' + t('tips.alteredHouse'); } return el; };
+    if (hs.length < 2 || !known) return alt(V.houseBadge(hs[0], { known }));
     const [a, b] = hs.map((x) => D.houses[x]);
     const tip = hs.map((x) => `${DK.tr('houses', D.houses[x])}: ${t('tips.house', { strong: DK.tr('houses', D.houses[D.houses[x].strongVs]), weak: DK.tr('houses', V.weakAgainst(x)) })}`).join('\n') + '\n' + t('tips.dualHouse');
-    return h('span', { class: 'badge house dual', style: { '--c': D.houseColor(hs[0]), '--c2': D.houseColor(hs[1]) }, tip },
-      DK.icon(a.icon, 13), DK.icon(b.icon, 13), `${DK.tr('houses', a)} · ${DK.tr('houses', b)}`);
+    return alt(h('span', { class: 'badge house dual', style: { '--c': D.houseColor(hs[0]), '--c2': D.houseColor(hs[1]) }, tip },
+      DK.icon(a.icon, 13), DK.icon(b.icon, 13), `${DK.tr('houses', a)} · ${DK.tr('houses', b)}`));
   };
 
   /** Insignia del RASGO de un daskai (D.roles). Sin rasgo no se muestra (null) salvo con { neutral: true }. */

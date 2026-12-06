@@ -189,14 +189,47 @@
       out.push(h('span', { class: 'small' }, DK.icon(D.stats[k].icon, 12), ' ', DK.tr('stats', D.stats[k]), ': ', s[k], ' → ', h('b', { class: 'good-text' }, s[k] + n), h('span', { class: 'muted' }, ` · ${t('inv.tonicLeft', { n: DK.config.tonic.cap - DK.daskai.tonicsUsed(d) })}`)));
     }
     if (u.resetPerm) out.push(h('span', { class: 'small' }, t('inv.resetPreview', { n: DK.daskai.tonicsUsed(d) })));
+    if (u.house || u.pureHouse) {
+      const hs = DK.daskai.houses(d), badge = (x) => h('span', { class: 'hi-badge', style: { '--c': D.houseColor(x) } }, DK.icon(D.houses[x].icon, 11), DK.tr('houses', D.houses[x]));
+      const after = u.pureHouse ? hs.slice(0, 1) : hs.length === 1 ? hs.concat(u.house) : null;
+      out.push(h('span', { class: 'small hi-prev' }, hs.map(badge), ' → ', after ? after.map(badge) : h('em', { class: 'muted' }, t('houseItem.youPick'))));
+    }
+    if (u.nature) out.push(h('span', { class: 'small' }, DK.icon('leaf', 12), ' ', DK.tr('natures', D.natures[d.nature]), ' → ', h('em', { class: 'muted' }, t(u.nature === 'pick' ? 'houseItem.youPick' : 'houseItem.random'))));
     return out.length ? h('div', { class: 'up-list' }, out) : h('span', { class: 'small muted' }, V.useText(it));
   }
 
   /** Usa o equipa un objeto sobre un daskai. */
-  function applyItemTo(itemId, d, refresh) {
+  /** v5.53: elegir qué casa cambia (con dos casas) o qué naturaleza pone. Devuelve las opciones o null si cancela. */
+  async function askItemOptions(it, d) {
+    const u = it.use || {};
+    if (u.house && DK.daskai.isDual(d)) {
+      const hs = DK.daskai.houses(d), nw = D.houses[u.house];
+      const slot = await DK.ui.modal({ title: t('houseItem.pickTitle'), icon: nw.icon, closeX: true,
+        content: (close) => h('div', { class: 'hi-pick' }, h('p', { class: 'muted small' }, t('houseItem.pickText', { name: DK.daskai.name(d), house: DK.tr('houses', nw) })),
+          h('div', { class: 'hi-opts' }, hs.map((x, i) => h('button', { class: 'hi-opt', type: 'button', style: { '--c': D.houseColor(x) }, onClick: () => close(i) },
+            h('span', { class: 'hi-from' }, DK.icon(D.houses[x].icon, 18), DK.tr('houses', D.houses[x])), DK.icon('next', 14),
+            h('span', { class: 'hi-to', style: { '--c': nw.color } }, DK.icon(nw.icon, 18), DK.tr('houses', nw)),
+            h('small', { class: 'muted' }, t(i ? 'houseItem.second' : 'houseItem.main')))))) }).promise;
+      return slot == null ? null : { slot };
+    }
+    if (u.nature === 'pick') {
+      const nature = await DK.ui.modal({ title: t('houseItem.natTitle'), icon: 'leaf', closeX: true,
+        content: (close) => h('div', { class: 'hi-nats' }, Object.values(D.natures).filter((n) => n.id !== d.nature).map((n) => h('button', { class: 'hi-nat', type: 'button', onClick: () => close(n.id) },
+          h('b', null, DK.tr('natures', n)),
+          h('span', { class: 'hi-nat-fx' }, n.boost.map((k) => h('span', { class: 'good-text' }, '▲ ', DK.tr('stats', D.stats[k]))), n.lower.map((k) => h('span', { class: 'bad-text' }, '▼ ', DK.tr('stats', D.stats[k]))),
+            !n.boost.length && !n.lower.length ? h('span', { class: 'muted' }, t('houseItem.neutral')) : null)))) }).promise;
+      return nature ? { nature } : null;
+    }
+    return {};
+  }
+
+  DK.views.askItemOptions = askItemOptions; // también lo usa la ficha del daskai
+
+  async function applyItemTo(itemId, d, refresh) {
     const it = D.items[itemId];
     if (it.category === 'batalla' || it.category === 'mejora') {
-      const r = DK.bag.use(itemId, d);
+      const opt = await askItemOptions(it, d); if (!opt) return;
+      const r = DK.bag.use(itemId, d, opt);
       DK.audio.sfx(!r.ok ? 'error' : r.levelInfo ? 'levelup' : 'heal');
       toast(r.msg, { icon: r.levelInfo ? 'star' : 'flask', kind: r.ok ? 'good' : 'bad' });
       if (r.levelInfo) { refresh(); V.afterLevel(d, r.levelInfo).then(refresh); return; }

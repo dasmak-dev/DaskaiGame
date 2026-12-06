@@ -472,7 +472,7 @@
   V.compare = (a, b) => modal({
     title: t('compare.title'), icon: 'scale', size: 'wide',
     content: h('div', { class: 'compare-grid' }, [a, b].map((d, i) => h('div', { class: 'card compare-col' },
-      h('div', { class: 'row gap-s' }, V.dSprite(d, { size: 72 }), h('div', null, h('h3', null, DK.daskai.name(d)), h('div', { class: 'row gap-s wrap' }, V.level(d.level), V.houseBadge(DK.daskai.species(d).house), V.shinyTag(d)))),
+      h('div', { class: 'row gap-s' }, V.dSprite(d, { size: 72 }), h('div', null, h('h3', null, DK.daskai.name(d)), h('div', { class: 'row gap-s wrap' }, V.level(d.level), V.houseBadge(DK.daskai.house(d)), V.shinyTag(d)))),
       h('div', { class: 'info-grid' }, V.natureInfo(d), V.passiveInfo(d)),
       V.statTable(d, { compare: i === 0 ? b : a }),
       h('h4', null, DK.icon('swords', 16), ' ', t('detail.moves')),

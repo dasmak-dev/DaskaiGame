@@ -117,9 +117,9 @@
   }
 
   /** Ataques que la especie conoce hasta cierto nivel (en orden). */
-  function movesUpTo(speciesId, level, house2) {
+  function movesUpTo(speciesId, level, house2, house1) {
     const out = [];
-    for (const [lv, m] of learnList(speciesId, house2)) if (lv <= level && !out.includes(m)) out.push(m);
+    for (const [lv, m] of learnList(speciesId, house2, house1)) if (lv <= level && !out.includes(m)) out.push(m);
     return out;
   }
 
@@ -144,10 +144,12 @@
     return h2Cache[house];
   }
   /** Lista de aprendizaje completa (especie + segunda casa), ordenada por nivel. */
-  function learnList(speciesId, house2) {
-    const base = D.species[speciesId].learn;
-    if (!house2 || house2 === D.species[speciesId].house) return base;
-    return base.concat(house2Learn(house2)).sort((a, b) => a[0] - b[0]);
+  function learnList(speciesId, house2, house1) {
+    const base = D.species[speciesId].learn, own = D.species[speciesId].house;
+    // v5.53: con una esencia la casa principal puede no ser la de la especie: aprende también los de esa casa
+    const extra = [house1, house2].filter((x, i, a) => x && x !== own && a.indexOf(x) === i);
+    if (!extra.length) return base;
+    return base.concat(...extra.map(house2Learn)).sort((a, b) => a[0] - b[0]);
   }
   /** Pasivas típicas de una casa (las de sus especies). */
   const passivesOfHouse = (house) => [...new Set(Object.values(D.species).filter((sp) => sp.house === house).flatMap((sp) => sp.passives || []))].filter((id) => D.passives[id]);
@@ -625,7 +627,7 @@
 
     /** Aprende los ataques de la especie para un nivel concreto. */
     learnAt(d, level, res) {
-      for (const [lv, m] of learnList(d.species, d.house2)) {
+      for (const [lv, m] of learnList(d.species, d.house2, d.house1)) {
         if (lv !== level || d.learned.includes(m)) continue;
         d.learned.push(m);
         if (d.moves.length < DK.config.maxMoves) { d.moves.push(m); res && res.learned.push(m); } else res && res.pending.push(m);
@@ -671,7 +673,7 @@
       d.cur.mp = Math.round(s.mp * ratioMp);
       const res = { from, to: d.species, extra: !!next.extra, learned: [], pending: [], before, after: s, bonus };
       // ataques que la nueva forma ya debería conocer
-      for (const [lv] of learnList(d.species, d.house2)) if (lv <= d.level) api.learnAt(d, lv, res);
+      for (const [lv] of learnList(d.species, d.house2, d.house1)) if (lv <= d.level) api.learnAt(d, lv, res);
       DK.store.state.stats.evolutions++;
       DK.emit('evolved', { d, from, to: d.species });
       DK.store.save();
@@ -690,19 +692,86 @@
     removeMove(d, index) { if (d.moves.length > 1) d.moves.splice(index, 1); },
 
     /** Próximos ataques que aprenderá: [[nivel, ataque]] */
-    upcoming(d) { return learnList(d.species, d.house2).filter(([lv]) => lv > d.level); },
+    upcoming(d) { return learnList(d.species, d.house2, d.house1).filter(([lv]) => lv > d.level); },
+    /** v5.53: casa principal (la de la especie, o la que le dio una esencia: d.house1). */
+    house(d) { return d && d.house1 && D.houses[d.house1] ? d.house1 : D.species[d.species].house; },
     /** v4.71: casas del daskai (1 o 2): [principal, segunda]. */
-    houses(d) { const h1 = D.species[d.species].house; return d.house2 && d.house2 !== h1 ? [h1, d.house2] : [h1]; },
+    houses(d) { const h1 = api.house(d); return d.house2 && d.house2 !== h1 ? [h1, d.house2] : [h1]; },
     /** ¿Es de doble casa? */
-    isDual(d) { return !!(d && d.house2 && d.house2 !== D.species[d.species].house); },
+    isDual(d) { return !!(d && d.house2 && d.house2 !== api.house(d)); },
+    /** v5.53: ¿le han cambiado las casas con esencias? */
+    alteredHouses(d) { return !!(d && (d.houseAlt || (d.house1 && d.house1 !== D.species[d.species].house))); },
     /** Lista de aprendizaje completa (especie + segunda casa). */
-    learnset(d) { return learnList(d.species, d.house2); },
+    learnset(d) { return learnList(d.species, d.house2, d.house1); },
+
+    /* ---------- v5.53: esencias de casa y mentas de naturaleza ---------- */
+    /** Motivo por el que no se le pueden cambiar las casas (o null): sólo forma final y nunca legendarios. */
+    houseLock(d) {
+      if (!d || d.temp || d.wild || d.boss) return 'temp';
+      if (d.legendary) return 'legendary';
+      if (D.species[d.species].evolve) return 'notFinal';
+      return null;
+    },
+    /**
+     * Le da una casa con una esencia. Con una sola casa se añade como segunda;
+     * con dos, `slot` (0 = principal, 1 = segunda) dice cuál se sustituye.
+     * @returns {string|null} error ('lock:…', 'has', 'slot') o null si se aplicó
+     */
+    giveHouse(d, house, slot) {
+      const lock = api.houseLock(d); if (lock) return 'lock:' + lock;
+      if (!D.houses[house]) return 'house';
+      const hs = api.houses(d);
+      if (hs.includes(house)) return 'has';
+      if (hs.length === 1) d.house2 = house;
+      else if (slot === 0) d.house1 = house;
+      else if (slot === 1) d.house2 = house;
+      else return 'slot';
+      if (d.house1 === D.species[d.species].house) delete d.house1;
+      d.houseAlt = 1; api.syncHouseMoves(d); api.touch();
+      DK.emit('houses:changed', { d });
+      return null;
+    },
+    /** Le quita la segunda casa (cristal de pureza). */
+    pureHouse(d) {
+      const lock = api.houseLock(d); if (lock) return 'lock:' + lock;
+      if (!api.isDual(d)) return 'single';
+      delete d.house2; d.houseAlt = 1;
+      // los ataques ya aprendidos se quedan; sólo cambia lo que aprenderá
+      api.touch(); DK.emit('houses:changed', { d });
+      return null;
+    },
+    /** Aprende al momento los ataques de sus casas nuevas que ya le tocarían por nivel. */
+    syncHouseMoves(d) {
+      const res = { learned: [], pending: [] };
+      for (const [lv] of learnList(d.species, d.house2, d.house1)) if (lv <= d.level) api.learnAt(d, lv, res);
+      return res;
+    },
+    /**
+     * Cambia la naturaleza y rehace lo que ha crecido por ella (lo esperado para su nivel), para que se note ya.
+     * @returns {boolean}
+     */
+    setNature(d, natureId) {
+      if (!d || !D.natures[natureId] || d.nature === natureId) return false;
+      const G = DK.config.growth, n = Math.max(0, (d.level || 1) - 1), avg = (r) => (r[0] + r[1]) / 2;
+      d.natureGrowth = d.natureGrowth || zeroStats();
+      KEYS().forEach((k) => {
+        const eff = D.natureEffect(natureId, k);
+        const next = Math.round(eff > 0 ? avg(G.natureBonus) * n : eff < 0 ? -avg(G.naturePenalty) * n * 0.8 : 0);
+        const old = d.natureGrowth[k] || 0;
+        // nunca deja el crecimiento por debajo de lo que dio la evolución
+        const floor = (d.evoBonus && d.evoBonus[k]) || 0, g = d.growth[k] - old + next;
+        d.growth[k] = Math.max(floor, g); d.natureGrowth[k] = d.growth[k] - (g - next);
+      });
+      d.nature = natureId;
+      api.touch(); DK.emit('nature:changed', { d });
+      return true;
+    },
     house2Learn, otherHouse,
 
     /** Recompensa por liberar un daskai: piezas según su casa + monedas. */
     releaseReward(d) {
       const byHouse = { luz: 'polvo_brillante', oscuridad: 'esencia_sombria', agua: 'gota', fuego: 'brasa', tierra: 'piedra_runica' };
-      const piece = byHouse[D.species[d.species].house];
+      const piece = byHouse[api.house(d)];
       return { coins: 20 + d.level * 6, items: { [piece]: 1 + Math.floor(d.level / 15), pelaje: 1 } };
     },
     movesUpTo,

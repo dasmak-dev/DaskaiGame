@@ -69,7 +69,7 @@
     const th = THEMES[id] || THEMES.night;
     if (!th.house) return th;
     const lead = DK.party.leader() || DK.party.all()[0];
-    const c = lead ? D.houseColor(DK.daskai.species(lead).house) : '#6d5dfc';
+    const c = lead ? D.houseColor(DK.daskai.house(lead)) : '#6d5dfc';
     return { bg: ['#0b0d1a', mix(c, '#0b0d1a', 0.45)], glow: hexA(c, 0.45), accent: [mix(c, '#ffffff', 0.55), '#ffffff'] };
   }
   const rgb = (hx) => { const n = parseInt(String(hx).replace('#', '').slice(0, 6), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
@@ -215,7 +215,7 @@
         DK.looks.paint(ctx, await DK.looks.image(d.species, DK.looks.of(d), { shiny: !!d.shiny }), LX + 14, boxY + 44, 120, 120, { foot: true });
         ctx.fillStyle = TXT; ctx.font = `800 24px ${FONT}`; ctx.fillText(fit(ctx, DK.daskai.name(d), LW - 150), LX + 140, boxY + 92);
         ctx.fillStyle = SUB; ctx.font = `600 17px ${FONT}`; ctx.fillText(`${t('common.lvl')} ${d.level}`, LX + 140, boxY + 120);
-        const hs = D.houses[DK.daskai.species(d).house];
+        const hs = D.houses[DK.daskai.house(d)];
         if (hs) { ctx.fillStyle = hs.color; roundRect(ctx, LX + 140, boxY + 134, 12, 12, 3); ctx.fill(); ctx.fillStyle = SUB; ctx.font = `600 15px ${FONT}`; ctx.fillText(DK.tr('houses', hs), LX + 158, boxY + 145); }
       }
     }

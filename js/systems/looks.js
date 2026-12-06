@@ -1023,7 +1023,7 @@
   const accSlot = (id) => { const A = DK.data && DK.data.accessories; return A && A[id] ? A[id].slot : null; };
   /** Altura extra que necesita cada accesorio por encima de la cabeza (para que no se corte el dibujo). */
   const ACC_TOP = { santa: 14, reindeer: 12, crown: 8, halo: 8, thorns: 8, tophat: 16, wizard: 18, beanie: 8, headphones: 6, hood: 8, bonehelm: 8, candles: 16, laurel: 4,
-    witchhat: 20, strawhat: 6, pumpkin: 12, bunnyears: 20, icecrown: 10, heartcrown: 8, chick: 14, eggshell: 8, earmuffs: 4, viking: 12, chef: 14, bobbers: 12, heartballoon: 22 };
+    guardhelm: 18, witchhat: 20, strawhat: 6, pumpkin: 12, bunnyears: 20, icecrown: 10, heartcrown: 8, chick: 14, eggshell: 8, earmuffs: 4, viking: 12, chef: 14, bobbers: 12, heartballoon: 22 };
   /** Accesorios que se ven: el de nacimiento (en la forma final o si es de un festival) y los puestos, ordenados por hueco. */
   function shownAcc(ind, isFinal) {
     const list = [];
@@ -1052,7 +1052,7 @@
     const edges = (y) => { const pts = P.pts; if (!pts) return [cx - W * 0.95, cx + W * 0.95]; let lo = Infinity, hi = -Infinity;
       for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) { const x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); lo = Math.min(lo, x); hi = Math.max(hi, x); } }
       return lo === Infinity ? [cx - W * 0.95, cx + W * 0.95] : [lo, hi]; };
-    const scaled = ['crown', 'halo', 'tophat', 'wizard', 'beanie', 'goggles', 'cap', 'pirate', 'propeller', 'candles', 'viking', 'chef', 'bobbers', 'santa', 'reindeer', 'icecrown', 'heartcrown', 'bunnyears', 'eggshell', 'chick', 'strawhat', 'pumpkin', 'witchhat'];
+    const scaled = ['guardhelm', 'crown', 'halo', 'tophat', 'wizard', 'beanie', 'goggles', 'cap', 'pirate', 'propeller', 'candles', 'viking', 'chef', 'bobbers', 'santa', 'reindeer', 'icecrown', 'heartcrown', 'bunnyears', 'eggshell', 'chick', 'strawhat', 'pumpkin', 'witchhat'];
     if (scaled.includes(ind.final)) { const raw = finalRaw(ind, P, layer, hx, hy, edges); return raw ? sc(raw, hx, ind.final === 'halo' ? hy - 12 : top(hx) + 3) : ''; }
     return finalRaw(ind, P, layer, hx, hy, edges);
   }
@@ -1157,6 +1157,18 @@
         const x = cx + W * 0.42, y = top(x) + 3, pc = hue(skin, 140), zz = clamp(W / 18, 1, 1.7);
         return `<g transform="translate(${f(x)} ${f(y)}) scale(${f(zz)}) translate(${f(-x)} ${f(-y)})">` + [0, 1, 2, 3, 4].map((j) => { const a = (j / 5) * Math.PI * 2 - 0.3; return `<ellipse cx="${f(x + Math.cos(a) * 3.4)}" cy="${f(y + Math.sin(a) * 3.4)}" rx="3" ry="2.2" transform="rotate(${f(a * 57.3)} ${f(x + Math.cos(a) * 3.4)} ${f(y + Math.sin(a) * 3.4)})" fill="${shade(pc, 0.35)}" ${STROKE(dk, 0.8)}/>`; }).join('') + `<circle cx="${f(x)}" cy="${f(y)}" r="2" fill="#facc15" ${STROKE(dk, 0.7)}/><path d="M ${f(x + 2)} ${f(y + 4)} q 4 2 6 0" fill="#4d7c0f" stroke="${dk}" stroke-width=".8"/></g>`; }
       // v5.48: casco vikingo, gorro de cocinero y diadema de antenas con bolitas
+      // v5.56: yelmo de los guardianes (logro de las mini zonas)
+      case 'guardhelm': { if (layer !== 'front') return ''; const y = top(hx) + 5;
+        const plume = `<path d="M ${f(hx - 1)} ${f(y - 15)} Q ${f(hx + 8)} ${f(y - 30)} ${f(hx + 20)} ${f(y - 20)} Q ${f(hx + 12)} ${f(y - 21)} ${f(hx + 6)} ${f(y - 14)} Z" fill="#dc2626" ${STROKE('#7f1d1d', 1.1)}/><path d="M ${f(hx + 2)} ${f(y - 18)} Q ${f(hx + 9)} ${f(y - 25)} ${f(hx + 16)} ${f(y - 21)}" fill="none" stroke="#fca5a5" stroke-width="1" opacity=".8"/>`;
+        return plume + `<path d="M ${f(hx - 12)} ${f(y + 1)} Q ${f(hx - 13)} ${f(y - 16)} ${f(hx)} ${f(y - 16)} Q ${f(hx + 13)} ${f(y - 16)} ${f(hx + 12)} ${f(y + 1)} Z" fill="#94a3b8" ${STROKE('#1e293b', 1.3)}/>` +
+          `<rect x="${f(hx - 13)}" y="${f(y - 3)}" width="26" height="4.6" rx="1.6" fill="#eab308" ${STROKE('#713f12', 1.1)}/><path d="M ${f(hx)} ${f(y - 2)} v 9" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"/>` +
+          `<circle cx="${f(hx)}" cy="${f(y - 9)}" r="2.6" fill="#38bdf8" ${STROKE('#0c4a6e', 1)}/><path d="M ${f(hx - 8)} ${f(y - 11)} q 3 -3 7 -3.2" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/>`; }
+      // v5.56: medalla de los guardianes (logro de las mini zonas)
+      case 'guardmedal': { if (layer !== 'front') return '';
+        const y = Math.min(Math.max(cy - H * 0.04, P.my + 5), cy + H * 0.12), [l, r] = edges(y), mx = (l + r) / 2 - W * 0.1;
+        return `<path d="M ${f(l + 2)} ${f(y - 1.5)} Q ${f((l + r) / 2)} ${f(y + 6)} ${f(r - 2)} ${f(y - 1.5)}" fill="none" stroke="#1d4ed8" stroke-width="3.2"/><path d="M ${f(l + 2)} ${f(y - 1.5)} Q ${f((l + r) / 2)} ${f(y + 6)} ${f(r - 2)} ${f(y - 1.5)}" fill="none" stroke="#dc2626" stroke-width="1.2"/>` +
+          `<path d="M ${f(mx - 3.5)} ${f(y + 3)} L ${f(mx - 4.5)} ${f(y + 9)} L ${f(mx)} ${f(y + 7)} L ${f(mx + 4.5)} ${f(y + 9)} L ${f(mx + 3.5)} ${f(y + 3)} Z" fill="#2563eb" ${STROKE('#1e3a8a', .9)}/>` +
+          `<circle cx="${f(mx)}" cy="${f(y + 12)}" r="5" fill="#facc15" ${STROKE('#713f12', 1.2)}/><path d="M ${f(mx)} ${f(y + 8.8)} l 1 2.2 2.4 .2 -1.8 1.6 .6 2.4 -2.2 -1.3 -2.2 1.3 .6 -2.4 -1.8 -1.6 2.4 -.2 Z" fill="#fef9c3"/>`; }
       case 'viking': { const y = top(hx) + 5;
         const horn = (d) => `<path d="M ${f(hx + d * 10)} ${f(y - 6)} Q ${f(hx + d * 18)} ${f(y - 8)} ${f(hx + d * 19)} ${f(y - 20)} Q ${f(hx + d * 14)} ${f(y - 13)} ${f(hx + d * 8)} ${f(y - 10)} Z" fill="#f5f0e6" ${STROKE('#57534e', 1.2)}/>`;
         return horn(-1) + horn(1) + `<path d="M ${f(hx - 12)} ${f(y)} Q ${f(hx - 12)} ${f(y - 15)} ${f(hx)} ${f(y - 15)} Q ${f(hx + 12)} ${f(y - 15)} ${f(hx + 12)} ${f(y)} Z" fill="#a8a29e" ${STROKE('#292524', 1.3)}/><path d="M ${f(hx)} ${f(y - 15)} V ${f(y)}" stroke="#78716c" stroke-width="2.4"/><rect x="${f(hx - 13)}" y="${f(y - 3)}" width="26" height="4.4" rx="1.6" fill="#78716c" ${STROKE('#292524', 1.1)}/>` +
@@ -1334,7 +1346,7 @@
   };
   const UPGRADE = { horns: ['bighorns', 'demonhorns'], unihorn: ['unihorn'], antennae: ['antlers', 'thirdEye'], crest: ['flamecrown', 'halo'], gem: ['thirdEye', 'halo'], curls: ['curls', 'bighorns'] };
   const HORNY = new Set(['horns', 'bighorns', 'demonhorns', 'curls', 'unihorn', 'antlers', 'hornCrown']);
-  const HAT = new Set(['crown', 'halo', 'thorns', 'tophat', 'wizard', 'beanie', 'headphones', 'hood', 'bonehelm', 'candles', 'laurel']);
+  const HAT = new Set(['guardhelm', 'crown', 'halo', 'thorns', 'tophat', 'wizard', 'beanie', 'headphones', 'hood', 'bonehelm', 'candles', 'laurel']);
   function regalia(ind) {
     if (ind._reg) return ind._reg;
     const R = rng(((ind.seed >>> 0) ^ 0x7e9a11c3) >>> 0), B = REG_BIAS[ind.house] || {}, B2 = REG_BIAS[ind.house2] || {};
@@ -1790,7 +1802,9 @@
     if (d.look.acc && d.look.acc.length) out.acc = d.look.acc.slice(0, 4); // v5.50: accesorios puestos
     if (d.look.nn) out.nn = 1; // v5.50: le quitaron el de nacimiento
     if (d.look.ah && Object.keys(d.look.ah).length) out.ah = d.look.ah; // v5.52: colores de los accesorios
-    return d.house2 ? Object.assign({}, out, { h2: d.house2 }) : out;
+    // v5.53: con esencias, la casa que se pinta de segunda es la que no es de su especie
+    const sh = D.species[d.species] && D.species[d.species].house, h2 = DK.daskai && DK.daskai.houses ? DK.daskai.houses(d).find((x) => x !== sh) : d.house2;
+    return h2 ? Object.assign({}, out, { h2 }) : out;
   }
   /**
    * v5.50: accesorio de nacimiento de un daskai: { id, slot, visible, fest } o null.

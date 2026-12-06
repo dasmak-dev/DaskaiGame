@@ -291,7 +291,8 @@
      * (sin prohibirlo) repetir la zona anterior.
      */
     pickZone(depth = 1, avoid = null, rnd = Math.random, base = null) {
-      const list = DK.world.unlockedZones().filter((z) => !DK.averno.isZone(z.id)); // v5.31: el Averno no sale al azar
+      // v5.31: el Averno no sale al azar · v5.54: ni zonas con mini zonas sin superar (salvo la de salida, que sigue por su siguiente mini zona)
+      const list = DK.world.unlockedZones().filter((z) => !DK.averno.isZone(z.id) && (DK.world.subsDone(z.id) || z.id === base));
       if (!list.length) return Object.keys(D.zones)[0];
       // `base`: zona en la que empezó la expedición (el objetivo avanza desde ella)
       const b0 = Math.max(0, list.findIndex((z) => z.id === base));
@@ -392,20 +393,48 @@
      * Cambia dónde y de qué tipo será la próxima expedición (Batalla y Preparar).
      * Cambiar de zona o de tipo genera otro mapa (nueva semilla).
      */
-    setStart({ zone, kind } = {}) {
+    setStart({ zone, kind, sub } = {}) {
       const n = Object.assign({}, this.nextStart());
-      if (zone && DK.world.isUnlocked(zone)) n.zone = zone;
+      const old0 = st().nextExpedition;
+      if (zone && DK.world.isUnlocked(zone)) { if (zone !== n.zone) delete n.sub; n.zone = zone; }
+      // v5.54: mini zona (un número 0-4; 'all' = la zona entera, sólo si ya están todas superadas)
+      if (sub !== undefined) n.sub = sub === 'all' ? null : sub;
       if (kind && cfg().kinds[kind] && !(this.kinds().find((k) => k.id === kind) || {}).locked) n.kind = kind;
       // v5.31: el Averno tiene su propio tipo; al salir de él se vuelve a uno al azar
       if (DK.averno.isZone(n.zone)) n.kind = 'averno';
       else if (n.kind === 'averno') n.kind = this.pickKind();
-      const old = st().nextExpedition;
-      if (old && old.zone === n.zone && (old.kind || 'normal') === (n.kind || 'normal')) return old;
+      n.sub = this.subFor(n);
+      n.size = this.subSize(n);
+      const old = old0;
+      if (old && old.zone === n.zone && (old.kind || 'normal') === (n.kind || 'normal') && (old.sub ?? null) === (n.sub ?? null)) return old;
       n.seed = `${n.zone}-${Date.now()}`;
       if (!old || (old.kind || 'normal') !== (n.kind || 'normal')) n.size = this.pickSize(Math.random, n.kind);
       st().nextExpedition = n; DK.store.save();
       return n;
     },
+    /**
+     * v5.54: mini zona válida para una salida (o null = la zona entera). Los desafíos, festivales, Abismo y Averno no usan.
+     * Sin superar todas, sólo las superadas y la siguiente (por defecto, la siguiente).
+     */
+    subFor(n) {
+      if (!n || n.weekly || n.festival || n.kind === 'abismo' || n.kind === 'averno' || !DK.world.hasSubs(n.zone)) return null;
+      const done = DK.world.subsDone(n.zone), cleared = DK.world.subsCleared(n.zone);
+      if (n.sub == null) return done ? null : DK.world.nextSub(n.zone);
+      const i = Math.max(0, Math.min(D.SUBZONES - 1, n.sub | 0));
+      return i <= cleared ? i : DK.world.nextSub(n.zone);
+    },
+    /**
+     * v5.56: en las mini zonas I-IV el mapa es pequeño o mediano (un XL al azar pasa a mediano).
+     * Una runa de tamaño manda siempre (como en cualquier mapa); la V y «Toda» pueden ser XL.
+     */
+    subSize(n, size = n && n.size) {
+      if (!n || n.sub == null || n.sub >= D.SUBZONES - 1 || size !== 'xl') return size;
+      const r = DK.runes && DK.runes.selected ? DK.runes.selected() : {};
+      if (!this.active() && r.size) return size;
+      return 'medium';
+    },
+    /** v5.54: la zona del mapa actual tal y como se juega (con su mini zona). */
+    zoneNow() { const e = this.active(); return e ? DK.world.zoneData(e.zone, e.sub) : null; },
     /** Pisos totales de un tamaño (incluye la hoguera final y el jefe). */
     sizeFloors(size) { return (cfg().sizes[size] || cfg().sizes.small).rows + 2; },
     /** Emblemas que da cada jefe en un mapa de ese tamaño (pequeño 1, mediano 2, XL 3). */
@@ -418,7 +447,7 @@
     size() { const e = this.active(); return (e && (e.size || (e.map && e.map.size))) || 'small'; },
 
     /** v4.75: nivel del botín que no suelta un rival concreto (sucesos, cofres…): el medio de la zona. */
-    lootLevel() { const e = this.active(); if (!e) return 1; const z = D.zones[e.zone]; return Math.round((z.levels[0] + z.levels[1]) / 2) + this.levelBonus(); },
+    lootLevel() { const e = this.active(); if (!e) return 1; const z = this.zoneNow(); return Math.round((z.levels[0] + z.levels[1]) / 2) + this.levelBonus(); },
     /** Niveles extra de los rivales según la profundidad (sólo en expedición). */
     levelBonus(depth) {
       const e = this.active();
@@ -445,6 +474,8 @@
       if (!n.kind || !cfg().kinds[n.kind]) { n.kind = this.pickKind(); n.size = this.pickSize(Math.random, n.kind); DK.store.save(); }
       if (!n.size) { n.size = this.pickSize(); DK.store.save(); } // vistas previas guardadas antes de los tamaños
       if (n.mod === undefined) { n.mod = this.pickMod(); DK.store.save(); }
+      { const sb = this.subFor(n); if ((n.sub ?? null) !== sb) { n.sub = sb; DK.store.save(); } } // v5.54
+      { const sz = this.subSize(n); if (sz !== n.size) { n.size = sz; DK.store.save(); } } // v5.56
       // v5.0: con la Corrupción desbloqueada siempre se sale, como mínimo, con el nivel I (ya no hay «sin corrupción»)
       if (DK.corruption && !n.weekly && !n.festival && DK.corruption.max() > 0 && !(n.corruption > 0) && !DK.averno.isZone(n.zone)) { n.corruption = 1; DK.store.save(); }
       // v5.31: el Averno: su tipo y tamaño, sin corrupción ni pesadilla, y sólo runas de bonificación
@@ -462,7 +493,7 @@
     preview() {
       const n = this.nextStart();
       const map = generate(n.zone, n.seed, n.size, n.mod, n.kind, this.mapExtra(n.corruption, DK.runes.slots()));
-      return { zone: n.zone, size: n.size, mod: n.mod, kind: n.kind, map, cleared: [], pending: null, pos: null, step: 1, total: map.rows.length };
+      return { zone: n.zone, sub: n.sub, size: n.size, mod: n.mod, kind: n.kind, map, cleared: [], pending: null, pos: null, step: 1, total: map.rows.length };
     },
 
     /* ---------- Mochila ---------- */
@@ -511,7 +542,7 @@
       st().nextExpedition = null; // la próxima vista previa será otra
       const map = generate(n.zone, n.seed, n.size, n.mod, n.kind || 'normal', mapX);
       st().expedition = {
-        kind: n.kind || 'normal', startZone: n.zone,
+        kind: n.kind || 'normal', startZone: n.zone, sub: this.subFor(n), // v5.54: mini zona (o null)
         zone: n.zone, seed: n.seed, size: n.size, mod: n.mod || null, map, marks: { lines: [], notes: [] }, pos: null, pending: null, cleared: [], recruits: [], step: 1, total: map.rows.length,
         loot: { items: {}, coins: 0 }, startedAt: Date.now(), mapStartedAt: Date.now(),
         relics: [], relicChoice: null,
@@ -590,7 +621,8 @@
       e.awaitingChoice = true;
       // v5.1: en el Abismo la siguiente ronda es de la misma zona, sin clima
       const zone = e.kind === 'abismo' || e.kind === 'averno' ? (e.startZone || e.zone) : this.pickZone(e.depth + 1, e.zone, Math.random, e.startZone);
-      e.next = { zone, seed: `${zone}-${Date.now()}`, size: e.kind === 'abismo' ? 'abyss' : e.kind === 'averno' ? 'averno' : this.pickSize(Math.random, e.kind), mod: e.kind === 'abismo' ? null : this.pickMod() };
+      e.next = { zone, sub: this.subFor({ zone, kind: e.kind, weekly: e.weekly, festival: e.festival }), seed: `${zone}-${Date.now()}`, size: e.kind === 'abismo' ? 'abyss' : e.kind === 'averno' ? 'averno' : this.pickSize(Math.random, e.kind), mod: e.kind === 'abismo' ? null : this.pickMod() };
+      e.next.size = this.subSize(e.next); // v5.56
       const s = st().stats;
       s.expeditions++;
       s.bestDepth = Math.max(s.bestDepth || 0, e.depth);
@@ -611,6 +643,7 @@
       const n = e.next || { zone: this.pickZone(e.depth + 1, e.zone, Math.random, e.startZone), seed: `${Date.now()}`, size: this.pickSize(Math.random, e.kind) };
       const map = generate(n.zone, n.seed, n.size || 'small', n.mod || null, e.kind || 'normal', this.mapExtra(e.corruption, e.runesUsed));
       Object.assign(e, { zone: n.zone, seed: n.seed, size: n.size || 'small', mod: n.mod || null, map, marks: { lines: [], notes: [] }, pos: null, pending: null, cleared: [], step: 1, total: map.rows.length,
+        sub: n.sub != null ? n.sub : this.subFor({ zone: n.zone, kind: e.kind, weekly: e.weekly, festival: e.festival }), // v5.54
         depth: e.depth + 1, awaitingChoice: false, next: null, altarUsed: false, mapStartedAt: Date.now(), quest: this.pickQuest(n.size || 'small') });
       if (e.kind === 'averno') e.avernoBoss = DK.averno.pickBoss(n.seed);
       clearNodeState(e);
@@ -733,7 +766,7 @@
       } else {
         const items = [U.pick(this.zoneLoot('raro')), U.pick(this.zoneLoot('raro')), this.expItem()];
         if (U.chance(0.3)) items.push(this.tonic());
-        const coins = Math.round(D.zones[e.zone].levels[1] * U.rand(10, 16) + 40);
+        const coins = Math.round(this.zoneNow().levels[1] * U.rand(10, 16) + 40);
         this.addLoot(items, coins);
         e.result = { key: 'caveTreasure', items, coins };
         this.logEvent('caveTreasure', { coins });
@@ -786,8 +819,9 @@
       const e = this.active();
       const min = D.rarities[minRarity].order;
       const ids = new Set();
-      D.zones[e.zone].enemies.forEach((en) => D.species[en.species].drops.forEach(([id]) => ids.add(id)));
-      if (D.zones[e.zone].boss) D.zones[e.zone].boss.drops.forEach(([id]) => ids.add(id));
+      const zn = this.zoneNow();
+      zn.enemies.forEach((en) => D.species[en.species].drops.forEach(([id]) => ids.add(id)));
+      if (zn.boss) zn.boss.drops.forEach(([id]) => ids.add(id));
       const list = [...ids].filter((id) => D.items[id] && D.rarities[D.items[id].rarity].order >= min);
       return list.length ? list : [...ids];
     },
@@ -806,7 +840,7 @@
       // Tónico: más probable cuanto más profundo es el mapa
       const TD = cfg().tonicDrops;
       if (U.chance(Math.min(TD.chestMax, TD.chest + TD.chestPerDepth * ((e.depth || 1) - 1)))) items.push(this.tonic());
-      const lv = D.zones[e.zone].levels[1];
+      const lv = this.zoneNow().levels[1];
       const coins = Math.round((lv * U.rand(6, 10) + 20) * (kc.coins || 1));
       const split = this.addLoot(items, coins);
       // A veces hay una reliquia (en las de tesoro, también épicas)
@@ -863,7 +897,7 @@
 
     /** Objeto de experiencia acorde al nivel de la zona. */
     expItem() {
-      const e = this.active(), lv = e ? D.zones[e.zone].levels[1] : 10;
+      const e = this.active(), lv = e ? this.zoneNow().levels[1] : 10;
       const pool = lv <= 12 ? ['baya_saber', 'baya_saber', 'tonico_exp'] : lv <= 30 ? ['baya_saber', 'tonico_exp', 'tonico_exp'] : lv <= 55 ? ['tonico_exp', 'cristal_sabio'] : ['cristal_sabio', 'cristal_sabio', 'esencia_ancestral'];
       return U.pick(pool);
     },
@@ -874,7 +908,7 @@
      * algunas cosas al azar, cada una con unidades limitadas.
      */
     makeOffers() {
-      const e = this.active(), lv = D.zones[e.zone].levels[1];
+      const e = this.active(), lv = this.zoneNow().levels[1];
       const price = (id) => Math.round(D.prices[id] * (1 - cfg().shopDiscount) * (DK.corruption.has('shopDouble') ? D.endgame.corruption.shopMult : 1));
       const offer = (id, stock) => ({ id, price: price(id), stock, left: stock });
       const heal = lv <= 12 ? 'pocion' : lv <= 40 ? 'superpocion' : 'hiperpocion';
@@ -905,7 +939,7 @@
     specialPool() { return (cfg().specialItems || []).filter((id) => D.items[id]); },
     specialPick(n = 3) { return this.specialPool().map((id) => [Math.random(), id]).sort((a, b) => a[0] - b[0]).slice(0, n).map((x) => x[1]); },
     specialPrice(id) {
-      const e = this.active(), lv = e ? D.zones[e.zone].levels[1] : 10, it = D.items[id];
+      const e = this.active(), lv = e ? this.zoneNow().levels[1] : 10, it = D.items[id];
       const base = D.prices[id] || ({ comun: 40, raro: 110, epico: 240, legendario: 520 }[it.rarity] || 150);
       return Math.round(base * 0.85 * (1 + lv / 80) * (DK.corruption && DK.corruption.has('shopDouble') ? D.endgame.corruption.shopMult : 1));
     },
@@ -954,7 +988,7 @@
      * Todas devuelven datos para el texto del resultado.
      */
     ctx() {
-      const self = this, e = this.active(), zone = D.zones[e.zone];
+      const self = this, e = this.active(), zone = this.zoneNow();
       return {
         zone, level: zone.levels[1],
         team: () => DK.party.active(),
@@ -1038,7 +1072,7 @@
      * se puede), más fuertes cuanto más alto el piso.
      */
     makeCandidates(node) {
-      const e = this.active(), zone = D.zones[e.zone];
+      const e = this.active(), zone = this.zoneNow();
       // v5.16: 2 de base, +1/+2/+3 con la mejora «Ojo de reclutador» (máx. 5) y +1 en las expediciones de captura
       const C = DK.config.expedition, n = Math.min(C.recruitChoicesMax, C.recruitChoices + DK.camp.value('eleccion')) + (this.kindDef().recruit || 0);
       const species = [];

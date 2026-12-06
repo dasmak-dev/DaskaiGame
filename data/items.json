@@ -1161,5 +1161,98 @@
     },
     "noShop": true,
     "desc": "Agua que lleva helada desde el principio del mundo: da 6.000 puntos de experiencia. Sólo se encuentra explorando el Glaciar Eterno y la suelta su jefe."
+  },
+  "esencia_luz": {
+    "name": "Esencia de Luz",
+    "category": "mejora",
+    "rarity": "epico",
+    "icon": "sun",
+    "color": "#f2b705",
+    "use": {
+      "house": "luz"
+    },
+    "noShop": true,
+    "desc": "Da a un daskai la casa de Luz: si tiene una sola casa, se suma como segunda; si tiene dos, eliges cuál cambiar. Para siempre (hasta usar otra esencia). Sólo formas finales y nunca legendarios."
+  },
+  "esencia_oscuridad": {
+    "name": "Esencia de Oscuridad",
+    "category": "mejora",
+    "rarity": "epico",
+    "icon": "moon",
+    "color": "#8b5cf6",
+    "use": {
+      "house": "oscuridad"
+    },
+    "noShop": true,
+    "desc": "Da a un daskai la casa de Oscuridad: si tiene una sola casa, se suma como segunda; si tiene dos, eliges cuál cambiar. Para siempre (hasta usar otra esencia). Sólo formas finales y nunca legendarios."
+  },
+  "esencia_agua": {
+    "name": "Esencia de Agua",
+    "category": "mejora",
+    "rarity": "epico",
+    "icon": "droplet",
+    "color": "#0ea5e9",
+    "use": {
+      "house": "agua"
+    },
+    "noShop": true,
+    "desc": "Da a un daskai la casa de Agua: si tiene una sola casa, se suma como segunda; si tiene dos, eliges cuál cambiar. Para siempre (hasta usar otra esencia). Sólo formas finales y nunca legendarios."
+  },
+  "esencia_fuego": {
+    "name": "Esencia de Fuego",
+    "category": "mejora",
+    "rarity": "epico",
+    "icon": "flame",
+    "color": "#f97316",
+    "use": {
+      "house": "fuego"
+    },
+    "noShop": true,
+    "desc": "Da a un daskai la casa de Fuego: si tiene una sola casa, se suma como segunda; si tiene dos, eliges cuál cambiar. Para siempre (hasta usar otra esencia). Sólo formas finales y nunca legendarios."
+  },
+  "esencia_tierra": {
+    "name": "Esencia de Tierra",
+    "category": "mejora",
+    "rarity": "epico",
+    "icon": "mountain",
+    "color": "#65a30d",
+    "use": {
+      "house": "tierra"
+    },
+    "noShop": true,
+    "desc": "Da a un daskai la casa de Tierra: si tiene una sola casa, se suma como segunda; si tiene dos, eliges cuál cambiar. Para siempre (hasta usar otra esencia). Sólo formas finales y nunca legendarios."
+  },
+  "cristal_pureza": {
+    "name": "Cristal de pureza",
+    "category": "mejora",
+    "rarity": "raro",
+    "icon": "crystal",
+    "color": "#e2e8f0",
+    "use": {
+      "pureHouse": true
+    },
+    "desc": "Le quita la segunda casa a un daskai y lo deja con una sola. Sólo formas finales y nunca legendarios."
+  },
+  "menta": {
+    "name": "Menta de carácter",
+    "category": "mejora",
+    "rarity": "epico",
+    "icon": "leaf",
+    "color": "#34d399",
+    "use": {
+      "nature": "pick"
+    },
+    "desc": "Cambia la naturaleza de un daskai por la que elijas. Lo que ya ha crecido se rehace con la nueva."
+  },
+  "menta_caprichosa": {
+    "name": "Menta caprichosa",
+    "category": "mejora",
+    "rarity": "raro",
+    "icon": "leaf",
+    "color": "#a3e635",
+    "use": {
+      "nature": "random"
+    },
+    "desc": "Cambia la naturaleza de un daskai por otra al azar (nunca la misma). Lo que ya ha crecido se rehace con la nueva."
   }
 }

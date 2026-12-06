@@ -29,9 +29,9 @@
     combat: ['firstWin', 'wins50', 'wins250', 'crits100', 'breaks25'],
     collection: ['firstCapture', 'captures15', 'collector', 'shiny', 'codex20', 'firstEvolution', 'level30', 'level60', 'level90'],
     expedition: ['firstExpedition', 'expeditions10', 'depth5', 'depth10', 'xlClear', 'quests10'],
-    bosses: ['boss1', 'allBosses', 'secretFirst', 'secretFoundAll', 'secretAll'],
+    bosses: ['boss1', 'allBosses', 'secretFirst', 'secretFoundAll', 'secretAll', 'guardians5'],
     craft: ['firstCraft', 'crafts30', 'rich'],
   };
   DK.data.achievementCats = Object.keys(CAT);
-  DK.data.achievements.forEach((a) => { a.cat = Object.keys(CAT).find((c) => CAT[c].includes(a.id)) || (a.id.startsWith('boss_') ? 'bosses' : 'combat'); });
+  DK.data.achievements.forEach((a) => { a.cat = Object.keys(CAT).find((c) => CAT[c].includes(a.id)) || (a.id.startsWith('boss_') || a.id.startsWith('guard_') ? 'bosses' : a.id.startsWith('subs') ? 'expedition' : 'combat'); });
 })();

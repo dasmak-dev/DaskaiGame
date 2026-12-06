@@ -14,6 +14,8 @@
     pocion_media: 260, pocion_total: 700, eter_medio: 240, eter_total: 650, restaurador: 900, tonico_vigor: 200, // v5.18 cristal_vinculo: 120, cristal_mayor: 450,
     // Mejora
     baya_saber: 60, tonico_exp: 220, cristal_sabio: 800, esencia_ancestral: 2500, pluma_fenix: 1400,
+    // v5.53: casas y naturaleza
+    menta: 1500, menta_caprichosa: 450, cristal_pureza: 900, esencia_luz: 1200, esencia_oscuridad: 1200, esencia_agua: 1200, esencia_fuego: 1200, esencia_tierra: 1200,
     // Equipamiento (sólo venta, se consiguen fusionando o como botín)
     garra_afilada: 260, colmillo_umbrio: 900, amuleto_arcano: 260, orbe_solar: 900, escama_dura: 260,
     coraza_obsidiana: 900, velo_mistico: 260, pluma_veloz: 260, botas_viento: 900, corazon_roca: 260,
@@ -36,7 +38,7 @@
   DK.data.shopStock = [
     'pocion', 'superpocion', 'hiperpocion', 'eter', 'supereter', 'antidoto', 'balsamo', 'panacea',
     'pocion_media', 'eter_medio', 'tonico_vigor', 'pocion_total', 'eter_total', // v5.18
-    'cristal_vinculo', 'cristal_mayor', 'baya_saber', 'tonico_exp',
+    'cristal_vinculo', 'cristal_mayor', 'baya_saber', 'tonico_exp', 'menta_caprichosa', 'menta', 'cristal_pureza', // v5.53
     'piedra_transmutacion', 'piedra_alteracion', 'piedra_aumento', 'piedra_cambio', 'piedra_nucleo', 'piedra_purga', 'fragmento_forja',
     'pelaje', 'gota', 'hilo', 'fragmento_garra', 'escama', 'pluma', 'brasa', 'coral', 'polvo_brillante', 'piedra_runica', 'racion_viaje',
   ];

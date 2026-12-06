@@ -110,8 +110,11 @@
     const autoBadge = h('div', { class: 'auto-badge hidden' }, DK.icon('bolt', 14), h('span', null, t('battle.autoRunning')));
     // Los jefes tienen su propio fondo (uno por zona y otro para el jefe oculto)
     const sceneId = st.boss ? DK.scenes.bossScene(zone, st.secret) : zone.scene;
-    const arena = h('div', { class: 'arena' + (st.boss ? ' is-boss' : '') + (st.secret ? ' is-secret' : '') + (st.elite ? ' is-elite' : ''), style: { '--z1': zone.colors[0], '--z2': zone.colors[1] } },
+    // v5.56: cada mini zona tiene su luz (amanecer, día, atardecer, noche y la guarida del jefe)
+    const tod = st.sub != null ? ' tod tod-' + st.sub : '';
+    const arena = h('div', { class: 'arena' + (st.boss ? ' is-boss' : '') + (st.secret ? ' is-secret' : '') + (st.elite ? ' is-elite' : '') + tod, style: { '--z1': zone.colors[0], '--z2': zone.colors[1] } },
       DK.scenes.render(sceneId, zone.colors),
+      tod ? h('div', { class: 'arena-tod', 'aria-hidden': 'true' }) : null,
       DK.ambient ? DK.ambient.battle(sceneId) : null, // v5.7: luz, aurora, calor… y más partículas
       // v5.4: clima de la zona (nieve en el Glaciar, niebla en el Pantano, lluvia a ratos…); en el jefe secreto, no
       st.secret || !DK.weather ? null : DK.weather.layer(DK.weather.forZone(zone, Math.floor(Date.now() / 72e5))),
@@ -139,7 +142,10 @@
       ui.eBreak = st.breakMax ? h('div', { class: 'break-gauge', tip: t('battle.breakTip', { n: Math.round((DK.config.breakGauge.dmg - 1) * 100) }) },
         h('span', { class: 'bg-icon' }, DK.icon('bolt', 12)), h('span', { class: 'bg-track' }, h('span', { class: 'bg-fill' }), h('span', { class: 'bg-preview' })), h('b', { class: 'bg-label' })) : null;
       // Marcas de las fases del jefe sobre su barra de vida
-      (st.phases || []).forEach((p) => ui.eHp.querySelector('.bar-track').append(h('i', { class: 'phase-mark', style: { left: p.at * 100 + '%' }, tip: t('phase.name.' + p.type) })));
+      // v5.56: cada marca lleva el icono de su fase; las ya pasadas se apagan (updatePhase)
+      ui.eMarks = (st.phases || []).map((p, i) => { const m = h('i', { class: 'phase-mark p-' + p.type + (i < st.phase ? ' done' : ''), style: { left: p.at * 100 + '%' }, tip: `${Math.round(p.at * 100)}% · ${t('phase.name.' + p.type)}` },
+        h('span', { class: 'pm-ic' }, DK.icon(D.phaseTypes[p.type].icon, 10))); ui.eHp.querySelector('.bar-track').append(m); return m; });
+      if (st.boss) ui.eHp.classList.add('boss-bar');
       enemyHud.replaceChildren(
         h('div', { class: 'hud-title' }, h('b', null, st.boss ? (st.bossInfo || zone.boss).title : DK.daskai.name(e)), V.level(e.level)),
         h('div', { class: 'hud-tags' }, st.boss ? h('span', { class: 'badge leader' }, DK.icon('crown', 13), t('battle.boss')) : null,
@@ -227,6 +233,7 @@
       const tags = [];
       st.phases.slice(0, st.phase).forEach((p) => { if (p.type !== 'shield' || st.shield > 0) tags.push(h('span', { class: 'badge phase p-' + p.type, tip: t('phase.desc.' + p.type) }, DK.icon(D.phaseTypes[p.type].icon, 12), t('phase.name.' + p.type), p.type === 'shield' ? ' ' + st.shield : '')); });
       ui.ePhase.replaceChildren(...tags);
+      (ui.eMarks || []).forEach((m, i) => m.classList.toggle('done', i < st.phase));
     }
     /** Estados alterados y orden de turno. */
     /** Efectos temporales de pasivas «al entrar» (ATQ −15% · 2). */
@@ -300,7 +307,8 @@
 
     /* ---------- Efectos ---------- */
     function floatNum(side, text, kind, color) {
-      const n = h('span', { class: `float-num ${side} ${kind}`, style: color ? { '--fc': color } : null }, text);
+      // v5.56: los críticos, más grandes y con su rótulo encima
+      const n = h('span', { class: `float-num ${side} ${kind}`, style: color ? { '--fc': color } : null }, kind === 'crit' ? [h('small', { class: 'fn-crit' }, t('battle.critShort')), text] : text);
       // v5.4: varios números seguidos no se pisan: cada uno sale un poco desplazado
       const k = (floatNum.k = ((floatNum.k || 0) + 1) % 4);
       n.style.marginLeft = (k - 1.5) * 14 + 'px';
@@ -337,7 +345,7 @@
             const maxHp = DK.daskai.stats(B().get(st, e.side)).hp || 1, big = e.amount >= maxHp * 0.25;
             if (e.crit) { anim(arena, 'shake', 400); DK.vibrate([40, 30, 60]); } else if (big && !e.dot) anim(arena, 'shake-s', 260);
             DK.audio.sfx(e.crit ? 'crit' : 'hit');
-            floatNum(e.side, (e.crit ? '¡' : '') + '-' + e.amount + (e.crit ? '!' : ''), e.dot ? 'dot' : e.crit ? 'crit' : e.eff === 'strong' ? 'strong' : e.eff === 'weak' ? 'weak' : '');
+            floatNum(e.side, '-' + e.amount, e.dot ? 'dot' : e.crit ? 'crit' : e.eff === 'strong' ? 'strong' : e.eff === 'weak' ? 'weak' : '');
             if (!e.dot && !skipping) await DK.util.sleep((e.crit ? 110 : 60) / speed()); // parón al golpear
             break;
           }
@@ -362,7 +370,7 @@
             // v5.4: el jefe se deshace en partículas a cámara lenta con un destello; los demás caen de lado y se apagan
             if (e.side === 'enemy' && st.boss && !skipping) {
               arena.classList.add('slowmo'); anim(arena, 'boss-flash', 900); DK.audio.sfx('crit'); DK.vibrate([80, 60, 160]);
-              sp.classList.add('disintegrate'); DK.fx.disintegrate(fx, sp, e.house || DK.daskai.species(st.enemy).house);
+              sp.classList.add('disintegrate'); DK.fx.disintegrate(fx, sp, e.house || DK.daskai.house(st.enemy));
               await DK.util.sleep(1300 / speed()); arena.classList.remove('slowmo');
             } else sp.classList.add('faint');
             DK.audio.sfx('faint'); if (e.side === 'ally') DK.vibrate(200);
@@ -800,11 +808,23 @@
       for (const rid of [r.relic, r.relic2].filter(Boolean)) { const rr = D.relics[rid]; log(t('relics.dropLog', { name: rr.name, effect: V.relicText(rr) }), 'level', 'reward'); }
       for (const p of r.gear || []) { await wait(200); log(t('battle.lootItem') + ' ' + DK.gear.name(p) + ' (' + t('gear.rarity.' + p.rarity) + ')', 'drop', 'reward'); }
       if (!r.captured && !r.drops.length && !(r.runes || []).length) log(t('battle.noDrop'), 'muted', 'reward');
+      // v5.54: mini zona superada (y la siguiente que se abre)
+      if (r.subCleared != null) { const zn = DK.world.subName(st.zoneId, r.subCleared); log(t('sub.cleared', { name: zn }), 'level', 'reward');
+        DK.ui.toast(r.subOpened != null ? t('sub.opened', { name: DK.world.subName(st.zoneId, r.subOpened) }) : t('sub.cleared', { name: zn }), { icon: 'flag', kind: 'good', important: true }); }
       if (r.freeUnlocked) { log(t('battle.freeUnlocked', { zone: zone.name }), 'level', 'reward'); DK.ui.toast(t('battle.freeUnlocked', { zone: zone.name }), { icon: 'swords', kind: 'good', important: true }); }
       if (r.emblems) { log(t('battle.emblemLog', { n: r.emblems }), 'level', 'reward'); DK.ui.toast(t('battle.emblemLog', { n: r.emblems }), { icon: 'emblem', kind: 'good' }); }
       if (r.secretUnlocked) { log(t('battle.secretUnlocked', { title: st.bossInfo.title, zone: zone.name }), 'level', 'reward'); DK.ui.toast(t('battle.secretUnlocked', { title: st.bossInfo.title, zone: zone.name }), { icon: 'cave', kind: 'good', important: true }); }
       if (r.unlocked) { log(t('battle.zoneUnlocked', { zone: r.unlocked.name }), 'level', 'reward'); DK.ui.toast(t('battle.zoneUnlocked', { zone: r.unlocked.name }), { icon: 'map', kind: 'good', important: true }); }
       // v5.18: legendario vencido: la 1.ª vez sólo se le vence; desde la 2.ª puede querer unirse (y tú decides)
+      if (r.mini) {
+        const nm = D.species[r.mini.species].name;
+        log(t('mini.beaten', { name: nm, n: r.mini.n }), 'level', 'reward');
+        if (r.mini.offer) {
+          await DK.util.sleep(400);
+          const ok = await DK.ui.confirm(t('mini.offerQ', { name: nm }), t('mini.offerText', { name: nm, lv: r.mini.level }), { okLabel: t('legend.accept'), okIcon: 'paw', icon: 'crown' });
+          if (ok) { const d = DK.world.miniJoin(r.mini.species, r.mini.level); log(t('legend.joined', { name: DK.daskai.name(d) }), 'level', 'reward'); DK.ui.toast(t('legend.joined', { name: DK.daskai.name(d) }), { icon: 'paw', kind: 'good' }); }
+        } else if (r.mini.n === 1) log(t('mini.firstTime', { name: nm }), 'muted', 'reward');
+      }
       if (r.legend) {
         const nm = D.species[r.legend.species].name;
         log(t('legend.beaten', { name: nm, n: r.legend.n }), 'level', 'reward');

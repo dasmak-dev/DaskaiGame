@@ -39,7 +39,10 @@
      */
     start(zoneId, leaderUid, o = {}) {
       if (o.duel) return this.startDuel(zoneId, leaderUid, o.duel); // v5.45: duelo contra el equipo de otro jugador
-      const zone = D.zones[zoneId];
+      // v5.54: mini zona (la de la expedición si es esta zona, o la que se pida en o.sub)
+      const exZ = DK.expedition.active();
+      const sub = o.sub != null ? o.sub : exZ && exZ.zone === zoneId && exZ.sub != null ? exZ.sub : null;
+      const zone = DK.world.zoneData(zoneId, sub);
       // En expediciones profundas los rivales tienen más nivel (DK.expedition.levelBonus)
       const plus = DK.expedition.active() ? DK.expedition.levelBonus() : 0;
       // v5.31: en el Averno el nivel no sale de la zona: sube con los pisos y los jefes (DK.averno.level), hasta 120
@@ -56,7 +59,7 @@
       const secret = o.secret && D.secretBosses ? D.secretBosses[zoneId] : null;
       let bossInfo = secret || (o.boss ? (av ? DK.averno.bossInfo() : fest ? DK.festival.boss(ex0.festival, zone.boss.level + (fest.boss.plus || 0)) : zone.boss) : null);
       // v5.18: muy de vez en cuando, en lugar del jefe de la zona aparece un legendario (systems/legends.js)
-      const legend = bossInfo && !secret && !av && !fest && DK.legends ? DK.legends.roll(zoneId, o) : null;
+      const legend = bossInfo && !secret && !av && !fest && !bossInfo.mini && DK.legends ? DK.legends.roll(zoneId, o) : null; // (v5.54: nunca en lugar de un mini jefe)
       if (legend) bossInfo = Object.assign({}, zone.boss, { species: legend.species, level: zone.boss.level + DK.config.legends.levelBonus, title: t('legend.title', { name: D.species[legend.species].name }),
         coins: Math.round(zone.boss.coins * DK.config.legends.coinMult), drops: zone.boss.drops.concat([['tonico_vida', 0.5], ['restaurador', 0.5], ['elixir', 0.25]]).filter(([id]) => D.items[id]) });
       if (o.boss && bossInfo) {
@@ -87,11 +90,11 @@
       DK.store.save();
       DK.emit('battle:start', { zone: zoneId, boss: !!o.boss, elite: !!o.elite });
       const st = {
-        zoneId, enemy, allyUid: leaderUid, known, boss: !!o.boss, elite: !!o.elite && !o.boss, expedition: !!DK.expedition.active(),
+        zoneId, sub: zone.sub != null ? zone.sub : null, enemy, allyUid: leaderUid, known, boss: !!o.boss, elite: !!o.elite && !o.boss, expedition: !!DK.expedition.active(),
         secret: !!secret, final: o.final != null ? !!o.final : !!o.boss && !secret,
-        bossInfo: bossInfo ? { title: bossInfo.title, coins: bossInfo.coins, drops: bossInfo.drops } : null, legend: legend ? legend.species : null,
+        bossInfo: bossInfo ? { title: bossInfo.title, coins: bossInfo.coins, drops: bossInfo.drops, mini: !!bossInfo.mini } : null, legend: legend ? legend.species : null,
         stages: { ally: zeroStages(), enemy: zeroStages() }, turn: 0, outcome: null, needSwitch: false, finished: false, lastMove: null,
-        phases: o.boss ? (secret ? secret.phases.map((p) => Object.assign({}, p)) : bossInfo && bossInfo.festival ? bossInfo.phases.map((p) => Object.assign({}, p)) : this.bossPhases(av ? DK.averno.bossZone() : zoneId)) : [], phase: 0, shield: 0, frenzy: false, bossRegen: 0, guarding: false,
+        phases: o.boss ? (secret ? secret.phases.map((p) => Object.assign({}, p)) : bossInfo && bossInfo.festival ? bossInfo.phases.map((p) => Object.assign({}, p)) : bossInfo && bossInfo.mini ? this.subPhases(zoneId, sub) : this.bossPhases(av ? DK.averno.bossZone() : zoneId)) : [], phase: 0, shield: 0, frenzy: false, bossRegen: 0, guarding: false,
         breakMax: o.boss ? C().breakGauge.boss : o.elite ? C().breakGauge.elite : 0, breakVal: 0, broken: 0, brokeAt: 0, breaks: 0,
       };
       // v5.5: combates especiales. 'chain' = oleada (al caer uno entra el siguiente) · 'swap' = relevo
@@ -148,6 +151,12 @@
 
     /* ---------------- Fases de jefe ---------------- */
     /** Fases del jefe de una zona (más una de furia con el pacto «Jefe furioso»). */
+    /** v5.54: fases del mini jefe de una mini zona. */
+    subPhases(zoneId, i) {
+      const s = DK.world.sub(zoneId, i), list = ((s && s.phases) || [{ at: 0.4, type: 'enrage' }]).map((p) => Object.assign({}, p));
+      if (DK.expedition.active() && DK.curses.effect('bossPhase')) list.push({ at: 0.2, type: 'enrage' });
+      return list.sort((a, b) => b.at - a.at);
+    },
     bossPhases(zoneId) {
       const list = (D.bossPhases[zoneId] || [{ at: 0.5, type: 'enrage' }]).map((p) => Object.assign({}, p));
       if (DK.expedition.active() && DK.curses.effect('bossPhase')) list.push({ at: 0.2, type: 'enrage' });
@@ -875,7 +884,7 @@
      */
     rewards(st) {
       if (st.duel) return DK.duels.rewards(st);
-      const ally = this.ally(st), e = st.enemy, sp = D.species[e.species], zone = D.zones[st.zoneId];
+      const ally = this.ally(st), e = st.enemy, sp = D.species[e.species], zone = DK.world.zoneData(st.zoneId, st.sub); // v5.54: con su mini zona
       const out = { exp: 0, coins: 0, drops: [], unlocked: null, captured: st.outcome === 'captured', boss: st.boss, toLoot: st.expedition };
       const gF = DK.gear.fxOf(ally); // v4.82: sufijos de experiencia y monedas
       out.exp = Math.round(C().expGain(sp.exp, e.level) * (st.boss ? 2 : st.elite ? 1.5 : 1) * (st.wave && st.outcome === 'won' ? st.wave.mult : 1) * (1 + DK.camp.value('sabiduria') + (gF.expFind || 0) + (st.expedition ? DK.relics.sum('exp') + (DK.expedition.kindDef().exp || 0) + DK.runes.bonus('exp') : 0)));
@@ -954,9 +963,14 @@
       // (v5.49: en el desafío semanal y en los festivales la zona puede estar aún cerrada: su jefe no cuenta ni abre zonas)
       const exS = DK.expedition.active();
       if (st.boss && st.final && !(exS && (exS.weekly || exS.festival))) {
-        DK.world.boss(st.zoneId).defeated++;
-        out.freeUnlocked = DK.world.boss(st.zoneId).defeated === 1;
-        out.unlockedByBoss = DK.world.unlockNext(st.zoneId);
+        // v5.54: en una mini zona se supera ese tramo; sólo el jefe de la última (el de la zona) abre la zona siguiente
+        const sd = st.sub != null ? DK.world.sub(st.zoneId, st.sub) : null;
+        if (sd) { out.subCleared = st.sub; out.subOpened = DK.world.clearSub(st.zoneId, st.sub); }
+        if (!sd || sd.final) {
+          DK.world.boss(st.zoneId).defeated++;
+          out.freeUnlocked = DK.world.boss(st.zoneId).defeated === 1;
+          out.unlockedByBoss = DK.world.unlockNext(st.zoneId);
+        }
       }
       // Jefe oculto: la primera victoria lo desbloquea como posible jefe final
       if (st.secret) {
@@ -975,6 +989,8 @@
         if (out.captured) { DK.expedition.logEvent('recruit', { name: DK.daskai.name(e), species: e.species }); DK.expedition.questTrack('capture'); }
       }
       // v5.18: legendario vencido: desde la segunda victoria puede querer unirse
+      // v5.56: mini jefe vencido: también puede querer unirse
+      if (st.boss && !st.secret && st.bossInfo && st.bossInfo.mini && st.outcome === 'won') { const M = DK.world.miniDefeated(e.species); out.mini = { species: e.species, n: M.n, offer: M.offer, level: e.level }; }
       if (st.legend && st.outcome === 'won') { const L = DK.legends.defeated(st.legend); out.legend = { species: st.legend, n: L.n, offer: L.offer, level: e.level }; }
       if (st.boss) {
         DK.store.state.stats.bossesDefeated++;

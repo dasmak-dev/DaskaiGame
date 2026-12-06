@@ -115,7 +115,7 @@
     snapD(d) {
       const s = DK.daskai.stats(d), eq = (d.equip || []).filter((p) => p && typeof p === 'object');
       return {
-        s: d.species, l: d.level, sh: d.shiny ? 1 : 0, n: DK.daskai.name(d).slice(0, 24), lk: d.look || null, h2: d.house2 || null, f: d.form || 0, fs: d.forms || 0,
+        s: d.species, l: d.level, sh: d.shiny ? 1 : 0, n: DK.daskai.name(d).slice(0, 24), lk: d.look || null, h2: d.house2 || null, h1: d.house1 || null, f: d.form || 0, fs: d.forms || 0,
         st: { hp: s.hp, mp: s.mp, atk: s.atk, matk: s.matk, def: s.def, mdef: s.mdef, spd: s.spd },
         nat: d.nature, pas: d.passive, role: d.role || null, mv: (d.moves || []).slice(0, 6), tal: Object.values(d.talents || {}).slice(0, 12), stars: d.stars || 0, v: d.variant || null,
         gear: eq.map((p) => ({ n: DK.gear.name(p).slice(0, 40), r: p.rarity, b: p.base, i: p.ilvl, a: (p.affixes || []).slice(0, 8).map((a) => { try { return DK.gear.affixText(a).slice(0, 60); } catch (e) { return ''; } }).filter(Boolean) })),

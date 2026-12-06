@@ -164,11 +164,11 @@
           return h('div', { class: 'inline-item' + (why ? ' disabled' : '') }, V.itemIcon(item, 18),
             h('div', { class: 'grow' }, h('b', null, `${item.name} `), h('span', { class: 'muted small' }, `x${qty} · ${why || V.useText(item)}`)),
             btn({ icon: 'hand', label: t('inv.use'), size: 'sm', variant: 'primary', disabled: !!why, tip: why || (p.hp ? `+${p.hp} PV` : p.mp ? `+${p.mp} PM` : null),
-              onClick: async () => { const r = DK.bag.use(item.id, d); DK.audio.sfx(r.levelInfo ? 'levelup' : 'heal'); toast(r.msg, { icon: r.levelInfo ? 'star' : 'flask', kind: r.ok ? 'good' : 'bad' }); if (r.levelInfo) await V.afterLevel(d, r.levelInfo); changed(); } }));
+              onClick: async () => { const opt = V.askItemOptions ? await V.askItemOptions(item, d) : {}; if (!opt) return; const r = DK.bag.use(item.id, d, opt); DK.audio.sfx(r.levelInfo ? 'levelup' : 'heal'); toast(r.msg, { icon: r.levelInfo ? 'star' : 'flask', kind: r.ok ? 'good' : 'bad' }); if (r.levelInfo) await V.afterLevel(d, r.levelInfo); changed(); } }));
         })) : h('p', { class: 'muted small' }, t('detail.noItemsText')));
     }
 
-    const head = h('div', { class: 'panel-head-card', style: { '--c': D.houseColor(sp.house) } },
+    const head = h('div', { class: 'panel-head-card', style: { '--c': D.houseColor(DK.daskai.house(d)) } },
       // v4.56: pulsar el dibujo lo enseña en grande con una animación al azar
       h('button', { class: 'detail-sprite sc-open', type: 'button', tip: t('detail.viewBig'), 'aria-label': t('detail.viewBig'), onClick: () => V.showcase(d) }, V.dSprite(d, { size: 130, cls: 'float' }), h('span', { class: 'sc-open-hint' }, DK.icon('maximize', 14))),
       h('div', { class: 'detail-info' }, nameEl,

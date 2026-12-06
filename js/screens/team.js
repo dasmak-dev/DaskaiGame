@@ -29,7 +29,7 @@
     let list = DK.party.all().filter((d) => {
       const sp = DK.daskai.species(d);
       if (q && !DK.daskai.name(d).toLowerCase().includes(q) && !sp.name.toLowerCase().includes(q)) return false;
-      if (houses.length && !houses.includes(sp.house)) return false;
+      if (houses.length && !DK.daskai.houses(d).some((x) => houses.includes(x))) return false; // v5.53: cualquiera de sus casas
       if (params.wounded && DK.daskai.hpPct(d) >= 1 && !d.status) return false;
       if (params.nature && d.nature !== params.nature) return false;
       if (params.passive && d.passive !== params.passive) return false;
@@ -38,7 +38,7 @@
     const sorters = {
       level: (a, b) => b.level - a.level,
       name: (a, b) => DK.daskai.name(a).localeCompare(DK.daskai.name(b)),
-      house: (a, b) => DK.daskai.species(a).house.localeCompare(DK.daskai.species(b).house) || b.level - a.level,
+      house: (a, b) => DK.daskai.house(a).localeCompare(DK.daskai.house(b)) || b.level - a.level,
       hp: (a, b) => DK.daskai.hpPct(a) - DK.daskai.hpPct(b),
       rarity: (a, b) => DK.looks.rarityScore(b) - DK.looks.rarityScore(a) || b.level - a.level,
       recent: () => 0,
@@ -181,12 +181,12 @@
           const sp = DK.daskai.species(d), training = DK.training.isTraining(d.uid);
           const usable = !inExp || DK.party.canJoin(d.uid);
           mon = h('div', { class: 'pc-mon' + (picked(d) ? ' selected' : '') + (anyFilter && !matches.has(d.uid) ? ' dim' : '') + (anyFilter && matches.has(d.uid) ? ' match' : '') + (!usable ? ' away' : ''),
-            role: 'button', tabindex: '0', 'data-drag': params.compare || training || !usable ? null : '1', dataset: { uid: d.uid }, style: { '--c': D.houseColor(sp.house) },
+            role: 'button', tabindex: '0', 'data-drag': params.compare || training || !usable ? null : '1', dataset: { uid: d.uid }, style: { '--c': D.houseColor(DK.daskai.house(d)) },
             tip: `${DK.daskai.name(d)} · ${sp.name} · ${t('common.lvl')} ${d.level}${training ? ' · ' + t('train.title') : ''}${!usable && !training ? ' · ' + t('box.atHome') : ''}`,
             onClick: () => select(d), onKeydown: (e) => { if (e.key === 'Enter') select(d); } },
             V.dSprite(d, { size: 56 }), V.formPips(d), V.newDot(d), V.needMark(d),
             h('span', { class: 'pc-lv' }, d.level),
-            h('span', { class: 'pc-house' }, DK.icon(D.houses[sp.house].icon, 11)),
+            h('span', { class: 'pc-house' }, DK.icon(D.houses[DK.daskai.house(d)].icon, 11)),
             d.shiny ? h('span', { class: 'pc-flag shiny' }, DK.icon('sparkles', 11)) : training ? h('span', { class: 'pc-flag train' }, DK.icon('compass', 11)) : DK.daskai.canEvolve(d) ? h('span', { class: 'pc-flag evo' }, DK.icon('evolve', 11)) : null);
           ctx(mon, d);
         }
@@ -261,7 +261,7 @@
           h('p', { class: 'muted small' }, t('legacy.qText', { exp: p.exp, n: p.points, stat })),
           h('div', { class: 'ep-list' }, list.map((d) => {
             const now = DK.daskai.stats(d)[p.stat];
-            return h('button', { class: 'ep-row', type: 'button', style: { '--c': D.houseColor(DK.daskai.species(d).house) }, onClick: async () => { m.close(true); await inheritInto(es, d); } },
+            return h('button', { class: 'ep-row', type: 'button', style: { '--c': D.houseColor(DK.daskai.house(d)) }, onClick: async () => { m.close(true); await inheritInto(es, d); } },
               h('span', { class: 'ep-art' }, V.dSprite(d, { size: 44 })),
               h('span', { class: 'ep-main' }, h('b', null, DK.daskai.name(d)), h('small', { class: 'muted' }, `${t('common.lvl')} ${d.level}` + (DK.party.isActive(d.uid) ? ' · ' + t('team.inTeam') : ''))),
               h('span', { class: 'ep-gain' }, h('small', null, stat), h('b', null, `${now} → ${now + p.points}`)),
@@ -295,7 +295,7 @@
           const sp = DK.daskai.species(d);
           const mon = h('div', { class: 'pc-mon' + (picked(d) ? ' selected' : ''), role: 'button', tabindex: '0', 'data-drag': params.compare ? null : '1', dataset: { uid: d.uid }, style: { '--c': D.houseColor(sp.house) },
             tip: `${DK.daskai.name(d)} · ${sp.name} · ${t('common.lvl')} ${d.level}`, onClick: () => select(d), onKeydown: (e) => { if (e.key === 'Enter') select(d); } },
-            V.dSprite(d, { size: 56 }), V.formPips(d), V.newDot(d), V.needMark(d), h('span', { class: 'pc-lv' }, d.level), h('span', { class: 'pc-house' }, DK.icon(D.houses[sp.house].icon, 11)),
+            V.dSprite(d, { size: 56 }), V.formPips(d), V.newDot(d), V.needMark(d), h('span', { class: 'pc-lv' }, d.level), h('span', { class: 'pc-house' }, DK.icon(D.houses[DK.daskai.house(d)].icon, 11)),
             d.temp ? h('span', { class: 'pc-flag evo', tip: t('exp.tempRule') }, DK.icon('paw', 11)) : null);
           ctx(mon, d);
           return h('div', { class: 'pc-slot' }, mon);

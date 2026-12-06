@@ -45,6 +45,8 @@
     // Calibrado para que una forma final ronde 1000–1050 de suma a Nv. 100 (vida ≈ 360, maná ≈ 190, resto ≈ 95).
     // v5.18: jefes legendarios (systems/legends.js). chance = probabilidad de que el jefe de un mapa sea un legendario;
     // join[n] = probabilidad de que quiera unirse tras vencerlo n veces (la 1.ª, nunca).
+    // v5.56: mini jefes de las mini zonas. join[n] = probabilidad de que quiera unirse tras vencerlo n veces
+    miniBoss: { join: [0, 0, 0.25, 0.4, 0.6, 0.8] },
     legends: {
       chance: 0.04, levelBonus: 3, coinMult: 2,
       join: [0, 0, 0.5, 0.75, 1],

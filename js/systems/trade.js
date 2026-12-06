@@ -136,7 +136,7 @@
 
   /* ---------------- Exportar / importar un daskai ---------------- */
   // Lo que viaja con el daskai (lo demás es de tu partida: uid, equipo, vida, estados, marcas…)
-  const KEYS = ['species', 'level', 'exp', 'nature', 'passive', 'genes', 'role', 'growth', 'natureGrowth', 'moves', 'learned', 'look', 'house2',
+  const KEYS = ['species', 'level', 'exp', 'nature', 'passive', 'genes', 'role', 'growth', 'natureGrowth', 'moves', 'learned', 'look', 'house2', 'house1', 'houseAlt',
     'forms', 'form', 'extra', 'gname', 'nickname', 'shiny', 'variant', 'stars', 'evoBonus', 'talents', 'talentsAuto', 'tonics', 'legendary', 'legacy', 'ot'];
   function exportD(d) {
     const out = {};
@@ -170,6 +170,7 @@
     d.moves = moves.length ? moves : d.learned.slice(-C.maxMoves);
     if (raw.look && typeof raw.look === 'object' && typeof raw.look.s === 'number') d.look = smallJSON(raw.look, 200) || d.look;
     if (D.houses[raw.house2] && raw.house2 !== sp.house) d.house2 = raw.house2; else delete d.house2;
+    // v5.53: casa principal cambiada con una esencia (sólo en formas finales y no legendarios)
     if (raw.forms != null) { d.forms = Math.round(num(raw.forms, 1, 4, 1)); d.form = Math.round(num(raw.form, 0, d.forms - 1, 0)); } else { delete d.forms; delete d.form; }
     if (raw.extra != null) d.extra = Math.round(num(raw.extra, 0, 4, 0));
     const gn = txt(raw.gname), nn = txt(raw.nickname);
@@ -186,6 +187,9 @@
     if (raw.talentsAuto) { const ta = smallJSON(raw.talentsAuto, 400); if (ta !== undefined) d.talentsAuto = ta; }
     if (raw.tonics && typeof raw.tonics === 'object') { const to = {}; D.statKeys.forEach((k) => { const v = num(raw.tonics[k], 0, 100, 0); if (v) to[k] = Math.round(v); }); d.tonics = to; }
     if (raw.legendary === true) d.legendary = true;
+    if (D.houses[raw.house1] && raw.house1 !== sp.house && !sp.evolve && !d.legendary) d.house1 = raw.house1; else delete d.house1;
+    if (d.house1 && d.house2 === d.house1) delete d.house2;
+    if (raw.houseAlt) d.houseAlt = 1; else delete d.houseAlt;
     if (raw.legacy) { const lg = smallJSON(raw.legacy, 400); if (lg !== undefined) d.legacy = lg; }
     // v5.37: entrenador original (si no viene, el de quien te lo da no se sabe: queda sin marcar)
     if (raw.ot && typeof raw.ot === 'object' && /^[A-Z0-9]{6}$/.test(String(raw.ot.id || ''))) d.ot = { id: String(raw.ot.id), name: txt(raw.ot.name, 20) || '?' }; else d.ot = { id: '------', name: '?' };

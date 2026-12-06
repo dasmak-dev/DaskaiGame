@@ -286,6 +286,7 @@ module.exports = {
         out.tiers = [0, 1, 2, 3].map((f) => { d.form = f; DK.daskai.touch(); return Math.round(K.reduce((a, k) => a + DK.daskai.baseOf(d, k), 0)); });
         d.form = 3; DK.daskai.gainExp(d, 1e9); DK.daskai.touch(); out.lv = d.level; out.total100 = sum(DK.daskai.stats(d, []));
         // legendario: fuerza el sorteo, vence dos veces y se une
+        DK.world.boss('pradera').defeated = 1; // v5.54: los legendarios salen en lugar del jefe de la zona, no de un mini jefe (zona superada → la zona entera)
         DK.store.state.nextExpedition = { zone: 'pradera', seed: 'leg', size: 'small', kind: 'normal', mod: null }; DK.expedition.start({}); DK.curses.accept([]); DK.relics.choose(0);
         DK.config.legends.join = [0, 0, 1]; DK.config.legends.list = [{ species: 'volcanor', key: 'volcanor' }];
         const B = DK.battle; let offer = null, legSp = null;

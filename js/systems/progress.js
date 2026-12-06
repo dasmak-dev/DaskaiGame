@@ -193,6 +193,8 @@
     else st().stats.damageTaken += e.amount;
   });
   DK.on('levelUp', () => DK.missions.bump('levelUp'));
+  DK.on('mini:defeated', () => DK.missions.bump('mini')); // v5.56
+  DK.on('sub:cleared', () => DK.missions.bump('sub'));
 
   /* ---------- Estadísticas del perfil ---------- */
   DK.on('damage', (e) => { if (st() && e.side === 'enemy' && e.amount > st().stats.biggestHit) st().stats.biggestHit = e.amount; });

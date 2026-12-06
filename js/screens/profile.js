@@ -53,7 +53,7 @@
     nameInput.addEventListener('change', commitName);
     nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') nameInput.blur(); });
     const lead = DK.party.active()[0];
-    const color = lead ? D.houseColor(DK.daskai.species(lead).house) : 'var(--gold)';
+    const color = lead ? D.houseColor(DK.daskai.house(lead)) : 'var(--gold)';
     const pic = h('button', { class: 'profile-pic', type: 'button', tip: t('profile.changePic'), onClick: () => toggleEdit(params, refresh) },
       V.avatar(p, { size: 104 }), h('span', { class: 'profile-pic-edit' }, DK.icon('edit', 14)));
     const decided = s.wins + s.losses, rate = decided ? Math.round((s.wins / decided) * 100) : 0;

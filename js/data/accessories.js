@@ -26,6 +26,8 @@
     wizard: A('head', 'raro'), hood: A('head', 'raro'), laurel: A('head', 'raro'), chef: A('head', 'raro'), bobbers: A('head', 'raro'),
     bonehelm: A('head', 'epico'), candles: A('head', 'epico'), viking: A('head', 'epico'),
     crown: A('head', 'legendario'), halo: A('head', 'legendario'),
+    // v5.56: exclusivos (sólo con logros de las mini zonas: nunca en la tienda)
+    guardhelm: Object.assign(A('head', 'epico'), { exclusive: true }), guardmedal: Object.assign(A('neck', 'legendario'), { exclusive: true }),
     // Cara
     glasses: A('face', 'comun'), eyepatch: A('face', 'raro'), gemstone: A('face', 'epico'),
     // Cuello

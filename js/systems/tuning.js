@@ -64,6 +64,11 @@
   Object.keys(RN).forEach((r) => P.push([`config.accShop.event.coins.${r}`, 'Tienda de accesorios', `De festival ${RN[r]}: monedas (0 = sólo emblemas)`, 0, 200000, 50]));
   Object.keys(RN).forEach((r) => P.push([`config.accShop.strip.${r}`, 'Tienda de accesorios', `Quitar el de nacimiento (${RN[r]}) antes de que se vea: monedas`, 0, 100000, 50]));
   // Corrupción: atributos, vida y reliquias de cada nivel
+  // v5.56: mini jefes que se unen (probabilidad tras n victorias)
+  [2, 3, 4, 5].forEach((n) => P.push([`config.miniBoss.join.${n}`, 'Mini zonas', `Mini jefe: probabilidad de unirse a la ${n}.ª victoria`, 0, 1, 0.05]));
+  // v5.53: ascensión
+  P.push(['endgame.ascension.maxStars', 'Ascensión', 'Máximo de ascensiones (estrellas) por daskai', 0, 10, 1]);
+  P.push(['endgame.ascension.statPerStar', 'Ascensión', 'Atributos por estrella (+, en tanto por uno)', 0, 0.5, 0.01]);
   (DK.data.endgame.corruption.levels || []).forEach((_, i) => {
     P.push([`endgame.corruption.levels.${i}.stat`, 'Corrupción', `Nivel ${i + 1}: atributos de los rivales (+)`, 0, 4, 0.05]);
     P.push([`endgame.corruption.levels.${i}.hp`, 'Corrupción', `Nivel ${i + 1}: vida de los rivales (+)`, 0, 4, 0.05]);

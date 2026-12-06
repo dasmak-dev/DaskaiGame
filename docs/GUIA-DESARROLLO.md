@@ -357,6 +357,45 @@ Se carga la última y sólo sobrescribe: paleta (piedra oscura, bronce, oro `--g
 - **Expedición:** al entrar en el mapa, el equipo, la mochila o un combate durante una expedición, `#zone-backdrop` (creado en `screens/expedition.js` con `screen:enter`) pinta detrás de todo la escena de la zona actual, oscurecida; `body.in-exp`.
 - **Combate:** la arena usa la escena de la zona (`components/scenes.js`, ahora con árboles muertos, ruinas, tumbas, cristales o tentáculos según la zona) y los **jefes tienen su propio fondo**: `DK.scenes.bossScene(zona, secreto)` → `boss_<escena>` (menhires bajo luna roja, bosque muerto, naufragio con tormenta, bosque de cristales, forja de lava, santuario con estatua, fauces del abismo, ruinas entre rayos) y `boss_secret` (cripta) para los jefes ocultos.
 
+### Cambios de la v5.56.0 — luz por mini zona, barra del jefe, mini jefes que se unen, logros y mapas
+
+- **Luz de cada mini zona en combate**: `.arena.tod.tod-N` + capa `.arena-tod` (I amanecer, II día, III atardecer, IV noche, V guarida). Sólo CSS (`css/battle.css`).
+- **Barra del jefe**: marcas de fase con su icono (`.phase-mark .pm-ic`, colores por tipo); las pasadas se apagan (`updatePhase` → `ui.eMarks`). **Críticos**: número más grande con el rótulo «¡Crítico!» (`.fn-crit`).
+- **Debilidades en la carta del destino** (`weakRow` en `screens/zones.js`): casas de los rivales que más salen (%), la del jefe y qué casas conviene llevar.
+- **Mapas de las mini zonas I-IV**: nunca XL al azar (pasa a mediano: `DK.expedition.subSize`). Una runa de tamaño manda siempre; la V y «Toda» pueden ser XL.
+- **Mini jefes que se unen**: `DK.world.miniDefeated/miniJoin/miniRec` (`state.miniBosses`), `config.miniBoss.join[n]` (ajustable en Balance → Mini zonas). En combate: `rewards → out.mini`.
+- **Logros**: `subs10`, `subs25`, `subsAll` (premio: medalla de los guardianes), `guardians5` (yelmo de los guardianes) y `guard_<zona>` por zona. **Misiones** (y puntos de la Senda): `miniBoss` (tipo `mini`) y `subClear` (tipo `sub`).
+- **Accesorios exclusivos** `guardhelm` y `guardmedal` (`exclusive: true`: nunca en la tienda), dibujados en `looks.js`.
+
+### Cambios de la v5.55.0 — contenido de las mini zonas
+
+- **40 especies nuevas** (`"subBoss": true` en `species.json`), una por mini jefe: 4 por zona, de la Pradera a la Cumbre. Tienen su casa, papel (tanque, físico, mágico o rápido), pasivas, ataques, descripción y aspecto propios.
+- **Mini zonas con nombre y botín propios** en `zones.json → subs` (Prado del Rocío, Campo de Amapolas… Nido de Draconyx). El botín de cada mini jefe: la pieza de su casa, un equipo temático de la zona, la esencia de la zona, un tónico según su papel y pociones. Fases según el tramo: enfurecerse (I-II), escudo + furia (III), escudo + regenerar + furia (IV).
+- Cada mini jefe aparece también, muy de vez en cuando (peso 0,4), como salvaje en su propia mini zona: así se puede reclutar.
+- Todo se genera con `python3 tools/subzones.py` (y luego `node tools/data.js`). `tools/data.js` valida las mini zonas.
+
+### Cambios de la v5.54.0 — mini zonas y ficha del daskai en el móvil
+
+- **Mini zonas**: cada zona normal (no secreta y con jefe) tiene 5 (`D.SUBZONES`) en `D.zones[id].subs` = `[{ i, key, name, levels, enemies, boss, phases, final }]`. Las genera `data/zones.js`: rango de niveles partido en 5, rivales con más peso los débiles al principio y los fuertes al final, y un mini jefe por tramo (el más fuerte de su tramo, sin repetir ni usar jefes de otras zonas). La 5.ª usa el jefe de la zona. Si `zones.json` trae `"subs"` (lista de 5, con `name`, `levels`, `enemies`, `boss`), manda lo escrito.
+- **Progreso**: `state.zones[id].sub` = mini zonas superadas (0-5). `DK.world.subsCleared/subsDone/nextSub/subOpen/sub/subName/subBossTitle/clearSub`. Las partidas con el jefe ya vencido cuentan 5.
+- `DK.world.zoneData(id, sub)` devuelve la zona como se juega (niveles, rivales, jefe y nombre de la mini zona). Úsalo en lugar de `D.zones[id]` cuando importen niveles o rivales. En expedición: `DK.expedition.zoneNow()`.
+- Expedición: `nextExpedition.sub` y `expedition.sub` (`DK.expedition.subFor(n)` lo valida: sólo las superadas y la siguiente; `null` = la zona entera, sólo con todas superadas). Desafío semanal, festival, Abismo y Averno no usan mini zonas. Al continuar, `pickZone` sólo elige zonas terminadas o la de salida (que sigue por su siguiente mini zona).
+- Combate: `st.sub`; el jefe de una mini zona (`bossInfo.mini`) tiene sus fases (`B.subPhases`) y nunca lo sustituye un legendario. Al vencerlo: `rewards → subCleared / subOpened`; sólo el de la 5.ª suma `boss(id).defeated` y abre la zona siguiente.
+- Interfaz: puntitos de progreso en el mapa del mundo (`.wm2-subs`) y selector I–V (+ «Toda») en la carta del destino (`.wt-subs`).
+- Ficha del daskai en el móvil: dibujo más grande (138 px) y el pixel art (150 % de ancho) ya no se desplaza a la izquierda.
+- Pendiente (fase 3): especies nuevas para los mini jefes, nombres y botín propios de cada mini zona (en `zones.json → subs`).
+
+### Cambios de la v5.53.0 — esencias de casa, mentas y ascensión en el panel
+
+- **Casa principal propia**: `d.house1` (si existe) sustituye a la casa de la especie. Usa siempre `DK.daskai.house(d)` / `houses(d)` / `isDual(d)`; `alteredHouses(d)` dice si se cambió con una esencia (`d.houseAlt`). `learnList(sp, house2, house1)` añade los ataques de las casas que no son de su especie.
+- **Esencias** (`esencia_luz|oscuridad|agua|fuego|tierra`, `use.house`): `DK.daskai.giveHouse(d, casa, slot)`. Con una casa se suma de segunda; con dos, `slot` 0/1 elige cuál cambia (ventana `V.askItemOptions`). Permanente hasta otra esencia. `houseLock(d)`: sólo formas finales (`!species.evolve`), nunca `d.legendary` ni temporales.
+- **Cristal de pureza** (`use.pureHouse`): `DK.daskai.pureHouse(d)` quita la segunda casa.
+- **Mentas** (`use.nature: 'pick' | 'random'`): `DK.daskai.setNature(d, n)` rehace `natureGrowth` con lo esperado para su nivel (media de `config.growth.natureBonus` / `naturePenalty`).
+- `DK.bag.use(id, d, {slot, nature})`. Se consiguen en jefes de zona (`zones.json → boss.drops`) y el mercader vende mentas y pureza (`data/shop.js`).
+- Intercambios (`trade.js`: `house1`, `houseAlt`), tabla/duelos (`snapD.h1`). Aspecto: `looks.lookOf` pinta de segunda la casa que no es de su especie.
+- Iconos pixel art nuevos dibujados a mano: `python3 tools/atlas/extra553.py` (no necesita el dataset).
+- Balance OTA: grupo «Ascensión» (`endgame.ascension.maxStars` = 5, `statPerStar`).
+
 ### Cambios de la v5.52.0 — vestidor con borrador, colores y cambios de tienda
 
 - **Vestidor de un solo daskai**: `V.accessories({uid})` abre sólo el daskai elegido (desde el campamento, el líder). Sin selector de equipo.

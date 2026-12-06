@@ -83,7 +83,7 @@
     if (!host) { host = h('div', { class: 'lvl-feed', 'aria-live': 'polite' }); document.body.append(host); }
     list.forEach((x, i) => setTimeout(() => {
       const d = DK.party.get(x.uid); if (!d) return;
-      const card = h('div', { class: 'lvl-card', style: { '--c': D.houseColor(DK.daskai.species(d).house) } },
+      const card = h('div', { class: 'lvl-card', style: { '--c': D.houseColor(DK.daskai.house(d)) } },
         h('span', { class: 'lvl-art' }, V.dSprite(d, { size: 40 })),
         h('span', { class: 'lvl-main' }, h('b', null, DK.daskai.name(d)),
           h('span', { class: 'lvl-lv' }, `${t('common.lvl')} ${x.from}`, DK.icon('next', 11), h('b', null, x.to)),

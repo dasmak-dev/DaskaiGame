@@ -8,6 +8,11 @@
 DK.i18n.register('es', {
   meta: { name: 'Español' },
 
+  // v5.56: mini jefes que se unen
+  mini: {
+    beaten: '¡Has vencido a {name}! (victoria n.º {n})', firstTime: '{name} huye malherido… Si vuelves a vencerle, quizá quiera seguirte.',
+    offerQ: '¿{name} quiere unirse a ti?', offerText: '{name} ha visto lo fuerte que es tu equipo y quiere seguirte (nivel {lv}). ¿Lo aceptas?',
+  },
   legend: {
     title: 'Legendario: {name}', beaten: '¡Has vencido al legendario {name}! (victoria n.º {n})',
     firstTime: '{name} se retira… Si vuelves a vencerle, quizá te reconozca como digno.',
@@ -197,6 +202,7 @@ DK.i18n.register('es', {
     effect: 'Efecto', bonus: 'Bonificación', madeWith: 'Se construye con', usedFor: 'Sirve para crear', value: 'Valor',
     sellValue: 'precio de venta', owned: 'Tienes {n}',
     heals: 'Cura {n} PV', healsPct: 'Cura {n}% de la vida', mana: 'Restaura {n} PM', manaPct: 'Restaura {n}% del maná',
+    house: 'Da la casa de {house}', pureHouse: 'Quita la segunda casa', naturePick: 'Cambia la naturaleza (la eliges)', natureRandom: 'Cambia la naturaleza (al azar)',
     cures: 'Cura: {list}', capture: 'Potencia de vínculo {n}%',
   },
   heal: {
@@ -401,6 +407,7 @@ DK.i18n.register('es', {
   },
 
   battle: {
+    critShort: '¡Crítico!', // v5.56
     wave: { next: '¡Llega otro rival! {name} ({n}/{total})', swap: '¡{name} entra de relevo con la vida llena!', back: '¡{name} vuelve al combate!', retreat: '{name} se retira a recobrar el aliento…',
       badge: { chain: 'Oleada {i}/{n}', swap: 'Relevo' },
       tip: { chain: 'Combate en oleada: {n} rivales seguidos sin salir del combate. Da más recompensa.', swap: 'Combate de relevo: a media vida el rival se retira y entra otro con la vida llena; luego vuelve el primero. Da más recompensa.' } },
@@ -711,6 +718,7 @@ DK.i18n.register('es', {
   update: { ready: 'Hay una versión nueva del juego.', reload: 'Recargar' },
   xs: { map: 'mapa {n}' },
   wt: {
+    foesHouses: 'Rivales', bossHouse: 'Jefe', bring: 'Te conviene llevar', // v5.56
     dest: 'Destino', danger: 'Peligro', dangerTip: 'Lo duro que será: nivel de la zona frente a tu equipo, Corrupción, Pesadilla y Abismo.', foes: 'Rivales',
     floors: '{n} pisos', modifier: 'modificador', noMod: 'Despejado', perBoss: 'emblemas por jefe', boss: 'jefe', from: 'desde {zone}', series: 'Serie de jefes',
     noExit: 'Sin salida', noRecruits: 'Sin reclutas', bossesRow: 'jefes seguidos', record: 'récord', betweenShort: 'Hoguera', between: 'o mercader entre jefes', roundPrize: 'Premio', roundPrizeSub: 'por cada ronda',
@@ -787,6 +795,7 @@ DK.i18n.register('es', {
     reroll: 'Cambiar misión', rerollTip: 'Cambiar esta misión por otra (una vez al día)', rerolled: 'Misión cambiada', rerollLeft: 'Hoy puedes cambiar una misión que no te guste (botón ↻).', rerollUsed: 'Ya has cambiado una misión hoy. Mañana podrás cambiar otra.',
     title: 'Misiones', daily: 'Diarias', weekly: 'Semanales', dailyHelp: 'Se renuevan cada día a medianoche.', weeklyHelp: 'Se renuevan cada lunes. Mayor recompensa.',
     resetIn: 'Cambian en {time}', claim: 'Cobrar', claimed: 'Cobrada', claimedToast: 'Recompensa cobrada: +{coins} monedas', ready: 'Misión completada: {name}',
+    miniBoss: 'Vence a {n} mini jefes', subClear: 'Supera {n} mini zonas nuevas', // v5.56
     defeatHouse: 'Derrota {n} daskai de {house}', defeatAny: 'Derrota {n} daskai', win: 'Gana {n} combates', capture: 'Vincula {n} daskai',
     craft: 'Construye {n} objetos', useItem: 'Usa {n} objetos', damage: 'Inflige {n} de daño', levelUp: 'Sube {n} niveles',
     expedition: 'Completa {n} expediciones', boss: 'Derrota {n} jefes',
@@ -807,6 +816,11 @@ DK.i18n.register('es', {
     xlClear: { hint: 'Los mapas más grandes guardan esta recompensa.', name: 'Gran travesía', desc: 'Supera un mapa XL.' },
     breaks25: { hint: 'Golpea a los jefes hasta que su guardia ceda.', name: 'Rompemuros', desc: 'Rompe la guardia de jefes o mini jefes {n} veces.' },
     quests10: { hint: 'Cada mapa trae un encargo. Cúmplelos.', name: 'Profesional', desc: 'Cumple {n} encargos de mapa.' },
+    subs10: { name: 'Explorador de senderos', desc: 'Supera {n} mini zonas.' },
+    subs25: { name: 'Caminante incansable', desc: 'Supera {n} mini zonas.' },
+    subsAll: { name: 'Cartógrafo del mundo', desc: 'Supera las {n} mini zonas.' },
+    guardians5: { name: 'Azote de guardianes', desc: 'Vence a los 4 guardianes de {n} zonas.' },
+    guardZone: { name: 'Guardianes de {zone}', desc: 'Vence a los {n} mini jefes de {zone}.' },
     title: 'Logros', tab: 'Logros', unlocked: '¡Logro desbloqueado: {name}! +{coins} monedas',
     firstWin: { name: 'Primera victoria', desc: 'Gana tu primer combate.' },
     wins50: { name: 'Veterano', desc: 'Gana {n} combates.' },
@@ -862,7 +876,25 @@ DK.i18n.register('es', {
     resetAll: 'Restablecer ajustes', resetAllText: 'Todos los ajustes volverán a sus valores iniciales (las partidas no se tocan).',
   },
 
+  // v5.54: mini zonas
+  sub: {
+    title: 'Mini zona', part: { 0: '{zone} · Lindes', 1: '{zone} · Sendero', 2: '{zone} · Corazón', 3: '{zone} · Lo profundo', 4: '{zone} · Guarida' },
+    short: { 0: 'Lindes', 1: 'Sendero', 2: 'Corazón', 3: 'Lo profundo', 4: 'Guarida' },
+    guard: { 0: 'Guardián de las lindes', 1: 'Guardián del sendero', 2: 'Guardián del corazón', 3: 'Guardián de lo profundo' },
+    progress: 'Mini zonas superadas: {n}/{total}', locked: 'Supera antes la mini zona anterior', all: 'Toda',
+    allTip: 'La zona entera (como antes): rivales de todos sus niveles y su jefe', miniBoss: 'Mini jefe',
+    hint: 'Mini zonas superadas: {n}/{total}. Vence a su mini jefe para abrir la siguiente.', finalHint: 'La última: vence al jefe de la zona para abrir la siguiente zona.',
+    cleared: '¡{name} superada!', opened: '¡Se abre {name}!',
+  },
+  // v5.53: esencias de casa y mentas
+  houseItem: {
+    lock: { temp: 'No se puede con este daskai', legendary: 'Los legendarios no pueden cambiar de casa', notFinal: 'Sólo en su última evolución' },
+    has: 'Ya es de {house}', single: 'Sólo tiene una casa', err: 'No se pudo usar', youPick: 'tú eliges', random: 'al azar', neutral: 'Sin cambios',
+    pickTitle: '¿Qué casa cambias?', pickText: '{name} tiene dos casas. Elige cuál se convierte en {house}.', main: 'Principal', second: 'Segunda',
+    natTitle: 'Elige la naturaleza', done: '{name}: {from} → {to}', natureDone: '{name} ahora es {nat}. Lo que ya había crecido se ha rehecho.',
+  },
   tips: {
+    alteredHouse: 'Casas cambiadas con una esencia.',
     dualHouse: 'Doble casa: se defiende con las dos y tiene el bonus de «misma casa» con ataques de cualquiera de ellas.', house: 'Fuerte contra {strong} · Débil contra {weak}', unknownHouse: 'Casa desconocida: pelea contra él para descubrirla',
     rarity: 'Rareza del objeto', shiny: 'Variocolor: colores únicos y +10% de atributos', physical: 'Ataque físico: no gasta maná',
     magical: 'Ataque mágico: gasta maná', nature: 'La naturaleza decide qué atributos crecen más al subir de nivel',
@@ -1257,7 +1289,7 @@ DK.i18n.register('es', {
     ears: { cat: 'orejas de gato', bunny: 'orejas de conejo', bear: 'orejas de oso', droopy: 'orejas caídas', horns: 'cuernos', unicorn: 'cuerno único', antenna: 'antenas', crest: 'cresta', sprout: 'brote', fins: 'aletas', spikes: 'púas', tuft: 'tupé', none: 'lisa', antlers: 'astas', ram: 'cuernos de carnero', mushroom: 'sombrero de seta', flower: 'flor', mohawk: 'cresta punk', elf: 'orejas de elfo', mouse: 'orejas de ratón', headwings: 'alitas', trihorn: 'tres cuernos', lynx: 'orejas de lince', leafy: 'orejas de hoja', plume: 'pluma', devil: 'cuernecillos', bow: 'lazo', crystals: 'cristales' , curved: 'cuernos curvos', nubs: 'cuernecitos', feelers: 'antenas largas', fan: 'cresta de abanico', fox: 'orejas de zorro', owl: 'penachos de búho', gills: 'branquias', dish: 'orejas de antena', lop: 'orejas gachas', flameears: 'orejas de fuego', shellears: 'orejas de concha' },
     mark: { star: 'estrella', moon: 'luna', heart: 'corazón', spots: 'manchas', stripes: 'rayas', zigzag: 'zigzag', gem: 'gema', freckles: 'pecas', patch: 'parche en el ojo', band: 'franja', swirl: 'remolino', blaze: 'lucero', bolt: 'rayo', chevron: 'galones', ring: 'anillo', bloom: 'flor', triad: 'tres puntos', dapple: 'moteado', saddlemark: 'lomo oscuro', mask: 'antifaz', tribal: 'trazos tribales', socks: 'calcetines' },
     hair: { fringe: 'flequillo', curl: 'rizo', spiky: 'pinchos', ponytail: 'coleta', cheektufts: 'patillas', beard: 'perilla', bun: 'moño', afro: 'afro', swoop: 'tupé ladeado', braids: 'trenzas', quiff: 'copete' },
-    final: { mane: 'melena', crown: 'corona', halo: 'halo', aura: 'aura', gemstone: 'gema frontal', orbit: 'orbes en órbita', runes: 'runas flotantes', scarf: 'bufanda', thorns: 'corona de espinas', cape: 'capa', flowercrown: 'corona de flores', bandana: 'pañuelo', goggles: 'gafas de aviador', collar: 'collar de pinchos' , tophat: 'chistera', wizard: 'sombrero de mago', headphones: 'auriculares', bowtie: 'pajarita', beanie: 'gorro de lana', cap: 'gorra', pirate: 'sombrero pirata', propeller: 'gorro de hélice', necklace: 'collar de perlas', backpack: 'mochila', glasses: 'gafas redondas' , hood: 'capucha', bonehelm: 'yelmo de hueso', candles: 'velas negras', laurel: 'corona de laurel', eyepatch: 'parche', chain: 'cadena con calavera', bell: 'cascabel', sash: 'banda', lantern: 'farolillo', flower: 'flor en la oreja', viking: 'casco vikingo', chef: 'gorro de cocinero', bobbers: 'diadema de antenas', santa: 'gorro de invierno', reindeer: 'astas de reno', wscarf: 'bufanda de invierno', earmuffs: 'orejeras', icecrown: 'corona de hielo', icewings: 'alas de hielo', heartcrown: 'corona de corazones', heartglasses: 'gafas de corazón', rosemouth: 'rosa en la boca', lovebow: 'lazo del amor', heartballoon: 'globo de corazón', cupidwings: 'alas de cupido', bunnyears: 'orejas de conejo', eggshell: 'cáscara de huevo', chick: 'pollito', daisychain: 'collar de margaritas', pastelbow: 'lazo pastel', easterbasket: 'cesta de huevos', strawhat: 'sombrero de paja', sunglasses: 'gafas de sol', snorkel: 'gafas de bucear', lei: 'collar de flores', floatie: 'flotador', surfboard: 'tabla de surf', pumpkin: 'calabaza', witchhat: 'sombrero de bruja', mask: 'antifaz', fangs: 'colmillos', spiderweb: 'collar de araña', batwings: 'alas de murciélago' },
+    final: { mane: 'melena', crown: 'corona', halo: 'halo', aura: 'aura', gemstone: 'gema frontal', orbit: 'orbes en órbita', runes: 'runas flotantes', scarf: 'bufanda', thorns: 'corona de espinas', cape: 'capa', flowercrown: 'corona de flores', bandana: 'pañuelo', goggles: 'gafas de aviador', collar: 'collar de pinchos' , tophat: 'chistera', wizard: 'sombrero de mago', headphones: 'auriculares', bowtie: 'pajarita', beanie: 'gorro de lana', cap: 'gorra', pirate: 'sombrero pirata', propeller: 'gorro de hélice', necklace: 'collar de perlas', backpack: 'mochila', glasses: 'gafas redondas' , hood: 'capucha', bonehelm: 'yelmo de hueso', candles: 'velas negras', laurel: 'corona de laurel', eyepatch: 'parche', chain: 'cadena con calavera', bell: 'cascabel', sash: 'banda', lantern: 'farolillo', flower: 'flor en la oreja', viking: 'casco vikingo', chef: 'gorro de cocinero', bobbers: 'diadema de antenas', santa: 'gorro de invierno', reindeer: 'astas de reno', wscarf: 'bufanda de invierno', earmuffs: 'orejeras', icecrown: 'corona de hielo', icewings: 'alas de hielo', heartcrown: 'corona de corazones', heartglasses: 'gafas de corazón', rosemouth: 'rosa en la boca', lovebow: 'lazo del amor', heartballoon: 'globo de corazón', cupidwings: 'alas de cupido', bunnyears: 'orejas de conejo', eggshell: 'cáscara de huevo', chick: 'pollito', daisychain: 'collar de margaritas', pastelbow: 'lazo pastel', easterbasket: 'cesta de huevos', strawhat: 'sombrero de paja', sunglasses: 'gafas de sol', snorkel: 'gafas de bucear', lei: 'collar de flores', floatie: 'flotador', surfboard: 'tabla de surf', pumpkin: 'calabaza', witchhat: 'sombrero de bruja', mask: 'antifaz', fangs: 'colmillos', spiderweb: 'collar de araña', batwings: 'alas de murciélago', guardhelm: 'yelmo de los guardianes', guardmedal: 'medalla de los guardianes' },
     arms: { stubby: 'cortitos', long: 'largos', noodle: 'de fideo', pincer: 'pinzas', mitten: 'manoplas' , none: 'sin brazos', tentacle: 'tentáculo', leaf: 'de hoja', wingarm: 'aletas de plumas', wave: 'saludando', talon: 'garras largas', crystal: 'de cristal', scythe: 'guadañas', vine: 'enredaderas', gauntlet: 'guanteletes', fluff: 'manos de algodón', hook: 'garfio', shieldarm: 'brazo escudo', flamearm: 'brazo de fuego', drill: 'taladro', boxing: 'guante de boxeo', wand: 'varita mágica' },
     hands: { paw: 'manitas de almohadilla', claw: 'garras de sombra', ember: 'garras de brasa', flipper: 'aletas', fist: 'puños de piedra' },
     fur: { fluff: 'pelusa clara', smoke: 'humo', flame: 'llamas', scales: 'escamas', moss: 'musgo y piedras' },

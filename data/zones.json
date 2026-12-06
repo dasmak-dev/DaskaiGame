@@ -67,6 +67,10 @@
         [
           "superpocion",
           0.6
+        ],
+        [
+          "esencia_tierra",
+          0.15
         ]
       ],
       "phases": [
@@ -105,7 +109,168 @@
           "type": "enrage"
         }
       ]
-    }
+    },
+    "subs": [
+      {
+        "name": "Prado del Rocío",
+        "boss": {
+          "species": "rocibrin",
+          "level": 3,
+          "coins": 30,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "corazon_musgo",
+              0.14
+            ],
+            [
+              "esencia_tierra",
+              0.08
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Campo de Amapolas",
+        "boss": {
+          "species": "amapolon",
+          "level": 4,
+          "coins": 42,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "pluma_ligera",
+              0.17
+            ],
+            [
+              "esencia_tierra",
+              0.1
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Colina del Viento",
+        "boss": {
+          "species": "ventolin",
+          "level": 5,
+          "coins": 54,
+          "drops": [
+            [
+              "polvo_brillante",
+              1
+            ],
+            [
+              "corazon_musgo",
+              0.2
+            ],
+            [
+              "esencia_tierra",
+              0.12
+            ],
+            [
+              "tonico_viento",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.6,
+              "type": "shield"
+            },
+            {
+              "at": 0.3,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Arboleda Vieja",
+        "boss": {
+          "species": "robledo",
+          "level": 6,
+          "coins": 66,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "pluma_ligera",
+              0.23
+            ],
+            [
+              "esencia_tierra",
+              0.14
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.65,
+              "type": "shield"
+            },
+            {
+              "at": 0.35,
+              "type": "regen"
+            },
+            {
+              "at": 0.15,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Nido de Hojaral"
+      }
+    ]
   },
   "bosque": {
     "name": "Bosque Susurrante",
@@ -188,6 +353,10 @@
         [
           "cristal_vinculo",
           0.6
+        ],
+        [
+          "esencia_oscuridad",
+          0.18
         ]
       ],
       "phases": [
@@ -226,7 +395,168 @@
           "type": "frenzy"
         }
       ]
-    }
+    },
+    "subs": [
+      {
+        "name": "Linde de Musgo",
+        "boss": {
+          "species": "musgarra",
+          "level": 7,
+          "coins": 55,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "raiz_maestra",
+              0.14
+            ],
+            [
+              "esencia_oscuridad",
+              0.08
+            ],
+            [
+              "tonico_fuerza",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Sendero de Setas",
+        "boss": {
+          "species": "setaruga",
+          "level": 8,
+          "coins": 77,
+          "drops": [
+            [
+              "esencia_sombria",
+              1
+            ],
+            [
+              "colmillo_umbrio",
+              0.17
+            ],
+            [
+              "esencia_oscuridad",
+              0.1
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Claro de Luciérnagas",
+        "boss": {
+          "species": "lucernia",
+          "level": 9,
+          "coins": 99,
+          "drops": [
+            [
+              "polvo_brillante",
+              1
+            ],
+            [
+              "raiz_maestra",
+              0.2
+            ],
+            [
+              "esencia_oscuridad",
+              0.12
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.6,
+              "type": "shield"
+            },
+            {
+              "at": 0.3,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Hondonada Umbría",
+        "boss": {
+          "species": "umbralamo",
+          "level": 10,
+          "coins": 121,
+          "drops": [
+            [
+              "esencia_sombria",
+              1
+            ],
+            [
+              "colmillo_umbrio",
+              0.23
+            ],
+            [
+              "esencia_oscuridad",
+              0.14
+            ],
+            [
+              "tonico_fuerza",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.65,
+              "type": "shield"
+            },
+            {
+              "at": 0.35,
+              "type": "regen"
+            },
+            {
+              "at": 0.15,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Corazón Susurrante"
+      }
+    ]
   },
   "costa": {
     "name": "Costa Marea",
@@ -317,6 +647,10 @@
         [
           "superpocion",
           1
+        ],
+        [
+          "esencia_agua",
+          0.2
         ]
       ],
       "phases": [
@@ -355,7 +689,168 @@
           "type": "regen"
         }
       ]
-    }
+    },
+    "subs": [
+      {
+        "name": "Playa de Conchas",
+        "boss": {
+          "species": "conchito",
+          "level": 12,
+          "coins": 85,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "perla_marina",
+              0.14
+            ],
+            [
+              "esencia_agua",
+              0.08
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Dunas Cálidas",
+        "boss": {
+          "species": "dunagarra",
+          "level": 13,
+          "coins": 119,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "caracola_marea",
+              0.17
+            ],
+            [
+              "esencia_agua",
+              0.1
+            ],
+            [
+              "tonico_fuerza",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Pozas de Marea",
+        "boss": {
+          "species": "meduson",
+          "level": 15,
+          "coins": 153,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "perla_marina",
+              0.2
+            ],
+            [
+              "esencia_agua",
+              0.12
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.6,
+              "type": "shield"
+            },
+            {
+              "at": 0.3,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Acantilado Salado",
+        "boss": {
+          "species": "gaviotron",
+          "level": 16,
+          "coins": 187,
+          "drops": [
+            [
+              "polvo_brillante",
+              1
+            ],
+            [
+              "caracola_marea",
+              0.23
+            ],
+            [
+              "esencia_agua",
+              0.14
+            ],
+            [
+              "tonico_viento",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.65,
+              "type": "shield"
+            },
+            {
+              "at": 0.35,
+              "type": "regen"
+            },
+            {
+              "at": 0.15,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Arrecife del Cangrejón"
+      }
+    ]
   },
   "cavernas": {
     "name": "Cavernas Umbrías",
@@ -442,6 +937,10 @@
         [
           "cristal_mayor",
           0.4
+        ],
+        [
+          "esencia_luz",
+          0.2
         ]
       ],
       "phases": [
@@ -484,7 +983,168 @@
           "type": "shield"
         }
       ]
-    }
+    },
+    "subs": [
+      {
+        "name": "Boca de la Cueva",
+        "boss": {
+          "species": "estalactin",
+          "level": 18,
+          "coins": 120,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "corazon_roca",
+              0.14
+            ],
+            [
+              "esencia_luz",
+              0.08
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Galería de Cristal",
+        "boss": {
+          "species": "irisol",
+          "level": 20,
+          "coins": 168,
+          "drops": [
+            [
+              "polvo_brillante",
+              1
+            ],
+            [
+              "cristal_vital",
+              0.17
+            ],
+            [
+              "esencia_luz",
+              0.1
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Lago Subterráneo",
+        "boss": {
+          "species": "ciegofin",
+          "level": 22,
+          "coins": 216,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "corazon_roca",
+              0.2
+            ],
+            [
+              "esencia_luz",
+              0.12
+            ],
+            [
+              "tonico_viento",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.6,
+              "type": "shield"
+            },
+            {
+              "at": 0.3,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Mina Abandonada",
+        "boss": {
+          "species": "picomina",
+          "level": 24,
+          "coins": 264,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "cristal_vital",
+              0.23
+            ],
+            [
+              "esencia_luz",
+              0.14
+            ],
+            [
+              "tonico_fuerza",
+              0.25
+            ],
+            [
+              "superpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.65,
+              "type": "shield"
+            },
+            {
+              "at": 0.35,
+              "type": "regen"
+            },
+            {
+              "at": 0.15,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Trono de Gemolito"
+      }
+    ]
   },
   "volcan": {
     "name": "Volcán Ígneo",
@@ -567,6 +1227,10 @@
         [
           "nucleo_arcano",
           1
+        ],
+        [
+          "esencia_fuego",
+          0.22
         ]
       ],
       "phases": [
@@ -609,7 +1273,168 @@
           "type": "frenzy"
         }
       ]
-    }
+    },
+    "subs": [
+      {
+        "name": "Faldas de Ceniza",
+        "boss": {
+          "species": "ceniciento",
+          "level": 27,
+          "coins": 162,
+          "drops": [
+            [
+              "brasa",
+              1
+            ],
+            [
+              "anillo_brasas",
+              0.14
+            ],
+            [
+              "esencia_fuego",
+              0.08
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Ríos de Lava",
+        "boss": {
+          "species": "lavarrana",
+          "level": 29,
+          "coins": 227,
+          "drops": [
+            [
+              "brasa",
+              1
+            ],
+            [
+              "ascua_eterna",
+              0.17
+            ],
+            [
+              "esencia_fuego",
+              0.1
+            ],
+            [
+              "tonico_fuerza",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Fumarolas",
+        "boss": {
+          "species": "fumarolo",
+          "level": 31,
+          "coins": 292,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "anillo_brasas",
+              0.2
+            ],
+            [
+              "esencia_fuego",
+              0.12
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.6,
+              "type": "shield"
+            },
+            {
+              "at": 0.3,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Forja Ígnea",
+        "boss": {
+          "species": "yunquear",
+          "level": 33,
+          "coins": 358,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "ascua_eterna",
+              0.23
+            ],
+            [
+              "esencia_fuego",
+              0.14
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.65,
+              "type": "shield"
+            },
+            {
+              "at": 0.35,
+              "type": "regen"
+            },
+            {
+              "at": 0.15,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Cráter del Ignisaurio"
+      }
+    ]
   },
   "templo": {
     "name": "Templo Áureo",
@@ -696,6 +1521,14 @@
         [
           "hiperpocion",
           1
+        ],
+        [
+          "esencia_luz",
+          0.25
+        ],
+        [
+          "menta_caprichosa",
+          0.2
         ]
       ],
       "phases": [
@@ -742,7 +1575,168 @@
           "type": "enrage"
         }
       ]
-    }
+    },
+    "subs": [
+      {
+        "name": "Escalinata Dorada",
+        "boss": {
+          "species": "dorabel",
+          "level": 36,
+          "coins": 212,
+          "drops": [
+            [
+              "polvo_brillante",
+              1
+            ],
+            [
+              "orbe_solar",
+              0.14
+            ],
+            [
+              "esencia_luz",
+              0.08
+            ],
+            [
+              "tonico_fuerza",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Patio de Estatuas",
+        "boss": {
+          "species": "estatuin",
+          "level": 38,
+          "coins": 298,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "prisma_juicio",
+              0.17
+            ],
+            [
+              "esencia_luz",
+              0.1
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Biblioteca Sellada",
+        "boss": {
+          "species": "pergamin",
+          "level": 40,
+          "coins": 382,
+          "drops": [
+            [
+              "esencia_sombria",
+              1
+            ],
+            [
+              "orbe_solar",
+              0.2
+            ],
+            [
+              "esencia_luz",
+              0.12
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.6,
+              "type": "shield"
+            },
+            {
+              "at": 0.3,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Sala del Oráculo",
+        "boss": {
+          "species": "oraculux",
+          "level": 42,
+          "coins": 468,
+          "drops": [
+            [
+              "polvo_brillante",
+              1
+            ],
+            [
+              "prisma_juicio",
+              0.23
+            ],
+            [
+              "esencia_luz",
+              0.14
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.65,
+              "type": "shield"
+            },
+            {
+              "at": 0.35,
+              "type": "regen"
+            },
+            {
+              "at": 0.15,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Altar de Aurelión"
+      }
+    ]
   },
   "pantano": {
     "name": "Pantano Brumoso",
@@ -825,6 +1819,14 @@
         [
           "hiperpocion",
           1
+        ],
+        [
+          "esencia_oscuridad",
+          0.25
+        ],
+        [
+          "menta_caprichosa",
+          0.2
         ]
       ],
       "phases": [
@@ -841,7 +1843,168 @@
           "type": "enrage"
         }
       ]
-    }
+    },
+    "subs": [
+      {
+        "name": "Juncal Brumoso",
+        "boss": {
+          "species": "juncador",
+          "level": 45,
+          "coins": 250,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "colmillo_vampiro",
+              0.14
+            ],
+            [
+              "esencia_oscuridad",
+              0.08
+            ],
+            [
+              "tonico_viento",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Ciénaga Negra",
+        "boss": {
+          "species": "lodazor",
+          "level": 47,
+          "coins": 350,
+          "drops": [
+            [
+              "esencia_sombria",
+              1
+            ],
+            [
+              "velo_mistico",
+              0.17
+            ],
+            [
+              "esencia_oscuridad",
+              0.1
+            ],
+            [
+              "tonico_fuerza",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Cementerio Hundido",
+        "boss": {
+          "species": "farolanima",
+          "level": 49,
+          "coins": 450,
+          "drops": [
+            [
+              "esencia_sombria",
+              1
+            ],
+            [
+              "colmillo_vampiro",
+              0.2
+            ],
+            [
+              "esencia_oscuridad",
+              0.12
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.6,
+              "type": "shield"
+            },
+            {
+              "at": 0.3,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Raíces Ahogadas",
+        "boss": {
+          "species": "manglaro",
+          "level": 51,
+          "coins": 550,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "velo_mistico",
+              0.23
+            ],
+            [
+              "esencia_oscuridad",
+              0.14
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.65,
+              "type": "shield"
+            },
+            {
+              "at": 0.35,
+              "type": "regen"
+            },
+            {
+              "at": 0.15,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Guarida del Kraknoir"
+      }
+    ]
   },
   "abismo": {
     "name": "Abismo Eterno",
@@ -920,6 +2083,14 @@
         [
           "elixir",
           0.5
+        ],
+        [
+          "esencia_agua",
+          0.28
+        ],
+        [
+          "menta_caprichosa",
+          0.2
         ]
       ],
       "phases": [
@@ -966,7 +2137,168 @@
           "type": "enrage"
         }
       ]
-    }
+    },
+    "subs": [
+      {
+        "name": "Fosa Azul",
+        "boss": {
+          "species": "linternix",
+          "level": 55,
+          "coins": 275,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "caracola_marea",
+              0.14
+            ],
+            [
+              "esencia_agua",
+              0.08
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Bosque de Algas",
+        "boss": {
+          "species": "algasombra",
+          "level": 57,
+          "coins": 385,
+          "drops": [
+            [
+              "esencia_sombria",
+              1
+            ],
+            [
+              "pendiente_arcano",
+              0.17
+            ],
+            [
+              "esencia_agua",
+              0.1
+            ],
+            [
+              "tonico_viento",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Restos del Naufragio",
+        "boss": {
+          "species": "ancloso",
+          "level": 59,
+          "coins": 495,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "caracola_marea",
+              0.2
+            ],
+            [
+              "esencia_agua",
+              0.12
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.6,
+              "type": "shield"
+            },
+            {
+              "at": 0.3,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Corriente Abisal",
+        "boss": {
+          "species": "remolinor",
+          "level": 61,
+          "coins": 605,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "pendiente_arcano",
+              0.23
+            ],
+            [
+              "esencia_agua",
+              0.14
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.65,
+              "type": "shield"
+            },
+            {
+              "at": 0.35,
+              "type": "regen"
+            },
+            {
+              "at": 0.15,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Trono del Leviatán"
+      }
+    ]
   },
   "glaciar": {
     "name": "Glaciar Eterno",
@@ -1049,6 +2381,10 @@
         [
           "elixir",
           1
+        ],
+        [
+          "esencia_agua",
+          0.3
         ]
       ],
       "phases": [
@@ -1065,7 +2401,168 @@
           "type": "frenzy"
         }
       ]
-    }
+    },
+    "subs": [
+      {
+        "name": "Campos de Escarcha",
+        "boss": {
+          "species": "zorrescarcha",
+          "level": 66,
+          "coins": 375,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "escama_dura",
+              0.14
+            ],
+            [
+              "esencia_agua",
+              0.08
+            ],
+            [
+              "tonico_viento",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Grietas Azules",
+        "boss": {
+          "species": "grieton",
+          "level": 69,
+          "coins": 525,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "sello_equilibrio",
+              0.17
+            ],
+            [
+              "esencia_agua",
+              0.1
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Lago Helado",
+        "boss": {
+          "species": "morsalud",
+          "level": 72,
+          "coins": 675,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "escama_dura",
+              0.2
+            ],
+            [
+              "esencia_agua",
+              0.12
+            ],
+            [
+              "tonico_hierro",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.6,
+              "type": "shield"
+            },
+            {
+              "at": 0.3,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Aurora Boreal",
+        "boss": {
+          "species": "auralis",
+          "level": 75,
+          "coins": 825,
+          "drops": [
+            [
+              "polvo_brillante",
+              1
+            ],
+            [
+              "sello_equilibrio",
+              0.23
+            ],
+            [
+              "esencia_agua",
+              0.14
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.65,
+              "type": "shield"
+            },
+            {
+              "at": 0.35,
+              "type": "regen"
+            },
+            {
+              "at": 0.15,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Santuario de Auroris"
+      }
+    ]
   },
   "cumbre": {
     "name": "Cumbre Celeste",
@@ -1148,6 +2645,14 @@
         [
           "elixir",
           1
+        ],
+        [
+          "esencia_fuego",
+          0.3
+        ],
+        [
+          "cristal_pureza",
+          0.3
         ]
       ],
       "phases": [
@@ -1198,7 +2703,168 @@
           "type": "enrage"
         }
       ]
-    }
+    },
+    "subs": [
+      {
+        "name": "Sendas de Nubes",
+        "boss": {
+          "species": "tronubio",
+          "level": 80,
+          "coins": 500,
+          "drops": [
+            [
+              "gota",
+              1
+            ],
+            [
+              "pluma_huracan",
+              0.14
+            ],
+            [
+              "esencia_fuego",
+              0.08
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Picos del Trueno",
+        "boss": {
+          "species": "truenix",
+          "level": 83,
+          "coins": 700,
+          "drops": [
+            [
+              "polvo_brillante",
+              1
+            ],
+            [
+              "botas_viento",
+              0.17
+            ],
+            [
+              "esencia_fuego",
+              0.1
+            ],
+            [
+              "tonico_viento",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.4,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Jardín Celeste",
+        "boss": {
+          "species": "florastral",
+          "level": 86,
+          "coins": 900,
+          "drops": [
+            [
+              "piedra_runica",
+              1
+            ],
+            [
+              "pluma_huracan",
+              0.2
+            ],
+            [
+              "esencia_fuego",
+              0.12
+            ],
+            [
+              "tonico_magia",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.6,
+              "type": "shield"
+            },
+            {
+              "at": 0.3,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Mirador del Dragón",
+        "boss": {
+          "species": "draquin",
+          "level": 89,
+          "coins": 1100,
+          "drops": [
+            [
+              "brasa",
+              1
+            ],
+            [
+              "botas_viento",
+              0.23
+            ],
+            [
+              "esencia_fuego",
+              0.14
+            ],
+            [
+              "tonico_fuerza",
+              0.25
+            ],
+            [
+              "hiperpocion",
+              0.5
+            ]
+          ],
+          "phases": [
+            {
+              "at": 0.65,
+              "type": "shield"
+            },
+            {
+              "at": 0.35,
+              "type": "regen"
+            },
+            {
+              "at": 0.15,
+              "type": "enrage"
+            }
+          ]
+        }
+      },
+      {
+        "name": "Nido de Draconyx"
+      }
+    ]
   },
   "vacio": {
     "name": "Corazón del Vacío",
@@ -1267,6 +2933,14 @@
         [
           "fragmento_vacio",
           1
+        ],
+        [
+          "esencia_oscuridad",
+          0.3
+        ],
+        [
+          "menta",
+          0.25
         ]
       ],
       "phases": [

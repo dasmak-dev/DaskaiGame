@@ -193,9 +193,9 @@
       parts.push({ k: 'level', v: Math.round(gap) });
       if (info.danger.lv) parts.push({ k: 'danger', v: info.danger.lv });
       const mul = (k, v) => { if (v !== 1) { r *= v; parts.push({ k, v }); } };
-      mul('house', ds.some((d) => DK.daskai.species(d).house === info.house) ? R.house : 1);
+      mul('house', ds.some((d) => DK.daskai.house(d) === info.house) ? R.house : 1);
       // Débiles contra la casa de la zona (la casa de la zona es fuerte contra la suya)
-      const weak = info.house && D.houses[info.house] ? ds.filter((d) => D.houses[info.house].strongVs === DK.daskai.species(d).house).length : 0;
+      const weak = info.house && D.houses[info.house] ? ds.filter((d) => D.houses[info.house].strongVs === DK.daskai.house(d)).length : 0;
       mul('weak', Math.pow(R.weak || 1, weak));
       mul('size', (R.size || [])[Math.min(3, ds.length) - 1] || 1);
       mul('firme', Math.pow(R.firme, ds.filter((d) => NAT(d).risk).length));
@@ -231,7 +231,7 @@
         info, du, minutes: this.minutes(ds, durId), risk: this.risk(ds, zoneId, durId), riskInfo: this.riskInfo(ds, zoneId, durId), cost: this.cost(ds, zoneId, durId),
         exp: ds.map((d) => ({ d, n: this.expFor(d, zoneId, durId) })),
         rolls: Math.round((du.rolls + sum(ds, 'rolls')) * info.danger.loot), stone: Math.min(0.9, L.stone[i] * rare), gear: Math.min(0.9, L.gear[i] * rare),
-        houseMatch: ds.some((d) => DK.daskai.species(d).house === info.house),
+        houseMatch: ds.some((d) => DK.daskai.house(d) === info.house),
         bonuses: ds.filter((d) => C().natures[natureOf(d)] && C().natures[natureOf(d)].key).map((d) => ({ d, key: C().natures[natureOf(d)].key })),
       };
     },
@@ -397,7 +397,7 @@
       if (!s.req || s.req.day !== day) {
         let seed = 0; for (const ch of day) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
         const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-        const zones = this.zones(), houses = [...new Set(DK.party.all().filter((d) => !d.temp).map((d) => DK.daskai.species(d).house))];
+        const zones = this.zones(), houses = [...new Set(DK.party.all().filter((d) => !d.temp).map((d) => DK.daskai.house(d)))];
         const pool = [];
         if (zones.length) pool.push(() => { const z = zones[Math.floor(rnd() * zones.length)]; return { type: 'zone', zone: z.id }; });
         pool.push(() => ({ type: 'long' }));
@@ -431,7 +431,7 @@
       this.requests().forEach((r) => {
         if (r.done) return;
         const n = Object.values(rep.items).reduce((a, b) => a + b, 0) + rep.gear.length;
-        const ok = r.type === 'zone' ? rep.zone === r.zone : r.type === 'long' ? rep.dur === 'long' : r.type === 'house' ? ds.some((d) => DK.daskai.species(d).house === r.house)
+        const ok = r.type === 'zone' ? rep.zone === r.zone : r.type === 'long' ? rep.dur === 'long' : r.type === 'house' ? ds.some((d) => DK.daskai.house(d) === r.house)
           : r.type === 'items' ? n >= r.n : r.type === 'safe' ? !rep.hurt && this.zoneInfo(rep.zone).lv >= r.lv : false;
         if (ok) { r.done = true; done.push(r); }
       });

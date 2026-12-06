@@ -210,11 +210,11 @@
 
     // v4.90: buscador, orden y páginas (con muchos daskai la lista era enorme)
     params.who = params.who || 'all'; params.wsort = params.wsort || 'lv';
-    const SORT = { lv: (a, b) => b.level - a.level, name: (a, b) => DK.daskai.name(a).localeCompare(DK.daskai.name(b)), house: (a, b) => DK.daskai.species(a).house.localeCompare(DK.daskai.species(b).house) || b.level - a.level };
+    const SORT = { lv: (a, b) => b.level - a.level, name: (a, b) => DK.daskai.name(a).localeCompare(DK.daskai.name(b)), house: (a, b) => DK.daskai.house(a).localeCompare(DK.daskai.house(b)) || b.level - a.level };
     const all = DK.party.all().filter((d) => !d.temp && !X().isTraining(d.uid)).sort(SORT[params.wsort] || SORT.lv);
     const wq = (params.wq || '').trim().toLowerCase();
     const okQ = (d) => !wq || DK.daskai.name(d).toLowerCase().includes(wq) || (DK.daskai.species(d).name || '').toLowerCase().includes(wq)
-      || DK.tr('houses', D.houses[DK.daskai.species(d).house] || {}).toLowerCase().includes(wq) || String(d.level) === wq;
+      || DK.tr('houses', D.houses[DK.daskai.house(d)] || {}).toLowerCase().includes(wq) || String(d.level) === wq;
     const shown = all.filter((x) => (params.who === 'all' || (params.who === 'team') === DK.party.isActive(x.uid)) && okQ(x));
     const per = DK.ui.isNarrow() ? 9 : 16, pages = Math.max(1, Math.ceil(shown.length / per));
     params.wpage = Math.min(Math.max(0, params.wpage || 0), pages - 1);
@@ -222,7 +222,7 @@
     if (params.listOpen == null) params.listOpen = !sel.length;
     const listOpen = !!params.listOpen;
     const toggle = (d) => { const i = sel.indexOf(d.uid); if (i >= 0) sel.splice(i, 1); else if (sel.length < C.partyMax) sel.push(d.uid); if (sel.length >= C.partyMax) params.listOpen = false; DK.audio.sfx('select'); refresh(); };
-    const weakVs = (d) => info && hs && hs.strongVs === DK.daskai.species(d).house;
+    const weakVs = (d) => info && hs && hs.strongVs === DK.daskai.house(d);
     const tile = (d) => {
       const why = X().cannotMember(d), on = sel.includes(d.uid), sp = DK.daskai.species(d), nat = C.natures[d.nature || 'equilibrada'];
       return h('button', { class: 'tr-tile ex-tile' + (on ? ' on' : '') + (why ? ' off' : ''), type: 'button', disabled: !!why || (!on && sel.length >= C.partyMax), 'aria-pressed': on,
