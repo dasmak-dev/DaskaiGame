@@ -109,7 +109,7 @@
     if (!c.url || !c.key) throw new Error('Falta la conexión con Supabase (URL y clave pública): ábrela en «Conexión».');
     let r;
     try { r = await fetch(`${c.url}/auth/v1/${path}`, { method: 'POST', headers: { apikey: c.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
-    catch (e) { throw new Error(`No se pudo conectar con ${c.url}. Revisa tu conexión o que la URL de «Conexión» sea correcta.`); }
+    catch (e) { throw new Error(`No se pudo conectar con ${c.url}. Revisa tu conexión y la URL de «Conexión». Si están bien, puede que el proyecto de Supabase esté pausado: entra en supabase.com y pulsa «Restore project».`); }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
       const code = j.error_code || j.code || '';
@@ -126,7 +126,9 @@
     const c = cfg();
     if (!session) throw new Error('nosession');
     if (session.expires_at - Date.now() < 60000) await refresh();
-    const r = await fetch(`${c.url}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: c.key, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    let r;
+    try { r = await fetch(`${c.url}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: c.key, Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) }); }
+    catch (e) { const er = new Error('No hay conexión con el servidor de Supabase. Si tu internet funciona, puede que el proyecto esté pausado: entra en supabase.com y pulsa «Restore project».'); er.net = true; throw er; } // v5.49
     if (r.status === 401 && retry) { await refresh(); return rpc(name, body, false); }
     const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = txt; }
     if (!r.ok) { const m = (j && (j.message || j.hint)) || ('HTTP ' + r.status); throw new Error(/notadmin/.test(m) ? 'Esta cuenta no es admin.' : m); }
@@ -187,13 +189,14 @@
     reports: (open) => rpc('admin_reports', { p_open: open }), closeReport: (id, tid) => rpc('admin_report_close', { p_report: id || null, p_tid: tid || null }),
     news: () => rpc('admin_news_list'), newsSave: (n) => rpc('admin_news_save', n.p_img ? n : (({ p_img, ...x }) => x)(n)), // (sin imagen funciona también con la base de datos de la v5.40) newsDelete: (id) => rpc('admin_news_delete', { p_news: id }),
     send: (tid, text, gift, img) => rpc('admin_send', Object.assign({ p_tid: tid, p_text: text, p_gift: gift || null }, img ? { p_img: img } : {})),
+    status: () => rpc('admin_status'), ping: () => rpc('dk_ping', { p_src: 'admin' }), // v5.49
     analytics: (d) => rpc('admin_analytics', { p_days: d }), weekly: () => rpc('admin_weekly_reports'), weeklyRun: (cur, email) => rpc('admin_weekly_run', { p_current: !!cur, p_email: !!email }), clans: () => rpc('admin_clans'), clanDelete: (id) => rpc('admin_clan_delete', { p_clan: id }),
     threads: () => rpc('admin_threads'), thread: (tid) => rpc('admin_thread', { p_tid: tid }), dms: (tid) => rpc('admin_dms', { p_tid: tid }), log: () => rpc('admin_log_list', { p_limit: 300 }),
   };
 
   /* ---------------- Estructura ---------------- */
   const NAV = [['home', 'Resumen', 'chart'], ['players', 'Jugadores', 'users'], ['support', 'Soporte', 'mail'], ['reports', 'Denuncias', 'alert'],
-    ['flagged', 'Sospechosos', 'flag'], ['boards', 'Clasificaciones', 'trophy'], ['news', 'Noticias', 'megaphone'], ['gifts', 'Regalos', 'gift'], ['weekly', 'Informes', 'scroll'], ['stats', 'Estadísticas', 'compass'], ['clans', 'Clanes', 'crown'], ['log', 'Registro', 'list'], ['settings', 'Ajustes', 'settings']];
+    ['flagged', 'Sospechosos', 'flag'], ['boards', 'Clasificaciones', 'trophy'], ['news', 'Noticias', 'megaphone'], ['gifts', 'Regalos', 'gift'], ['weekly', 'Informes', 'scroll'], ['stats', 'Estadísticas', 'compass'], ['balance', 'Equilibrio', 'scale'], ['clans', 'Clanes', 'crown'], ['status', 'Estado', 'gauge'], ['log', 'Registro', 'list'], ['settings', 'Ajustes', 'settings']];
   let badges = {};
   /*
    * v5.42.1: el marco (menú, cabecera y cuerpo) se crea UNA vez; al cambiar de sección o pulsar un botón sólo se
@@ -284,10 +287,13 @@
   /* ---------------- Resumen ---------------- */
   const statBox = (label, value, hash, cls = '') => el(hash ? 'a' : 'div', { class: 'astat ' + cls, href: hash ? '#' + hash : null }, el('small', null, label), el('b', null, fmtN(value)));
   const homeView = () => section('home', 'Resumen', async () => {
-    const [s, threads] = await Promise.all([API.stats(), API.threads()]);
+    const [s, threads, C] = await Promise.all([API.stats(), API.threads(), statusChecks().catch(() => null)]);
     badges = { support: s.support || 0, reports: s.reports || 0, flagged: s.flagged || 0 };
     const max = Math.max(1, ...(s.byDay || []).map((d) => d.n));
     return [
+      // v5.49: resumen del estado del servidor (detalle en la pestaña Estado)
+      C ? el('a', { class: 'ast-sum ' + (C.bad ? 'bad' : C.warn ? 'warn' : 'ok'), href: '#status' }, icon(C.bad || C.warn ? 'alert' : 'checkCircle', 16),
+        el('span', null, C.bad ? `Estado: ${C.bad} problema${C.bad > 1 ? 's' : ''}` : C.warn ? `Estado: ${C.warn} aviso${C.warn > 1 ? 's' : ''}` : 'Estado: todo en orden'), el('small', { class: 'muted' }, `servidor en ${C.ms} ms · ver detalle`)) : null,
       el('div', { class: 'astats' }, statBox('Jugadores', s.players, 'players'), statBox('Activos 24 h', s.active24), statBox('Activos 7 días', s.active7), statBox('Nuevos 7 días', s.new7),
         statBox('Soporte sin leer', s.support, 'support', s.support ? 'warn' : ''), statBox('Denuncias abiertas', s.reports, 'reports', s.reports ? 'warn' : ''),
         statBox('Récords sospechosos', s.flagged, 'flagged', s.flagged ? 'warn' : ''), statBox('Baneados', s.banned, 'players/banned'), statBox('Noticias activas', s.news, 'news'),
@@ -651,7 +657,7 @@
   const KIND = { exp: ['Expediciones por zona y final', 'Zona · final', 'pisos de media'], death: ['Dónde se cae (zona · piso)', 'Zona · piso', null], boss: ['Jefes', 'Zona · resultado', null],
     kind: ['Tipo de expedición', 'Tipo · final', null], size: ['Tamaño del mapa', 'Tamaño · final', null], rune: ['Runas usadas', 'Runa · final', null], corr: ['Corrupción', 'Nivel · final', null],
     nightmare: ['Pesadilla', 'Final', null], fallen: ['Daskai caídos (permadeath)', 'Zona · nivel', null], duel: ['Duelos', 'Resultado', null], active: ['Jugadores activos (días-jugador)', '', null],
-    version: ['Versiones', 'Versión', null], lang: ['Idiomas', 'Idioma', null], teamlv: ['Nivel máximo del equipo', 'Nivel', null] };
+    version: ['Versiones', 'Versión', null], lang: ['Idiomas', 'Idioma', null], teamlv: ['Nivel máximo del equipo', 'Nivel', null], festival: ['Festivales', 'Festival · final', null] };
   const OUT = { completed: 'completada', retreat: 'retirada', campfire: 'hoguera', lost: 'perdida', lostBoss: 'perdida en el jefe', won: 'ganado', fled: 'huida', normal: 'normal', abismo: 'Abismo', averno: 'Averno', small: 'pequeño', medium: 'mediano', xl: 'XL' };
   const zoneLbl = (key) => key.split(':').map((x, i) => (i === 0 && D().zones && D().zones[x] ? D().zones[x].name : OUT[x] || x.replace(/^f(\d+)$/, 'piso $1').replace(/^d(\d+)$/, 'mapa $1'))).join(' · ');
   /* v5.47: informes semanales (los crea la base de datos cada lunes; ver docs/ONLINE-SUPABASE.md §11) */
@@ -695,6 +701,130 @@
       el('td', null, btn('Borrar', async () => { const r = await ask('Borrar clan', `Escribe ${c.tag} para borrar el clan «${c.name}» (sus miembros quedan sin clan).`, '', { ok: 'Borrar', danger: true }); if (r && r.trim().toUpperCase() === c.tag) { try { await API.clanDelete(c.id); toast('Clan borrado'); clansView(); } catch (e) { toast(e.message, true); } } }, 'ghost danger-t asm', 'trash')))))) : card(null, el('p', { class: 'muted' }, 'Aún no hay clanes.'));
   });
 
+  /* ---------------- v5.49: estado del servidor ---------------- */
+  /** Sin conexión al abrir el panel: se mantiene la sesión y se ofrece reintentar. */
+  function offlineView(e) {
+    put(root, el('div', { class: 'alog' }, el('div', { class: 'acard alog-c' },
+      el('div', { class: 'alog-t' }, icon('alert', 28), el('h1', null, 'Sin conexión con el servidor'), el('small', { class: 'muted mono' }, cfg().url || '')),
+      el('p', null, e && e.message ? e.message : 'No se ha podido conectar.'),
+      el('ul', { class: 'small muted' }, el('li', null, 'Proyecto pausado: en supabase.com, abre el proyecto y pulsa «Restore project» (tarda unos minutos).'),
+        el('li', null, 'Si el proyecto ya no aparece, hay que crear otro y ejecutar el SQL de docs/ONLINE-SUPABASE.md.'),
+        el('li', null, 'Tu sesión se mantiene: cuando vuelva, entra sin escribir la contraseña.')),
+      el('div', { class: 'row gap-s' }, btn('Reintentar', () => location.reload(), 'primary', 'refresh'), btn('Salir', () => { saveSession(null); loginView(); }, 'ghost')))));
+  }
+  const SCHEMA = '5.49';
+  const daysAgo = (d) => (d ? (Date.now() - new Date(d).getTime()) / 864e5 : Infinity);
+  /** Una comprobación: icono de estado, título, detalle y (si hace falta) qué hacer. */
+  const check = (lvl, title, detail, todo) => el('div', { class: 'ast-row ' + lvl }, el('span', { class: 'ast-dot' }, icon(lvl === 'ok' ? 'checkCircle' : lvl === 'info' ? 'info' : 'alert', 16)),
+    el('div', null, el('b', null, title), detail ? el('div', { class: 'small' }, detail) : null, todo ? el('div', { class: 'small muted' }, todo) : null));
+  /** Comprobaciones a partir de admin_status (o de lo que se pueda si falta el SQL de la v5.49). */
+  async function statusChecks() {
+    const t0 = performance.now(); let S = null, err = null;
+    try { S = await API.status(); } catch (e) { err = e; }
+    const ms = Math.round(performance.now() - t0), out = [];
+    if (err && err.net) return { S: null, ms, list: [check('bad', 'Servidor: sin conexión', err.message)], bad: 1, warn: 0 };
+    out.push(check(ms > 2500 ? 'warn' : 'ok', 'Servidor', `Responde en ${ms} ms.`, ms > 2500 ? 'Va lento: puede que acabe de despertar.' : null));
+    if (!S) {
+      out.push(check('warn', 'SQL de la v5.49 sin ejecutar', 'No existe admin_status() en la base de datos, así que aquí sólo se ve lo básico.', 'Ejecuta el SQL de la v5.49 (docs/ONLINE-SUPABASE.md §12) en Supabase → SQL Editor.'));
+      try { const W = await API.weekly(), r = (W && W.reports || [])[0]; S = { report: r ? { week: r.week, created_at: r.created_at, emailed_at: r.emailed_at, email_note: r.email_note } : null, email: W && W.email, ext: { pg_cron: W && W.cron } }; } catch (e) { S = {}; }
+    } else {
+      const v = S.schema ? String(S.schema) : null;
+      out.push(check(v === SCHEMA ? 'ok' : 'warn', 'SQL del servidor', v ? `Versión ${v}.` : 'Sin versión apuntada.', v === SCHEMA ? null : `El panel espera la ${SCHEMA}: ejecuta el SQL que falte.`));
+      const g = (S.pings || {}).github;
+      out.push(g ? check(daysAgo(g.at) < 4 ? 'ok' : 'warn', 'Mantener despierto (GitHub)', `Última llamada ${ago(g.at)} · ${fmtN(g.n)} en total.`, daysAgo(g.at) < 4 ? null : 'Hace más de 3 días: mira GitHub → Actions → «Mantener despierto Supabase» (si está apagado, «Enable workflow»).')
+        : check('warn', 'Mantener despierto (GitHub)', 'Todavía no ha llegado ninguna llamada.', 'Sube .github/workflows/keepalive.yml al repositorio y lánzalo una vez a mano en GitHub → Actions → «Run workflow».'));
+      const P = S.players || {};
+      out.push(check(daysAgo(P.last) < 3 ? 'ok' : 'warn', 'Jugadores', `${fmtN(P.total)} en total · ${fmtN(P.active24)} activos en 24 h · ${fmtN(P.active7)} en 7 días.`, P.last ? 'Último perfil guardado ' + ago(P.last) + '.' : null));
+      const gv = window.DK && DK.version, vs = S.versions || [], tot = vs.reduce((a, x) => a + x.n, 0), on = gv ? (vs.find((x) => x.v === gv) || { n: 0 }).n : 0;
+      if (tot) out.push(check(gv && on / tot < 0.5 ? 'info' : 'ok', 'Versiones del juego (7 días)', vs.map((x) => `${x.v}: ${x.n}`).join(' · '), gv ? `${Math.round((on / tot) * 100)} % ya tiene la ${gv}.` : null));
+      out.push(check(daysAgo(S.analytics) < 3 ? 'ok' : 'info', 'Estadísticas anónimas', S.analytics ? `Último día con datos: ${S.analytics}.` : 'Aún no hay datos.'));
+      const mb = +S.dbMb || 0;
+      out.push(check(mb > 400 ? 'bad' : mb > 300 ? 'warn' : 'ok', 'Tamaño de la base de datos', `${mb} MB de 500 MB (plan gratuito).`, mb > 300 ? 'Revisa la limpieza (dk_cleanup) o los guardados en la nube.' : null));
+      if (S.cron === null) out.push(check('info', 'Tareas programadas', 'No se puede leer pg_cron desde aquí.'));
+      else {
+        const jobs = S.cron || [], runs = S.runs || [], failed = runs.filter((r) => r.status === 'failed');
+        out.push(check(!jobs.length ? 'warn' : failed.length ? 'bad' : 'ok', 'Tareas programadas (pg_cron)', jobs.length ? jobs.map((j) => `${j.name} (${j.schedule})${j.active ? '' : ' · apagada'}`).join(' · ') : 'No hay ninguna.',
+          failed.length ? `Fallo ${ago(failed[0].start)}: ${failed[0].msg || '?'}` : runs.length ? `Última ejecución ${ago(runs[0].start)}: ${runs[0].status}.` : null));
+      }
+    }
+    const R = S.report;
+    out.push(R ? check(daysAgo(R.created_at) < 9 ? 'ok' : 'warn', 'Informe semanal', `Semana ${R.week} (${R.from || '?'} → ${R.to || '?'}) · generado ${ago(R.created_at)}.`, daysAgo(R.created_at) < 9 ? null : 'Lleva más de una semana sin generarse: mira las tareas programadas.')
+      : check('warn', 'Informe semanal', 'Todavía no hay ninguno.', 'Panel → Informes → «Generar la semana pasada».'));
+    out.push(check(S.email ? (R && R.emailed_at ? 'ok' : 'info') : 'info', 'Correo del informe', S.email ? (R && R.emailed_at ? 'Último envío ' + ago(R.emailed_at) + '.' : 'Configurado; aún no se ha enviado ' + (R && R.email_note ? `(${R.email_note})` : '') + '.') : 'Sin configurar (opcional: clave de Resend en el Vault).'));
+    const bad = out.filter((x) => x.classList.contains('bad')).length, warn = out.filter((x) => x.classList.contains('warn')).length;
+    return { S, ms, list: out, bad, warn };
+  }
+  const statusView = () => section('status', 'Estado', async () => {
+    const C = await statusChecks();
+    API.ping().catch(() => null); // (abrir el panel también cuenta como actividad)
+    const head = C.bad ? ['bad', `${C.bad} problema${C.bad > 1 ? 's' : ''}`] : C.warn ? ['warn', `${C.warn} aviso${C.warn > 1 ? 's' : ''}`] : ['ok', 'Todo en orden'];
+    return [el('div', { class: 'row gap-s' }, pill(head[1], head[0]), el('small', { class: 'muted' }, 'Comprobado ' + new Date().toLocaleTimeString('es'))),
+      card(null, el('div', { class: 'ast-list' }, C.list))];
+  });
+
+  /* ---------------- v5.49: equilibrio (a partir de las estadísticas anónimas) ---------------- */
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  const isWin = (o) => o === 'completed' || o === 'won';
+  const isLoss = (o) => /^lost/.test(o || '');
+  /** Agrupa «clave:final» → { [clave]: { n, win, loss, sum } } */
+  function rates(rows, kind) {
+    const out = {};
+    (rows || []).filter((r) => r.kind === kind).forEach((r) => {
+      const i = r.key.lastIndexOf(':'), k = i > 0 ? r.key.slice(0, i) : r.key, o = i > 0 ? r.key.slice(i + 1) : '';
+      const x = (out[k] = out[k] || { n: 0, win: 0, loss: 0, sum: 0 });
+      x.n += r.n; x.sum += +r.sum || 0; if (isWin(o)) x.win += r.n; if (isLoss(o)) x.loss += r.n;
+    });
+    return out;
+  }
+  const bar = (v, cls = '') => el('div', { class: 'abal-bar ' + cls }, el('i', { style: { width: Math.max(2, Math.min(100, v)) + '%' } }), el('span', null, v + ' %'));
+  const balanceView = (days) => section('balance', 'Equilibrio', async () => {
+    const rows = await API.analytics(days);
+    const min = +(LS.get('dkadm.balMin') || 20);
+    const pick = el('div', { class: 'row gap-s wrap' }, [7, 30, 90].map((d) => btn(d + ' días', () => go('balance/' + d), d === days ? 'asm' : 'ghost asm')),
+      el('label', { class: 'small muted row gap-s nowrap' }, 'Mínimo de casos para avisar', el('select', { class: 'ai asm', style: { width: 'auto' }, onChange: (e) => { LS.set('dkadm.balMin', e.target.value); balanceView(days); } },
+        [10, 20, 50, 100].map((n) => el('option', { value: n, selected: n === min }, n)))));
+    if (!rows || !rows.length) return [pick, card(null, el('p', { class: 'muted' }, 'Aún no hay datos (los juegos los envían cada 10 minutos si el jugador no lo ha desactivado).'))];
+    const Z = (id) => (D().zones && D().zones[id] ? D().zones[id].name : id);
+    const RN = (id) => { try { const n = DK.t('rune.' + id + '.name'); return n && n !== 'rune.' + id + '.name' ? n : id; } catch (e) { return id; } };
+    const exp = rates(rows, 'exp'), boss = rates(rows, 'boss'), rune = rates(rows, 'rune'), corr = rates(rows, 'corr'), kinds = rates(rows, 'kind'), sizes = rates(rows, 'size');
+    const all = Object.values(exp).reduce((a, x) => ({ n: a.n + x.n, win: a.win + x.win }), { n: 0, win: 0 }), avg = pct(all.win, all.n);
+    const alerts = [];
+    const say = (lvl, txt, why) => alerts.push({ lvl, txt, why });
+    // Zonas: ¿demasiado difíciles o demasiado fáciles?
+    Object.entries(exp).forEach(([z, x]) => { if (x.n < min) return; const w = pct(x.win, x.n);
+      if (w < 25) say('bad', `${Z(z)}: sólo termina el ${w} % de las expediciones`, `${x.n} expediciones · media del juego ${avg} %`);
+      else if (w > 92) say('warn', `${Z(z)}: la termina casi todo el mundo (${w} %)`, `${x.n} expediciones`); });
+    // Jefes
+    Object.entries(boss).forEach(([z, x]) => { if (x.n < min) return; const w = pct(x.win, x.n);
+      if (w < 35) say('bad', `Jefe de ${Z(z)}: sólo se le gana el ${w} % de las veces`, `${x.n} combates`);
+      else if (w > 95) say('warn', `Jefe de ${Z(z)}: casi nunca pierde nadie (${w} %)`, `${x.n} combates`); });
+    // Runas: lejos de la media
+    Object.entries(rune).forEach(([r, x]) => { if (x.n < min) return; const w = pct(x.win, x.n), d = w - avg;
+      if (Math.abs(d) >= 15) say('warn', `Runa «${RN(r)}»: ${d > 0 ? 'gana' : 'pierde'} mucho más de lo normal (${w} % frente al ${avg} %)`, `${x.n} expediciones con ella`); });
+    // Corrupción: cada nivel debería ser más difícil que el anterior
+    const cl = Object.keys(corr).map((k) => [+k.replace(/\D/g, ''), corr[k]]).filter(([, x]) => x.n >= min).sort((a, b) => a[0] - b[0]);
+    cl.forEach(([lv, x], i) => { if (!i) return; const [plv, p] = cl[i - 1], w = pct(x.win, x.n), pw = pct(p.win, p.n);
+      if (w > pw + 10) say('warn', `Corrupción ${lv} se gana más que la ${plv} (${w} % frente al ${pw} %)`, 'Debería ser más difícil que la anterior.'); });
+    // Picos de muertes: un piso que se lleva gran parte de las derrotas de una zona
+    const deaths = {}; rows.filter((r) => r.kind === 'death').forEach((r) => { const [z, ...rest] = r.key.split(':'); const f = rest[rest.length - 1]; const d = (deaths[z] = deaths[z] || { n: 0, f: {} }); d.n += r.n; d.f[f] = (d.f[f] || 0) + r.n; });
+    Object.entries(deaths).forEach(([z, d]) => { if (d.n < min) return; const [f, n] = Object.entries(d.f).sort((a, b) => b[1] - a[1])[0];
+      if (n / d.n >= 0.35) say('warn', `${Z(z)}: el ${pct(n, d.n)} % de las derrotas son en el ${zoneLbl(f)}`, `${d.n} derrotas en la zona: revisa ese tramo del mapa.`); });
+    const order = { bad: 0, warn: 1 };
+    alerts.sort((a, b) => order[a.lvl] - order[b.lvl]);
+    const tbl = (title, obj, label, opts = {}) => { const list = Object.entries(obj).sort((a, b) => (opts.sort ? opts.sort(a, b) : b[1].n - a[1].n));
+      return list.length ? card(title, table([label, 'Veces', opts.winLabel || '% gana', opts.avgLabel || ''], list.map(([k, x]) => { const w = pct(x.win, x.n), few = x.n < min;
+        return el('tr', { class: few ? 'muted' : '' }, el('td', null, opts.name ? opts.name(k) : k), el('td', null, fmtN(x.n)), el('td', null, bar(w, few ? '' : w < 30 ? 'bad' : w > 90 ? 'warn' : 'ok')), el('td', null, opts.avg ? (x.sum / x.n).toFixed(1) : '')); }))) : null; };
+    return [pick,
+      el('p', { class: 'muted small' }, `Media del juego: termina el ${avg} % de las expediciones (${fmtN(all.n)} en ${days} días). Las filas grises tienen menos de ${min} casos: no se usan para los avisos.`),
+      card(alerts.length ? `Avisos (${alerts.length})` : 'Avisos', alerts.length ? el('div', { class: 'ast-list' }, alerts.map((a) => check(a.lvl, a.txt, a.why))) : check('ok', 'Nada destaca', `Con al menos ${min} casos, ninguna zona, jefe, runa o nivel de corrupción se sale de lo normal.`)),
+      tbl('Zonas: expediciones terminadas', exp, 'Zona', { name: Z, avg: true, avgLabel: 'pisos de media' }),
+      tbl('Jefes', boss, 'Zona', { name: Z }),
+      tbl('Runas', rune, 'Runa', { name: RN }),
+      tbl('Corrupción', corr, 'Nivel', { name: (k) => 'Corrupción ' + k.replace(/\D/g, ''), sort: (a, b) => +a[0].replace(/\D/g, '') - +b[0].replace(/\D/g, '') }),
+      tbl('Tipos de expedición', kinds, 'Tipo', { name: (k) => OUT[k] || k }),
+      tbl('Tamaño del mapa', sizes, 'Tamaño', { name: (k) => OUT[k] || k })];
+  });
+
   /* ---------------- Registro y ajustes ---------------- */
   const LOGTXT = { ban: 'Baneo', unban: 'Quitó baneo', rename: 'Renombró', score_ok: 'Récord visible', score_flag: 'Ocultó récord', score_delete: 'Borró récord', reset_scores: 'Borró récords', delete_player: 'Borró jugador', report_close: 'Cerró denuncias', news_save: 'Guardó noticia', news_delete: 'Borró noticia', send: 'Envió mensaje/regalo' };
   const logView = () => section('log', 'Registro', async () => {
@@ -731,6 +861,8 @@
       else if (k === 'weekly') weeklyView(+a || 0);
       else if (k === 'stats') statsView(+a || 7);
       else if (k === 'clans') clansView();
+      else if (k === 'status') statusView();
+      else if (k === 'balance') balanceView(+a || 30);
       else if (k === 'settings') settingsView();
       else homeView();
     } catch (e) { put(root, fail(e)); }
@@ -739,7 +871,7 @@
 
   (async function start() {
     await loadGame();
-    if (session) { try { const w = await API.whoami(); if (!w || !w.admin) { saveSession(null); loginView('La sesión ha caducado o la cuenta no es admin.'); return; } } catch (e) { saveSession(null); loginView(e.message === 'nosession' ? '' : 'Vuelve a entrar.'); return; } }
+    if (session) { try { const w = await API.whoami(); if (!w || !w.admin) { saveSession(null); loginView('La sesión ha caducado o la cuenta no es admin.'); return; } } catch (e) { if (e.net || /No se pudo conectar/.test(e.message || '')) { offlineView(e); return; } saveSession(null); loginView(e.message === 'nosession' ? '' : 'Vuelve a entrar.'); return; } }
     route();
   })();
   window.DKADM = { API, route, G }; // (para pruebas)

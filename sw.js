@@ -6,7 +6,7 @@
  * sube el número de CACHE para que los jugadores reciban la versión
  * nueva. (Sólo funciona servido por http/https, no con file://).
  * ============================================================= */
-const CACHE = 'daskai-v5.48.1';
+const CACHE = 'daskai-v5.49.0';
 const FILES = [
     './',
     './css/cursor.css',
@@ -55,6 +55,7 @@ const FILES = [
     './js/components/hoverCard.js',
     './js/components/onlineViews.js',
     './js/components/communityViews.js',
+    './js/components/netStatus.js',
     './js/components/forgeBench.js',
     './js/components/runeBench.js',
     './js/components/palette.js',
@@ -145,6 +146,7 @@ const FILES = [
     './js/systems/telemetry.js',
     './js/systems/notify.js',
     './js/systems/weekly.js',
+    './js/systems/festival.js',
     './js/systems/training.js',
     './js/systems/curses.js',
     './js/systems/inventory.js',
@@ -181,9 +183,12 @@ self.addEventListener('notificationclick', (e) => {
 // Primero la caché; si no está, red (y se guarda para la próxima vez)
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  // v5.48.2: lo de otros dominios (Supabase, fuentes…) va directo a la red. Antes, si fallaba, se contestaba con
+  // index.html y un 200, así que el juego recibía una página en vez de un error claro.
+  if (new URL(e.request.url).origin !== location.origin) return;
   if (/\/admin(\.html|\.css)?(\?|$)|\/js\/admin\//.test(new URL(e.request.url).pathname)) return; // v5.40: el panel de admin siempre de la red
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request).then((res) => {
     if (res.ok && new URL(e.request.url).origin === location.origin) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
     return res;
-  }).catch(() => caches.match('./index.html'))));
+  }).catch(() => (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
 });

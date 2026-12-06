@@ -1,0 +1,45 @@
+# v5.49: mantiene despierto el proyecto de Supabase del juego.
+#
+# Los proyectos gratuitos de Supabase se pausan si pasan unos días sin uso. Cada 3 días este trabajo hace una
+# llamada pequeña al servidor (dk_ping, que apunta la hora; si aún no existe, lee las noticias) para que cuente
+# como actividad. La dirección y la clave PÚBLICA se leen de js/data/config.js, así que si cambias de proyecto
+# no hay que tocar nada aquí.
+#
+# Ojo: GitHub apaga los trabajos programados de un repositorio sin cambios en 60 días. Si pasa, te avisa por
+# correo y basta con entrar en Actions → «Mantener despierto Supabase» → «Enable workflow».
+name: Mantener despierto Supabase
+
+on:
+  schedule:
+    - cron: '17 6 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: js/data/config.js
+          sparse-checkout-cone-mode: false
+      - name: Llamar al servidor
+        run: |
+          URL=$(grep -oE "supabaseUrl: *'[^']+'" js/data/config.js | sed -E "s/.*'([^']+)'/\1/")
+          KEY=$(grep -oE "supabaseKey: *'[^']+'" js/data/config.js | sed -E "s/.*'([^']+)'/\1/")
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "El juego no tiene servidor configurado"; exit 0; fi
+          echo "Servidor: $URL"
+          CODE=$(curl -s -o out.txt -w '%{http_code}' -X POST "$URL/rest/v1/rpc/dk_ping" \
+            -H "apikey: $KEY" -H 'Content-Type: application/json' -d '{"p_src":"github"}' || echo 000)
+          echo "dk_ping → $CODE $(head -c 200 out.txt)"
+          if [ "$CODE" != "200" ]; then
+            CODE=$(curl -s -o out.txt -w '%{http_code}' "$URL/rest/v1/news_public?select=id&limit=1" -H "apikey: $KEY" || echo 000)
+            echo "news_public → $CODE $(head -c 200 out.txt)"
+          fi
+          if [ "$CODE" = "000" ]; then
+            echo "::error::No se puede llegar al servidor. Puede que el proyecto esté pausado: reactívalo en el panel de Supabase (Restore project)."
+            exit 1
+          fi

@@ -44,14 +44,19 @@
       const plus = DK.expedition.active() ? DK.expedition.levelBonus() : 0;
       // v5.31: en el Averno el nivel no sale de la zona: sube con los pisos y los jefes (DK.averno.level), hasta 120
       const av = DK.averno && DK.averno.on();
-      const wk = !av && DK.expedition.active() && DK.expedition.active().weekly ? DK.expedition.active().weeklyLv || DK.weekly.teamLevel() : 0; // v5.40: desafío semanal: según tu equipo
+      const ex0 = DK.expedition.active();
+      const wk = !av && ex0 && (ex0.weekly || ex0.festival) ? ex0.weeklyLv || DK.weekly.teamLevel() : 0; // (v5.49: también el festival)
+      // v5.49: festival de temporada: sus rivales (con adornos), su jefe y sus fases (systems/festival.js)
+      const fest = !av && ex0 && ex0.festival && DK.festival && DK.festival.def(ex0.festival) ? DK.festival.def(ex0.festival) : null;
+      const pool = fest && DK.festival.pool(ex0.festival).length ? DK.festival.pool(ex0.festival) : zone.enemies;
+      const festLook = (d) => { if (fest && d) { DK.looks.of(d); d.look = Object.assign({}, d.look, { ev: fest.look }); } return d; }; // v5.40: desafío semanal: según tu equipo
       const lv = (n, kind = 'wild') => (av ? DK.averno.level(kind) - (kind === 'wild' ? U.rand(0, 2) : 0) : wk ? Math.min(DK.config.maxLevel, DK.weekly.levelFor(n, zoneId, wk) + plus) : Math.min(DK.config.maxLevel, n + plus));
       let enemy;
       // Datos del jefe: el de la zona o, en las cuevas, el oculto (D.secretBosses)
       const secret = o.secret && D.secretBosses ? D.secretBosses[zoneId] : null;
-      let bossInfo = secret || (o.boss ? (av ? DK.averno.bossInfo() : zone.boss) : null);
+      let bossInfo = secret || (o.boss ? (av ? DK.averno.bossInfo() : fest ? DK.festival.boss(ex0.festival, zone.boss.level + (fest.boss.plus || 0)) : zone.boss) : null);
       // v5.18: muy de vez en cuando, en lugar del jefe de la zona aparece un legendario (systems/legends.js)
-      const legend = bossInfo && !secret && !av && DK.legends ? DK.legends.roll(zoneId, o) : null;
+      const legend = bossInfo && !secret && !av && !fest && DK.legends ? DK.legends.roll(zoneId, o) : null;
       if (legend) bossInfo = Object.assign({}, zone.boss, { species: legend.species, level: zone.boss.level + DK.config.legends.levelBonus, title: t('legend.title', { name: D.species[legend.species].name }),
         coins: Math.round(zone.boss.coins * DK.config.legends.coinMult), drops: zone.boss.drops.concat([['tonico_vida', 0.5], ['restaurador', 0.5], ['elixir', 0.25]]).filter(([id]) => D.items[id]) });
       if (o.boss && bossInfo) {
@@ -59,17 +64,18 @@
         const ex = DK.expedition.active(), abyssLv = !secret && o.abyssRound != null && ex && ex.kind === 'abismo' ? DK.abyss.bossLevel(ex.startZone || ex.zone, o.abyssRound) : 0;
         enemy = DK.daskai.create(bossInfo.species, lv(Math.max(bossInfo.level, abyssLv), 'boss'), { boss: true, shiny: false, dual: U.chance(secret ? C().dual.secret : C().dual.boss) });
         if (legend) { enemy.legendary = true; DK.daskai.touch(); DK.daskai.fullHeal(enemy); }
+        if (fest && !secret) festLook(enemy);
       } else if (o.elite) {
-        const pick = U.weighted(zone.enemies);
-        enemy = DK.daskai.create(pick.species, lv(zone.levels[1] + C().eliteLevelBonus, 'elite'), { wild: true, elite: true, dual: U.chance(C().dual.elite) });
+        const pick = U.weighted(pool);
+        enemy = festLook(DK.daskai.create(pick.species, lv(zone.levels[1] + C().eliteLevelBonus, 'elite'), { wild: true, elite: true, dual: U.chance(C().dual.elite) }));
       } else enemy = wildOne();
       function wildOne() {
-        const pick = U.weighted(zone.enemies);
+        const pick = U.weighted(pool);
         // Variocolor: la probabilidad base + el rastreo de esa especie (DK.tracking) y la corrupción
         const w = DK.daskai.create(pick.species, lv(U.rand(zone.levels[0], zone.levels[1])), { wild: true, dual: U.chance(C().dual.wild), shiny: U.chance(DK.config.shinyChance + (DK.expedition.active() ? DK.expedition.kindDef().wildShiny || 0 : 0) + (DK.endgame ? DK.endgame.shiny(pick.species) : 0)) });
         DK.daskai.fullHeal(w);
         if (av) DK.averno.adapt(w, 'wild');
-        return w;
+        return festLook(w);
       }
       DK.daskai.fullHeal(enemy);
       if (av && (o.boss || o.elite)) DK.averno.adapt(enemy, o.boss ? 'boss' : 'elite'); // v5.31: se adaptan a tu equipo
@@ -85,7 +91,7 @@
         secret: !!secret, final: o.final != null ? !!o.final : !!o.boss && !secret,
         bossInfo: bossInfo ? { title: bossInfo.title, coins: bossInfo.coins, drops: bossInfo.drops } : null, legend: legend ? legend.species : null,
         stages: { ally: zeroStages(), enemy: zeroStages() }, turn: 0, outcome: null, needSwitch: false, finished: false, lastMove: null,
-        phases: o.boss ? (secret ? secret.phases.map((p) => Object.assign({}, p)) : this.bossPhases(av ? DK.averno.bossZone() : zoneId)) : [], phase: 0, shield: 0, frenzy: false, bossRegen: 0, guarding: false,
+        phases: o.boss ? (secret ? secret.phases.map((p) => Object.assign({}, p)) : bossInfo && bossInfo.festival ? bossInfo.phases.map((p) => Object.assign({}, p)) : this.bossPhases(av ? DK.averno.bossZone() : zoneId)) : [], phase: 0, shield: 0, frenzy: false, bossRegen: 0, guarding: false,
         breakMax: o.boss ? C().breakGauge.boss : o.elite ? C().breakGauge.elite : 0, breakVal: 0, broken: 0, brokeAt: 0, breaks: 0,
       };
       // v5.5: combates especiales. 'chain' = oleada (al caer uno entra el siguiente) · 'swap' = relevo
@@ -945,7 +951,9 @@
       // v5.1: Abismo → cada jefe vencido cuenta para el récord y da un pequeño premio
       if (st.boss && st.expedition && DK.abyss && DK.abyss.on()) out.abyss = DK.abyss.onBoss();
       // Jefe del final del mapa: progreso de la zona
-      if (st.boss && st.final) {
+      // (v5.49: en el desafío semanal y en los festivales la zona puede estar aún cerrada: su jefe no cuenta ni abre zonas)
+      const exS = DK.expedition.active();
+      if (st.boss && st.final && !(exS && (exS.weekly || exS.festival))) {
         DK.world.boss(st.zoneId).defeated++;
         out.freeUnlocked = DK.world.boss(st.zoneId).defeated === 1;
         out.unlockedByBoss = DK.world.unlockNext(st.zoneId);

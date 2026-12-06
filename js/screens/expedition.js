@@ -29,6 +29,7 @@
     e.corruption ? h('span', { class: 'chip neg cor-chip', tip: t('corruption.levelN', { n: e.corruption }) }, DK.icon('skull', 13), t('corruption.short', { n: ['I', 'II', 'III', 'IV', 'V'][e.corruption - 1] })) : null,
     e.nightmare && e.zone === e.nightmare ? h('span', { class: 'chip neg' }, DK.icon('demon', 13), t('nightmare.title')) : null,
     e.weekly ? h('span', { class: 'chip pos', tip: t('weekly.scoring') }, DK.icon('trophy', 13), t('weekly.title')) : null,
+    e.festival && DK.festival.def(e.festival) ? h('span', { class: 'chip fest-chip', tip: t('fest.' + DK.festival.def(e.festival).id + '.chipTip') }, DK.icon(DK.festival.def(e.festival).icon, 13), t('fest.' + DK.festival.def(e.festival).id + '.name')) : null,
     e.kind === 'averno' ? h('span', { class: 'chip neg averno-chip', tip: t('averno.chipTip', { best: DK.averno.rec().best.floors || 0 }) }, DK.icon('flame', 13), t('averno.chip', { n: e.avernoFloors || 0, lv: DK.averno.level() })) : null,
     e.kind === 'abismo' ? h('span', { class: 'chip abyss-chip', tip: t('abyss.best', { n: DK.abyss.best() }) }, DK.icon('moon', 13), t('abyss.floor', { n: e.depth || 1 })) : null,
   ];
@@ -569,6 +570,7 @@
     if (e.corruption) { const c = DK.corruption.def(e.corruption); out.push(xsIcon('skull', `${t('corruption.levelN', { n: e.corruption })}\n${c ? t('corruption.foes', { lv: c.levels, n: Math.round(c.stat * 100), hp: Math.round((c.hp || 0) * 100) }) : ''}`, 'bad', ['I', 'II', 'III', 'IV', 'V'][e.corruption - 1])); }
     if (e.nightmare && e.zone === e.nightmare) out.push(xsIcon('demon', t('nightmare.title'), 'bad'));
     if (e.weekly) out.push(xsIcon('trophy', t('weekly.title') + '\n' + t('weekly.scoring'), 'good'));
+    if (e.festival && DK.festival.def(e.festival)) { const fd = DK.festival.def(e.festival); out.push(xsIcon(fd.icon, t('fest.' + fd.id + '.name') + '\n' + t('fest.' + fd.id + '.chipTip'), 'fest')); }
     if (e.kind === 'averno') out.push(xsIcon('flame', t('averno.chipTip', { best: DK.averno.rec().best.floors || 0 }), 'bad', `${e.avernoFloors || 0}`));
     if (e.kind === 'abismo') out.push(xsIcon('moon', t('abyss.best', { n: DK.abyss.best() }), 'abyss', `${e.depth || 1}`));
     return out.length ? h('span', { class: 'xs-mods' }, out) : null;

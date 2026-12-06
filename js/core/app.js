@@ -319,6 +319,7 @@
         this._offComm = DK.on('online:clan', updC); updC();
       }
       actionsEl.replaceChildren(...[comm, mail, bell, menu].filter(Boolean));
+      if (DK.netStatus) DK.netStatus.draw(); // v5.49: marca de «sin conexión» en el buzón y la comunidad
     },
 
     /** Alterna tema claro/oscuro. */

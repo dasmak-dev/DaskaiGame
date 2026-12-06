@@ -2299,3 +2299,91 @@ grant execute on function public.admin_weekly_run(boolean, boolean) to authentic
 -- =====================================================================
 ```
 
+## 12. Que el proyecto no se pause y página de Estado del panel (v5.49)
+
+Los proyectos gratuitos de Supabase se **pausan** si pasan unos días sin uso. Pausado, la dirección del proyecto deja de existir y todo lo online del juego falla (es lo que pasó a finales de noviembre de 2026). Se reactiva desde supabase.com → el proyecto → **Restore project**.
+
+Para que no vuelva a pasar:
+
+- **`.github/workflows/keepalive.yml`** (en el repositorio): cada 3 días GitHub llama a `dk_ping()` (o, si aún no existe, lee las noticias). La dirección y la clave pública las saca de `js/data/config.js`. Después de subirlo, lánzalo una vez a mano: GitHub → Actions → «Mantener despierto Supabase» → *Run workflow*. Si el repositorio pasa 60 días sin cambios, GitHub apaga el trabajo y te avisa por correo: basta con pulsar *Enable workflow*.
+- **`dk_ping(p_src)`** apunta la hora de la última llamada (`github`, `game`, `admin` u `other`) en `dk_meta`. Como mucho escribe una vez por minuto.
+- **`admin_status()`** devuelve lo que enseña el panel → **Estado**: versión del SQL, tamaño de la base de datos, últimas llamadas de vida, tareas de `pg_cron` y sus últimas ejecuciones, último informe semanal, jugadores activos y versiones del juego que usan.
+
+```sql
+-- =====================================================================
+-- Daskai v5.49: mantener despierto el proyecto y página de «Estado» del panel de admin.
+-- Ejecútalo UNA vez en Supabase → SQL Editor → Run (se puede repetir sin problema).
+-- Necesita lo de las versiones anteriores (al menos la v5.47: informes semanales).
+--
+--   dk_meta        tabla pequeña con datos del servidor: versión del SQL y últimas «llamadas de vida».
+--   dk_ping()      la llama cada 3 días GitHub (.github/workflows/keepalive.yml) para que Supabase vea
+--                  actividad y no pause el proyecto. Apunta la hora (como mucho una vez por minuto).
+--   admin_status() lo que enseña el panel → Estado: versión del SQL, tamaño, llamadas de vida, tareas
+--                  programadas (pg_cron) y sus últimas ejecuciones, último informe, jugadores y versiones.
+-- =====================================================================
+
+create table if not exists public.dk_meta (
+  key text primary key check (char_length(key) <= 40),
+  val jsonb not null default '{}'::jsonb,
+  at  timestamptz not null default now()
+);
+alter table public.dk_meta enable row level security; -- (sin políticas: sólo se usa desde las funciones)
+
+insert into public.dk_meta (key, val) values ('schema', '"5.49"'::jsonb)
+  on conflict (key) do update set val = excluded.val, at = now();
+
+-- Llamada de vida: cualquiera puede hacerla (no devuelve nada privado) y como mucho escribe una vez por minuto.
+create or replace function public.dk_ping(p_src text default 'game') returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare k text := 'ping:' || lower(coalesce(p_src, ''));
+begin
+  if k not in ('ping:github', 'ping:game', 'ping:admin') then k := 'ping:other'; end if;
+  insert into public.dk_meta (key, val, at) values (k, jsonb_build_object('n', 1), now())
+    on conflict (key) do update set val = jsonb_build_object('n', coalesce((public.dk_meta.val->>'n')::int, 0) + 1), at = now()
+    where public.dk_meta.at < now() - interval '1 minute';
+  return jsonb_build_object('ok', true, 'at', now());
+end $$;
+revoke all on function public.dk_ping(text) from public;
+grant execute on function public.dk_ping(text) to anon, authenticated;
+
+create or replace function public.admin_status() returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare cronj jsonb; runs jsonb; has_key boolean := false; rep jsonb := null;
+begin
+  perform public._dk_need_admin();
+  begin
+    select coalesce(jsonb_agg(jsonb_build_object('name', jobname, 'schedule', schedule, 'active', active) order by jobname), '[]'::jsonb) into cronj from cron.job;
+  exception when others then cronj := null; end;
+  begin
+    select coalesce(jsonb_agg(x order by x.start desc), '[]'::jsonb) into runs from (
+      select j.jobname as job, d.status, left(coalesce(d.return_message, ''), 200) as msg, d.start_time as start, d.end_time as finish
+      from cron.job_run_details d join cron.job j on j.jobid = d.jobid order by d.start_time desc limit 8) x;
+  exception when others then runs := null; end;
+  begin
+    select exists (select 1 from vault.decrypted_secrets where name = 'resend_api_key') and exists (select 1 from vault.decrypted_secrets where name = 'report_email') into has_key;
+  exception when others then has_key := false; end;
+  begin
+    select jsonb_build_object('week', week, 'from', from_day, 'to', to_day, 'created_at', created_at, 'emailed_at', emailed_at, 'email_note', email_note)
+      into rep from public.weekly_reports order by week desc limit 1;
+  exception when others then rep := null; end;
+  return jsonb_build_object(
+    'now', now(),
+    'schema', (select val from public.dk_meta where key = 'schema'),
+    'dbMb', round(pg_database_size(current_database()) / 1048576.0, 1),
+    'pings', coalesce((select jsonb_object_agg(substr(key, 6), jsonb_build_object('at', at, 'n', val->'n')) from public.dk_meta where key like 'ping:%'), '{}'::jsonb),
+    'ext', jsonb_build_object('pg_cron', exists (select 1 from pg_extension where extname = 'pg_cron'), 'pg_net', exists (select 1 from pg_extension where extname = 'pg_net')),
+    'email', has_key, 'cron', cronj, 'runs', runs, 'report', rep,
+    'players', jsonb_build_object(
+      'total', (select count(*) from public.players),
+      'active24', (select count(*) from public.players where updated_at > now() - interval '1 day'),
+      'active7', (select count(*) from public.players where updated_at > now() - interval '7 days'),
+      'last', (select max(updated_at) from public.players)),
+    'versions', coalesce((select jsonb_agg(x order by x.n desc) from (
+      select coalesce(version, '?') as v, count(*)::int as n from public.players where updated_at > now() - interval '7 days' group by 1 order by 2 desc limit 8) x), '[]'::jsonb),
+    'analytics', (select max(day) from public.analytics),
+    'scores', (select max(updated_at) from public.scores)
+  );
+end $$;
+revoke all on function public.admin_status() from public, anon;
+grant execute on function public.admin_status() to authenticated;
+```

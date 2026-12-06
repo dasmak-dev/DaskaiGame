@@ -45,7 +45,7 @@
     async function loadDuel() { try { S.duel = await DK.duels.find(); S.derr = !S.duel || !!S.duel.error; } catch (e) { S.derr = true; } }
     async function duelView() {
       if (!S.duel && !S.derr) { put(body, spin()); await loadDuel(); if (S.tab !== 'duel') return; }
-      if (S.derr) return put(body, empty('alert', t('cm.error'), btn({ icon: 'refresh', label: t('cm.retry'), size: 'sm', variant: 'ghost', onClick: () => { S.derr = false; S.duel = null; draw(); } })));
+      if (S.derr) return put(body, empty('alert', DK.online.errText('cm.error'), btn({ icon: 'refresh', label: t('cm.retry'), size: 'sm', variant: 'ghost', onClick: () => { S.derr = false; S.duel = null; draw(); } })));
       const me = S.duel.me || {}, mine = DK.online.teamSnap(), paid = (() => { const x = DK.duels.stats(); return x.day === new Date().toISOString().slice(0, 10) ? x.paid | 0 : 0; })();
       const head = h('div', { class: 'du-head' },
         h('div', { class: 'du-rating' }, DK.icon('trophy', 22), h('div', null, h('small', null, t('duel.yourRating')), h('b', null, fmt(me.rating || 1000)))),
@@ -92,7 +92,7 @@
     async function loadClan() { try { S.clan = await DK.clans.info(); S.cerr = !S.clan || !!S.clan.error; } catch (e) { S.cerr = true; } }
     async function clanView() {
       if (!S.clan && !S.cerr) { put(body, spin()); await loadClan(); if (S.tab !== 'clan') return; }
-      if (S.cerr) return put(body, empty('alert', t('cm.error'), btn({ icon: 'refresh', label: t('cm.retry'), size: 'sm', variant: 'ghost', onClick: () => { S.cerr = false; S.clan = null; draw(); } })));
+      if (S.cerr) return put(body, empty('alert', DK.online.errText('cm.error'), btn({ icon: 'refresh', label: t('cm.retry'), size: 'sm', variant: 'ghost', onClick: () => { S.cerr = false; S.clan = null; draw(); } })));
       if (!S.clan.clan) return noClan();
       const C = S.clan, c = C.clan, lead = C.role === 'leader', staff = C.role !== 'member';
       const head = h('div', { class: 'cl-head', style: { '--cc': c.color || '#b45309' } },
@@ -116,7 +116,7 @@
       async function load() {
         put(list, spin());
         try { S.search = await DK.clans.search(S.q.trim()); } catch (e) { S.search = null; }
-        if (!S.search) return put(list, empty('alert', t('cm.error')));
+        if (!S.search) return put(list, empty('alert', DK.online.errText('cm.error')));
         put(list, S.search.length ? S.search.map((c) => {
           const full = c.members >= 20, asked = pending.includes(c.id);
           const b = btn({ icon: c.open ? 'plus' : 'mail', label: asked ? t('clan.asked') : t(c.open ? 'clan.join' : 'clan.ask'), size: 'sm', variant: c.open ? 'primary' : 'tone', disabled: full || asked,

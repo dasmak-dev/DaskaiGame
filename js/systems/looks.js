@@ -136,6 +136,9 @@
   const ARMS10 = { drill: 3, boxing: 3, wand: 3 };
   const FINALS11 = { viking: 3, chef: 3, bobbers: 3 };
   const HEAD11 = new Set(['viking', 'chef', 'bobbers']);
+  // v5.49: adornos de los festivales (sólo en daskai con look.ev; no salen en el sorteo normal)
+  const FEST = { santa: 1, reindeer: 1, wscarf: 1 };
+  const FEST_POOL = { invierno: { santa: 5, reindeer: 3, wscarf: 3 } };
   const ARMS_ROLL = Object.assign({}, ARMS, ARMS5); // (el sorteo de siempre: los aspectos ya creados no cambian)
   const ARMS_ALL = Object.assign({}, ARMS_ROLL, ARMS9, ARMS9B, ARMS10);
   // v4.71: más formas de cuerpo, patas, bocas y cuernos/orejas
@@ -1026,13 +1029,13 @@
     const edges = (y) => { const pts = P.pts; if (!pts) return [cx - W * 0.95, cx + W * 0.95]; let lo = Infinity, hi = -Infinity;
       for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) { const x = a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); lo = Math.min(lo, x); hi = Math.max(hi, x); } }
       return lo === Infinity ? [cx - W * 0.95, cx + W * 0.95] : [lo, hi]; };
-    const scaled = ['crown', 'halo', 'tophat', 'wizard', 'beanie', 'goggles', 'cap', 'pirate', 'propeller', 'candles', 'viking', 'chef', 'bobbers'];
+    const scaled = ['crown', 'halo', 'tophat', 'wizard', 'beanie', 'goggles', 'cap', 'pirate', 'propeller', 'candles', 'viking', 'chef', 'bobbers', 'santa', 'reindeer'];
     if (scaled.includes(ind.final)) { const raw = finalRaw(ind, P, layer, hx, hy, edges); return raw ? sc(raw, hx, ind.final === 'halo' ? hy - 12 : top(hx) + 3) : ''; }
     return finalRaw(ind, P, layer, hx, hy, edges);
   }
   function finalRaw(ind, P, layer, hx, hy, edges) {
     const { cx, cy, W, H, dk, skin, top } = P;
-    if ((FINALS10[ind.final] || FINALS11[ind.final]) && layer !== 'front') return ''; // v5.30: los nuevos van todos delante
+    if ((FINALS10[ind.final] || FINALS11[ind.final] || FEST[ind.final]) && layer !== 'front') return ''; // v5.30: los nuevos van todos delante
     switch (ind.final) {
       case 'mane': if (layer !== 'back') return ''; return `<path d="${smooth(Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2, r = (i % 2 ? 1.0 : 1.22); return [cx - W * 0.25 + Math.cos(a) * W * 0.85 * r, cy - H * 0.2 + Math.sin(a) * H * 0.85 * r]; }))}" fill="${shade(skin, -0.3)}" ${STROKE(dk, 1.8)}/>`;
       case 'crown': if (layer !== 'front') return ''; return `<path d="M ${f(hx - 11)} ${f(hy + 3)} L ${f(hx - 12)} ${f(hy - 9)} L ${f(hx - 5.5)} ${f(hy - 3)} L ${f(hx)} ${f(hy - 13)} L ${f(hx + 5.5)} ${f(hy - 3)} L ${f(hx + 12)} ${f(hy - 9)} L ${f(hx + 11)} ${f(hy + 3)} Z" fill="#facc15" ${STROKE('#713f12', 1.6)}/><circle cx="${f(hx)}" cy="${f(hy - 2)}" r="2.3" fill="#ef4444"/>`;
@@ -1121,6 +1124,21 @@
         return `<path d="${band}" fill="none" stroke="${dk}" stroke-width="3.6" stroke-linecap="round"/><path d="${band}" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/>` +
           [[-6, -0.6, 0], [6, 0.6, 0.4]].map(([o, lean, dl]) => { const bx = hx + o, by = y - 1, tx = bx + lean * 5, ty = by - 13;
             return `<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" dur="1.6s" begin="${dl}s" repeatCount="indefinite"/><path d="M ${f(bx)} ${f(by)} Q ${f(bx + lean * 6)} ${f(by - 6)} ${f(tx)} ${f(ty)}" fill="none" stroke="#27272a" stroke-width="1.2"/><circle cx="${f(tx)}" cy="${f(ty)}" r="3" fill="${shade(c, 0.25)}" ${STROKE(dk, 1)}/><circle cx="${f(tx - 1)}" cy="${f(ty - 1)}" r=".9" fill="#fff"/></g>`; }).join(''); }
+      // v5.49: adornos del festival de invierno (sólo los daskai que salen en él: look.ev = 'invierno')
+      case 'santa': { const y = top(hx) + 5;
+        return `<path d="M ${f(hx - 12)} ${f(y - 2)} Q ${f(hx - 9)} ${f(y - 17)} ${f(hx + 3)} ${f(y - 19)} Q ${f(hx + 14)} ${f(y - 20)} ${f(hx + 19)} ${f(y - 9)} Q ${f(hx + 12)} ${f(y - 13)} ${f(hx + 10)} ${f(y - 3)} Z" fill="#dc2626" ${STROKE('#450a0a', 1.3)}/>` +
+          `<path d="M ${f(hx - 3)} ${f(y - 15)} q 6 -3 11 -2" fill="none" stroke="#fca5a5" stroke-width="1.4" opacity=".7"/>` +
+          `<rect x="${f(hx - 14)}" y="${f(y - 4)}" width="26" height="6" rx="3" fill="#f8fafc" ${STROKE('#94a3b8', 1.1)}/><circle cx="${f(hx + 19)}" cy="${f(y - 8)}" r="3.6" fill="#f8fafc" ${STROKE('#94a3b8', 1.1)}/>`; }
+      case 'reindeer': { const y = top(hx) + 4;
+        const horn = (d) => { const x0 = hx + d * 6, c = '#92400e';
+          return `<path d="M ${f(x0)} ${f(y)} Q ${f(x0 + d * 2)} ${f(y - 10)} ${f(x0 + d * 7)} ${f(y - 17)} M ${f(x0 + d * 3)} ${f(y - 9)} q ${f(d * 5)} -1 ${f(d * 8)} -6 M ${f(x0 + d * 5)} ${f(y - 14)} q ${f(-d * 3)} -4 ${f(-d * 2)} -7" fill="none" stroke="#1c1917" stroke-width="4" stroke-linecap="round"/>` +
+            `<path d="M ${f(x0)} ${f(y)} Q ${f(x0 + d * 2)} ${f(y - 10)} ${f(x0 + d * 7)} ${f(y - 17)} M ${f(x0 + d * 3)} ${f(y - 9)} q ${f(d * 5)} -1 ${f(d * 8)} -6 M ${f(x0 + d * 5)} ${f(y - 14)} q ${f(-d * 3)} -4 ${f(-d * 2)} -7" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`; };
+        return horn(-1) + horn(1) + `<path d="M ${f(hx - 9)} ${f(y + 1)} Q ${f(hx)} ${f(y - 4)} ${f(hx + 9)} ${f(y + 1)}" fill="none" stroke="#1c1917" stroke-width="3"/><path d="M ${f(hx - 9)} ${f(y + 1)} Q ${f(hx)} ${f(y - 4)} ${f(hx + 9)} ${f(y + 1)}" fill="none" stroke="#b91c1c" stroke-width="1.6"/>` +
+          `<circle cx="${f(hx + 9)}" cy="${f(y + 1)}" r="2.2" fill="#facc15" ${STROKE('#713f12', .9)}/>`; }
+      case 'wscarf': { const y = cy - H * 0.02, c1 = '#dc2626', c2 = '#16a34a';
+        const band = `M ${f(cx - W * 0.92)} ${f(y - 3)} Q ${f(cx)} ${f(y + 6)} ${f(cx + W * 0.9)} ${f(y - 4)} L ${f(cx + W * 0.9)} ${f(y + 4)} Q ${f(cx)} ${f(y + 14)} ${f(cx - W * 0.92)} ${f(y + 5)} Z`;
+        return `<path d="${band}" fill="${c1}" ${STROKE(dk, 1.4)}/>` + [-0.6, -0.2, 0.2, 0.6].map((o) => { const x = cx + W * o; return `<path d="M ${f(x - 2)} ${f(y + 1 + (1 - Math.abs(o)) * 3)} l 3 0 l -1 ${f(6)} l -3 0 Z" fill="#fff" opacity=".85"/>`; }).join('') +
+          `<path d="M ${f(cx + W * 0.5)} ${f(y + 6)} l 2 12 l 6 -1 l -2 -11 Z" fill="${c2}" ${STROKE(dk, 1.2)}/><path d="M ${f(cx + W * 0.5 + 2)} ${f(y + 18)} l 1 3 M ${f(cx + W * 0.5 + 5)} ${f(y + 17.5)} l 1 3" stroke="${c2}" stroke-width="1.2"/>`; }
       case 'gemstone': if (layer !== 'front') return ''; return `<path d="M ${f(cx - W * 0.2)} ${f(cy - H * 0.62)} l 5 -6 h 8 l 5 6 l -9 10 Z" fill="#c084fc" ${STROKE('#581c87', 1.5)}/><path d="M ${f(cx - W * 0.2 + 3)} ${f(cy - H * 0.62 - 3)} l 3 -2" stroke="#fff" stroke-width="1.2"/>`;
       default: return '';
     }
@@ -1503,7 +1521,7 @@
         // las formas pequeñas sobraba mucho arriba: se veían desplazados hacia abajo). Un poco
         // más de aire abajo que arriba para que «pise» el suelo.
         let side = Math.max(VIEW_SIDE[st], boss ? 150 : 0) + (tier === 4 ? 30 : tier === 3 ? 8 : 0);
-        const extraTop = (ind.ears && ind.ears !== 'none' ? 16 : 6) * s + (tier === 4 ? 46 * s : tier === 3 ? 10 * s : 0) + (o.final ? ({ crown: 8, halo: 8, thorns: 8, tophat: 16, wizard: 18, beanie: 8, headphones: 6, hood: 8, bonehelm: 8, candles: 16, laurel: 4 })[ind.final] || 0 : 0) + (ind.hair === 'afro' || ind.hair === 'bun' ? 6 : 0);
+        const extraTop = (ind.ears && ind.ears !== 'none' ? 16 : 6) * s + (tier === 4 ? 46 * s : tier === 3 ? 10 * s : 0) + (o.final || ind.fest ? ({ santa: 14, reindeer: 12, crown: 8, halo: 8, thorns: 8, tophat: 16, wizard: 18, beanie: 8, headphones: 6, hood: 8, bonehelm: 8, candles: 16, laurel: 4 })[ind.final] || 0 : 0) + (ind.hair === 'afro' || ind.hair === 'bun' ? 6 : 0);
         // v5.15: las alas grandes llegan hasta ~92·s por encima del hombro: la caja crece hasta que quepan
         const wingTop = epic ? cy - H * 0.45 - (tier === 3 ? 58 : 92) * s : Infinity;
         const cTop = Math.min(cy - H - extraTop, wingTop), cBot = groundY + 6, cH = cBot - cTop;
@@ -1527,7 +1545,7 @@
       `<clipPath id="c${id}"><path d="${body}"/></clipPath></defs>` +
       `<g ${flip}><g class="sprite-body">` +
       (o.focus ? '' : `<ellipse class="sprite-shadow" cx="${f(cx + (kind === 'long' ? W * 0.5 : 0))}" cy="${groundY + 1}" rx="${f(shadowRx)}" ry="5" fill="#000" opacity="${legKind === 'hover' ? 0.12 : 0.22}"/>`) +
-      (isFinal ? finalSvg(ind, P, 'back') : '') + auraT + (extra ? extraSvg(extra, P, 'back', glow) : '') +
+      (isFinal || ind.fest ? finalSvg(ind, P, 'back') : '') + auraT + (extra ? extraSvg(extra, P, 'back', glow) : '') +
       `<g transform="rotate(${f(ind.lean * 10)} ${f(cx)} ${groundY})">` +
       (plain || ['dino', 'scorpion', 'beast'].includes(ind.arch) ? '' : tailSvg(o.tail, skin2 ? Object.assign({}, P, { skin: skin2 }) : P)) + archSvg(ind, P, 'back') + wings + spikes + fur.back + hairSvg(ind, P, 'back') + earsSvg(ind, P, false) + segs +
       legsSvg(legKind, P, 'far') + (plain ? '' : armSvg(ind, P, 'far')) +
@@ -1537,7 +1555,7 @@
       (ind.arch === 'scorpion' ? [0.15, 0.45, 0.75].map((o) => `<path d="M ${f(cx + W * o)} ${f(top(cx + W * o) + 1.5)} Q ${f(cx + W * (o + 0.12))} ${f(cy)} ${f(cx + W * o)} ${f(cy + H * 0.9)}" fill="none" stroke="${dk}" stroke-width="1.4" opacity=".55"/>`).join('') : '') +
       archSvg(ind, P, 'front') +
       legsSvg(legKind, P, 'near') + (plain ? '' : armSvg(ind, P, 'near')) + shinyMark + earsSvg(ind, P, true) + horns + (extra ? extraSvg(extra, P, 'front', glow) : '') +
-      hairSvg(ind, P, 'front') + headTop + (o.blink ? blinkSvg(ind, P) : eyesSvg(ind, P)) + cheeks + mouthSvg(ind, P) + (isFinal ? finalSvg(ind, P, 'front') : '') +
+      hairSvg(ind, P, 'front') + headTop + (o.blink ? blinkSvg(ind, P) : eyesSvg(ind, P)) + cheeks + mouthSvg(ind, P) + (isFinal || ind.fest ? finalSvg(ind, P, 'front') : '') +
       `</g></g></g></svg>`;
   }
 
@@ -1572,7 +1590,8 @@
     const sp = D.species[sid], root = rootOf(sid);
     const seed = look && look.s != null ? look.s >>> 0 : hash('typ:' + root);
     const h2 = look && look.h2 && HOUSES[look.h2] && look.h2 !== sp.house ? look.h2 : null;
-    const key = root + ':' + seed + (h2 ? ':' + h2 : '');
+    const ev = look && look.ev && FEST_POOL[look.ev] ? look.ev : null; // v5.49: daskai de un festival
+    const key = root + ':' + seed + (h2 ? ':' + h2 : '') + (ev ? ':' + ev : '');
     if (indCache.has(key)) return indCache.get(key);
     const r = roll(sp.house || 'luz', seed);
     // La especie fija su cola y, en algunas, el cuerpo (fantasmas, serpientes sin patas)
@@ -1583,6 +1602,11 @@
     else if (sprite.body === 'long' && sprite.legs === 'none') { r.body = 'long'; r.legs = 'slither'; r.arch = null; }
     if (isNew7(seed) || sprite.arch) harmonize(r);
     evolveBody(r, root, sprite);
+    if (ev) { // el adorno del festival sustituye al accesorio y se ve en todas las etapas
+      const RF = rng(seed ^ 0x5eed1a7e); let k = pick(FEST_POOL[ev], RF);
+      if (k !== 'wscarf' && TALL_EARS.includes(r.ears)) k = 'wscarf';
+      r.final = k; r.fest = ev;
+    }
     const out = h2 ? withHouse2(r, h2) : r;
     if (indCache.size > 600) indCache.clear();
     indCache.set(key, out);
@@ -1624,13 +1648,14 @@
   /** Aspecto de un daskai (las partidas antiguas: sale fijo de su uid). */
   function lookOf(d, form) {
     if (!d) return null;
-    if (d.boss || d.legendary) return d.house2 ? { h2: d.house2, boss: 1 } : { boss: 1 }; // v5.18: un legendario que se une se ve como cuando lo venciste // v4.71: jefe de doble casa → su aspecto típico con los colores de las dos · v5.12: imponente
+    if (d.boss || d.legendary) { const b = d.house2 ? { h2: d.house2, boss: 1 } : { boss: 1 }; if (d.look && d.look.ev) b.ev = d.look.ev; return b; } // (v5.49: el jefe del festival, con su adorno) // v5.18: un legendario que se une se ve como cuando lo venciste // v4.71: jefe de doble casa → su aspecto típico con los colores de las dos · v5.12: imponente
     if (!d.look) d.look = { s: hash('uid:' + (d.uid || d.species)) };
     // Con formas (v4.51) la etapa del dibujo sale de su forma, no de la especie
     const v = DK.daskai && DK.daskai.visual ? DK.daskai.visual(d, form) : null;
     // v5.12: tot = cuántas formas tiene su línea (las 3.ª y 4.ª evoluciones se dibujan más grandes e imponentes)
     const tot = DK.daskai && DK.daskai.formsOf ? DK.daskai.formsOf(d).total : 0;
     const out = v ? { s: d.look.s, st: v.st, fin: v.final, tot } : Object.assign({}, d.look, { tot });
+    if (d.look.ev) out.ev = d.look.ev; // v5.49: adorno de un festival
     return d.house2 ? Object.assign({}, out, { h2: d.house2 }) : out;
   }
   /** SVG para la interfaz. */
@@ -1657,7 +1682,7 @@
   /* ---------- Pixel art (bordes duros, pocos colores, contorno) ---------- */
   const PAD = 0.25, PIX_H = 64, PIX_W = Math.round(PIX_H * (1 + PAD * 2)), LEVELS = 8;
   const pxCache = new Map(), pxPending = new Map();
-  const pxKey = (sid, look, shiny, blink) => sid + ':' + (look && look.s != null ? look.s : 't') + (look && look.h2 ? '/' + look.h2 : '') + (look && look.boss ? 'B' : '') + (look && look.tot ? 'T' + look.tot : '') + (look && look.st != null ? '@' + look.st + (look.fin ? 'f' : '') : '') + (shiny ? '*' : '') + (blink ? '~' : '');
+  const pxKey = (sid, look, shiny, blink) => sid + ':' + (look && look.s != null ? look.s : 't') + (look && look.h2 ? '/' + look.h2 : '') + (look && look.boss ? 'B' : '') + (look && look.ev ? 'E' + look.ev : '') + (look && look.tot ? 'T' + look.tot : '') + (look && look.st != null ? '@' + look.st + (look.fin ? 'f' : '') : '') + (shiny ? '*' : '') + (blink ? '~' : '');
   function pixelCached(sid, look, { shiny = false, blink = false } = {}) { return pxCache.get(pxKey(sid, look, shiny, blink)) || null; }
   function pixel(sid, look, { shiny = false, blink = false } = {}) {
     const key = pxKey(sid, look, shiny, blink);
@@ -1697,7 +1722,7 @@
   }
 
   /* ---------- Rasgos: lista, iconos y colección del Códice ---------- */
-  const CATS = { hair: Object.fromEntries(Object.entries(HAIR).filter(([k]) => k !== 'none')), wings: WINGS, body: ALL.body, legs: Object.fromEntries(Object.entries(ALL_LEGS).map(([k, v]) => [k, v[1]])), eyes: ALL.eyes, mouth: ALL.mouth, ears: ALL.ears, mark: ALL.mark, final: Object.assign({}, FINALS, FINALS4, FINALS5, FINALS9, FINALS10, FINALS11), arms: Object.fromEntries(Object.entries(ARMS_ALL).filter(([k]) => k !== 'none')), arch: { dino: 1, scorpion: 1, beast: 1, shell: 1 } };
+  const CATS = { hair: Object.fromEntries(Object.entries(HAIR).filter(([k]) => k !== 'none')), wings: WINGS, body: ALL.body, legs: Object.fromEntries(Object.entries(ALL_LEGS).map(([k, v]) => [k, v[1]])), eyes: ALL.eyes, mouth: ALL.mouth, ears: ALL.ears, mark: ALL.mark, final: Object.assign({}, FINALS, FINALS4, FINALS5, FINALS9, FINALS10, FINALS11, FEST), arms: Object.fromEntries(Object.entries(ARMS_ALL).filter(([k]) => k !== 'none')), arch: { dino: 1, scorpion: 1, beast: 1, shell: 1 } };
   const CAT_ICON = { arch: 'paw', arms: 'hand', hair: 'sparkles', wings: 'feather', size: 'maximize', body: 'paw', legs: 'footprints', eyes: 'eye', mouth: 'smile', ears: 'sparkles', mark: 'star', final: 'crown' };
   const sizeKey = (z) => (z < 0.76 ? 'xxs' : z < 0.86 ? 'xs' : z < 0.95 ? 's' : z <= 1.06 ? 'm' : z <= 1.15 ? 'l' : z <= 1.24 ? 'xl' : 'xxl');
   /** Rasgos de un individuo, para pintarlos como iconos. */

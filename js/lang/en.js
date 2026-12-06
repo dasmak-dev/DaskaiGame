@@ -523,6 +523,23 @@ DK.i18n.register('en', {
     why: { none: 'Choose a daskai', expedition: 'You cannot trade during an expedition.', temp: 'It is a temporary expedition recruit.', locked: 'It is locked: unlock it to trade it.', training: 'It is out exploring.' },
   },
   // v5.33: Underworld global leaderboard (Supabase)
+  // v5.49: seasonal festivals
+  fest: {
+    kick: 'Festival', daysLeft: '{n} days left', go: 'Go to the festival', rewarded: 'Prize earned · {n} wins',
+    started: 'The {name} has begun! It lasts {n} days: find it in Expeditions.', prize: '{name} prize',
+    prizeLine: '+{e} emblems and {c} coins', prizeRune: 'a magic rune', prizeDeco: '{name} now wears the winter decoration',
+    invierno: {
+      name: 'Winter Festival', boss: 'Blizzard King', sub: 'Foes bundled up for the cold, at your level (team lv. {n}). The ones you recruit keep their hat, antlers or scarf.',
+      chipTip: 'Winter Festival: foes at your level with seasonal decorations. Beat the Blizzard King for the first time this year to win the prize.',
+      deco: 'Decoration', decoTip: 'Your leader gets a winter decoration (hat, antlers or scarf) forever.',
+    },
+  },
+  // v5.49: no connection to the server
+  net: {
+    down: 'No connection to the server', downLong: 'The game server can\'t be reached. Everything else works as usual; this will load as soon as it\'s back.',
+    retryIn: 'Trying again in {s}', trying: 'Trying…', retry: 'Retry', back: 'Connection restored',
+    tip: 'Leaderboards, friends, mailbox, clans, duels and cloud saves need the server. Your game keeps saving on this device.',
+  },
   online: {
     boardTitle: 'Underworld global leaderboard', boardBtn: 'Global leaderboard', loading: 'Loading…', empty: 'No records yet. Be the first!',
     off: 'The global leaderboard is not set up in this version of the game.', error: 'Could not reach the global leaderboard.',
@@ -1185,7 +1202,7 @@ DK.i18n.register('en', {
     ears: { cat: 'cat ears', bunny: 'bunny ears', bear: 'bear ears', droopy: 'droopy ears', horns: 'horns', unicorn: 'single horn', antenna: 'antennae', crest: 'crest', sprout: 'sprout', fins: 'fins', spikes: 'spikes', tuft: 'tuft', none: 'smooth', antlers: 'antlers', ram: 'ram horns', mushroom: 'mushroom cap', flower: 'flower', mohawk: 'mohawk', elf: 'elf ears', mouse: 'mouse ears', headwings: 'little wings', trihorn: 'three horns', lynx: 'lynx ears', leafy: 'leaf ears', plume: 'plume', devil: 'little horns', bow: 'bow', crystals: 'crystals' , curved: 'curved horns', nubs: 'horn nubs', feelers: 'long feelers', fan: 'fan crest', fox: 'fox ears', owl: 'owl tufts', gills: 'gills', dish: 'dish ears', lop: 'lop ears', flameears: 'flame ears', shellears: 'shell ears' },
     mark: { star: 'star', moon: 'moon', heart: 'heart', spots: 'spots', stripes: 'stripes', zigzag: 'zigzag', gem: 'gem', freckles: 'freckles', patch: 'eye patch', band: 'band', swirl: 'swirl', blaze: 'blaze', bolt: 'bolt', chevron: 'chevrons', ring: 'ring', bloom: 'flower', triad: 'three dots', dapple: 'dappled', saddlemark: 'dark back', mask: 'eye mask', tribal: 'tribal strokes', socks: 'socks' },
     hair: { fringe: 'fringe', curl: 'curl', spiky: 'spiky', ponytail: 'ponytail', cheektufts: 'sideburns', beard: 'goatee', bun: 'bun', afro: 'afro', swoop: 'side swoop', braids: 'braids', quiff: 'quiff' },
-    final: { mane: 'mane', crown: 'crown', halo: 'halo', aura: 'aura', gemstone: 'brow gem', orbit: 'orbiting orbs', runes: 'floating runes', scarf: 'scarf', thorns: 'crown of thorns', cape: 'cape', flowercrown: 'flower crown', bandana: 'bandana', goggles: 'goggles', collar: 'spiked collar' , tophat: 'top hat', wizard: 'wizard hat', headphones: 'headphones', bowtie: 'bow tie', beanie: 'beanie', cap: 'cap', pirate: 'pirate hat', propeller: 'propeller hat', necklace: 'pearl necklace', backpack: 'backpack', glasses: 'round glasses' , hood: 'hood', bonehelm: 'bone helm', candles: 'black candles', laurel: 'laurel wreath', eyepatch: 'eyepatch', chain: 'skull chain', bell: 'bell collar', sash: 'sash', lantern: 'lantern', flower: 'ear flower', viking: 'viking helmet', chef: 'chef hat', bobbers: 'bobble headband' },
+    final: { mane: 'mane', crown: 'crown', halo: 'halo', aura: 'aura', gemstone: 'brow gem', orbit: 'orbiting orbs', runes: 'floating runes', scarf: 'scarf', thorns: 'crown of thorns', cape: 'cape', flowercrown: 'flower crown', bandana: 'bandana', goggles: 'goggles', collar: 'spiked collar' , tophat: 'top hat', wizard: 'wizard hat', headphones: 'headphones', bowtie: 'bow tie', beanie: 'beanie', cap: 'cap', pirate: 'pirate hat', propeller: 'propeller hat', necklace: 'pearl necklace', backpack: 'backpack', glasses: 'round glasses' , hood: 'hood', bonehelm: 'bone helm', candles: 'black candles', laurel: 'laurel wreath', eyepatch: 'eyepatch', chain: 'skull chain', bell: 'bell collar', sash: 'sash', lantern: 'lantern', flower: 'ear flower', viking: 'viking helmet', chef: 'chef hat', bobbers: 'bobble headband', santa: 'winter hat', reindeer: 'reindeer antlers', wscarf: 'winter scarf' },
     arms: { stubby: 'stubby', long: 'long', noodle: 'noodle', pincer: 'pincers', mitten: 'mittens' , none: 'no arms', tentacle: 'tentacle', leaf: 'leaf', wingarm: 'feather flaps', wave: 'waving', talon: 'long talons', crystal: 'crystal', scythe: 'scythes', vine: 'vines', gauntlet: 'gauntlets', fluff: 'cotton hands', hook: 'hook', shieldarm: 'shield arm', flamearm: 'flame arm', drill: 'drill', boxing: 'boxing glove', wand: 'magic wand' },
     hands: { paw: 'padded paws', claw: 'shadow claws', ember: 'ember claws', flipper: 'flippers', fist: 'stone fists' },
     fur: { fluff: 'light fluff', smoke: 'smoke', flame: 'flames', scales: 'scales', moss: 'moss and pebbles' },

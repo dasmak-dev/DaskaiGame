@@ -185,6 +185,9 @@
           h('h2', null, s.averno ? t('averno.sumTitle') : t('sum.out.' + s.outcome)),
           h('p', { class: 'muted' }, s.averno ? t('averno.sumText', { floors: s.averno.floors, maps: s.averno.maps, lv: s.averno.level }) : t('sum.outText.' + s.outcome, { n: Math.round(((s.mult || DK.config.expeditionBonus) - 1) * 100) })),
           s.averno && s.averno.best ? h('span', { class: 'chip pos' }, DK.icon('trophy', 13), t('averno.newBest')) : null,
+          // v5.49: premio del festival (la primera vez que se vence a su jefe)
+          s.festival && s.festival.reward ? h('div', { class: 'fest-prize' }, DK.icon('gift', 16), h('div', null, h('b', null, t('fest.prize', { name: t('fest.' + s.festival.festival + '.name') })),
+            h('small', null, [t('fest.prizeLine', { e: s.festival.reward.emblems, c: s.festival.reward.coins.toLocaleString(DK.i18n.lang) }), s.festival.reward.rune ? t('fest.prizeRune') : '', s.festival.reward.deco && DK.party.get(s.festival.reward.deco) ? t('fest.prizeDeco', { name: DK.daskai.name(DK.party.get(s.festival.reward.deco)) }) : ''].filter(Boolean).join(' · ')))) : null,
           // v5.33: tabla global del Averno y, la primera vez, si quieres publicar tu récord
           DK.online.enabled() ? h('div', { class: 'row gap-s wrap' }, btn({ icon: 'trophy', label: t('online.boardsBtn'), size: 'sm', variant: 'tone', onClick: () => V.leaderboard({ board: s.averno ? 'averno' : s.weekly ? 'weekly' : s.kind === 'abismo' ? 'abyss' : 'depth' }) })) : null, // v5.39: cinco tablas
           latest ? V.publishAsk() : null,

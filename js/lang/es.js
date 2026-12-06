@@ -524,6 +524,23 @@ DK.i18n.register('es', {
     why: { none: 'Elige un daskai', expedition: 'No se puede intercambiar durante una expedición.', temp: 'Es un recluta temporal de la expedición.', locked: 'Está bloqueado: desbloquéalo para cambiarlo.', training: 'Está de exploración.' },
   },
   // v5.33: tabla global del Averno (Supabase)
+  // v5.49: festivales de temporada
+  fest: {
+    kick: 'Festival', daysLeft: 'Quedan {n} días', go: 'Ir al festival', rewarded: 'Premio conseguido · {n} victorias',
+    started: '¡Empieza el {name}! Dura {n} días: búscalo en Expediciones.', prize: 'Premio del {name}',
+    prizeLine: '+{e} emblemas y {c} monedas', prizeRune: 'una runa mágica', prizeDeco: '{name} lleva ahora el adorno de invierno',
+    invierno: {
+      name: 'Festival de invierno', boss: 'Rey de la Ventisca', sub: 'Rivales abrigados para el frío, a tu nivel (equipo nv. {n}). Los que reclutes se quedan con su gorro, sus astas o su bufanda.',
+      chipTip: 'Festival de invierno: rivales a tu nivel con adornos de temporada. Si vences al Rey de la Ventisca por primera vez este año, ganas el premio.',
+      deco: 'Adorno', decoTip: 'Tu líder recibe un adorno de invierno (gorro, astas o bufanda) para siempre.',
+    },
+  },
+  // v5.49: sin conexión con el servidor
+  net: {
+    down: 'Sin conexión con el servidor', downLong: 'No hay conexión con el servidor del juego. Lo demás funciona igual; esto se cargará en cuanto vuelva.',
+    retryIn: 'Nuevo intento en {s}', trying: 'Probando…', retry: 'Reintentar', back: 'Conexión recuperada',
+    tip: 'Tablas, amigos, buzón, clanes, duelos y nube necesitan el servidor. Tu partida se sigue guardando en este dispositivo.',
+  },
   online: {
     boardTitle: 'Tabla global del Averno', boardBtn: 'Tabla global', loading: 'Cargando…', empty: 'Todavía no hay récords. ¡Sé el primero!',
     off: 'La tabla global no está configurada en esta versión del juego.', error: 'No se pudo conectar con la tabla global.',
@@ -1190,7 +1207,7 @@ DK.i18n.register('es', {
     ears: { cat: 'orejas de gato', bunny: 'orejas de conejo', bear: 'orejas de oso', droopy: 'orejas caídas', horns: 'cuernos', unicorn: 'cuerno único', antenna: 'antenas', crest: 'cresta', sprout: 'brote', fins: 'aletas', spikes: 'púas', tuft: 'tupé', none: 'lisa', antlers: 'astas', ram: 'cuernos de carnero', mushroom: 'sombrero de seta', flower: 'flor', mohawk: 'cresta punk', elf: 'orejas de elfo', mouse: 'orejas de ratón', headwings: 'alitas', trihorn: 'tres cuernos', lynx: 'orejas de lince', leafy: 'orejas de hoja', plume: 'pluma', devil: 'cuernecillos', bow: 'lazo', crystals: 'cristales' , curved: 'cuernos curvos', nubs: 'cuernecitos', feelers: 'antenas largas', fan: 'cresta de abanico', fox: 'orejas de zorro', owl: 'penachos de búho', gills: 'branquias', dish: 'orejas de antena', lop: 'orejas gachas', flameears: 'orejas de fuego', shellears: 'orejas de concha' },
     mark: { star: 'estrella', moon: 'luna', heart: 'corazón', spots: 'manchas', stripes: 'rayas', zigzag: 'zigzag', gem: 'gema', freckles: 'pecas', patch: 'parche en el ojo', band: 'franja', swirl: 'remolino', blaze: 'lucero', bolt: 'rayo', chevron: 'galones', ring: 'anillo', bloom: 'flor', triad: 'tres puntos', dapple: 'moteado', saddlemark: 'lomo oscuro', mask: 'antifaz', tribal: 'trazos tribales', socks: 'calcetines' },
     hair: { fringe: 'flequillo', curl: 'rizo', spiky: 'pinchos', ponytail: 'coleta', cheektufts: 'patillas', beard: 'perilla', bun: 'moño', afro: 'afro', swoop: 'tupé ladeado', braids: 'trenzas', quiff: 'copete' },
-    final: { mane: 'melena', crown: 'corona', halo: 'halo', aura: 'aura', gemstone: 'gema frontal', orbit: 'orbes en órbita', runes: 'runas flotantes', scarf: 'bufanda', thorns: 'corona de espinas', cape: 'capa', flowercrown: 'corona de flores', bandana: 'pañuelo', goggles: 'gafas de aviador', collar: 'collar de pinchos' , tophat: 'chistera', wizard: 'sombrero de mago', headphones: 'auriculares', bowtie: 'pajarita', beanie: 'gorro de lana', cap: 'gorra', pirate: 'sombrero pirata', propeller: 'gorro de hélice', necklace: 'collar de perlas', backpack: 'mochila', glasses: 'gafas redondas' , hood: 'capucha', bonehelm: 'yelmo de hueso', candles: 'velas negras', laurel: 'corona de laurel', eyepatch: 'parche', chain: 'cadena con calavera', bell: 'cascabel', sash: 'banda', lantern: 'farolillo', flower: 'flor en la oreja', viking: 'casco vikingo', chef: 'gorro de cocinero', bobbers: 'diadema de antenas' },
+    final: { mane: 'melena', crown: 'corona', halo: 'halo', aura: 'aura', gemstone: 'gema frontal', orbit: 'orbes en órbita', runes: 'runas flotantes', scarf: 'bufanda', thorns: 'corona de espinas', cape: 'capa', flowercrown: 'corona de flores', bandana: 'pañuelo', goggles: 'gafas de aviador', collar: 'collar de pinchos' , tophat: 'chistera', wizard: 'sombrero de mago', headphones: 'auriculares', bowtie: 'pajarita', beanie: 'gorro de lana', cap: 'gorra', pirate: 'sombrero pirata', propeller: 'gorro de hélice', necklace: 'collar de perlas', backpack: 'mochila', glasses: 'gafas redondas' , hood: 'capucha', bonehelm: 'yelmo de hueso', candles: 'velas negras', laurel: 'corona de laurel', eyepatch: 'parche', chain: 'cadena con calavera', bell: 'cascabel', sash: 'banda', lantern: 'farolillo', flower: 'flor en la oreja', viking: 'casco vikingo', chef: 'gorro de cocinero', bobbers: 'diadema de antenas', santa: 'gorro de invierno', reindeer: 'astas de reno', wscarf: 'bufanda de invierno' },
     arms: { stubby: 'cortitos', long: 'largos', noodle: 'de fideo', pincer: 'pinzas', mitten: 'manoplas' , none: 'sin brazos', tentacle: 'tentáculo', leaf: 'de hoja', wingarm: 'aletas de plumas', wave: 'saludando', talon: 'garras largas', crystal: 'de cristal', scythe: 'guadañas', vine: 'enredaderas', gauntlet: 'guanteletes', fluff: 'manos de algodón', hook: 'garfio', shieldarm: 'brazo escudo', flamearm: 'brazo de fuego', drill: 'taladro', boxing: 'guante de boxeo', wand: 'varita mágica' },
     hands: { paw: 'manitas de almohadilla', claw: 'garras de sombra', ember: 'garras de brasa', flipper: 'aletas', fist: 'puños de piedra' },
     fur: { fluff: 'pelusa clara', smoke: 'humo', flame: 'llamas', scales: 'escamas', moss: 'musgo y piedras' },

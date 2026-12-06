@@ -296,7 +296,7 @@
       const key = S.board + ':' + S.per, my = ++seq;
       show(S.cache[key] || null);
       try { const rows = await fetchRows(S.board, S.per); S.cache[key] = rows; if (my === seq) show(rows); }
-      catch (e) { if (my === seq && !S.cache[key]) put(body, h('div', { class: 'lbx-empty' }, DK.icon('alert', 26), h('p', { class: 'warn-text' }, t('online.error')))); }
+      catch (e) { if (my === seq && !S.cache[key]) put(body, h('div', { class: 'lbx-empty' }, DK.icon('alert', 26), h('p', { class: 'warn-text' }, DK.online.errText()))); }
     }
     drawFoot(); refresh();
     return m;
@@ -364,7 +364,7 @@
           p = x;
           if (p && O.ready() && !mine) { try { fr = (await O.friends()).find((f) => f.trainer_id === tid) || null; } catch (e) { fr = null; } }
           draw();
-        }).catch(() => put(holder, h('p', { class: 'warn-text' }, DK.icon('alert', 13), ' ', t('online.error'))));
+        }).catch(() => put(holder, h('p', { class: 'warn-text' }, DK.icon('alert', 13), ' ', DK.online.errText())));
         return holder;
       },
     });
@@ -517,7 +517,7 @@
       return list;
     }
     function inboxView() {
-      if (!S.items) return S.err ? empty('alert', t('online.error')) : loadingEl();
+      if (!S.items) return S.err ? empty('alert', DK.online.errText()) : loadingEl();
       const list = S.listEl = inboxList();
       const cur = S.items.find((x) => x.key === S.sel);
       S.detailEl = h('div', { class: 'mb-detail' }, cur ? detail(cur) : empty('mail', t('online.pickMsg')));
@@ -589,7 +589,7 @@
     }
     function friendsView() {
       if (!O.ready()) return needProfile();
-      if (!S.friends) return S.err ? empty('alert', t('online.error')) : loadingEl();
+      if (!S.friends) return S.err ? empty('alert', DK.online.errText()) : loadingEl();
       S.listEl = friendsList();
       const f = S.friends.find((x) => x.trainer_id === S.fsel);
       S.detailEl = h('div', { class: 'mb-detail' }, f ? (f.status === 'friend' ? friendChat(f) : friendDetail(f)) : empty('users', S.friends.length ? t('online.pickFriend') : t('online.noFriends')));
@@ -652,7 +652,7 @@
     /* ----- Equipo Daskai (soporte): también en vivo ----- */
     function teamView() {
       if (!O.ready()) return needProfile();
-      if (!S.thread) return S.err ? empty('alert', t('online.error')) : loadingEl();
+      if (!S.thread) return S.err ? empty('alert', DK.online.errText()) : loadingEl();
       const ta = h('textarea', { class: 'pm-text', maxlength: 500, rows: 1, placeholder: t('online.teamPlaceholder') });
       const log = h('div', { class: 'mb-chat' }, loadingEl());
       log._empty = empty('shield', t('online.teamEmpty'));

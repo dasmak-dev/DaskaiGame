@@ -234,3 +234,36 @@ button.wt-li { cursor: pointer; }
 .wt-rules { border-left: 1px solid var(--wt-line) !important; }
 .wt .wt-pips { background: var(--wt-well) !important; padding: 3px !important; border-radius: 8px !important; border: 0 !important; }
 :root[data-theme="light"] .wt-pips button:not(.on) { background: rgba(255,255,255,.6) !important; color: #7a5a30 !important; }
+
+/* ---------- v5.49: festival de temporada ---------- */
+.fest-card { position: relative; overflow: hidden; padding: 14px 16px 14px; border-radius: 14px; color: #e0f2fe;
+  background: radial-gradient(ellipse at 20% 0%, rgba(186,230,253,.35), transparent 55%), radial-gradient(ellipse at 90% 100%, rgba(56,189,248,.18), transparent 60%), linear-gradient(170deg, #12324f, #0b1a2c 70%);
+  border: 1px solid rgba(186,230,253,.35); box-shadow: 0 14px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12); }
+.fest-snow { position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(1.5px 1.5px at 10% 20%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 30% 70%, #fff 50%, transparent 51%), radial-gradient(2px 2px at 55% 35%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 75% 15%, #fff 50%, transparent 51%), radial-gradient(1.5px 1.5px at 88% 60%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 45% 90%, #fff 50%, transparent 51%);
+  background-size: 160px 160px; animation: fest-fall 9s linear infinite; }
+@keyframes fest-fall { to { background-position: 20px 160px; } }
+@media (prefers-reduced-motion: reduce) { .fest-snow { animation: none; } }
+.fest-card > * { position: relative; }
+.fest-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.fest-kick { display: inline-flex; align-items: center; gap: 5px; font: 800 10px system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #7dd3fc; }
+.fest-left { display: inline-flex; align-items: center; gap: 4px; font: 700 11px system-ui, sans-serif; color: rgba(224,242,254,.75); padding: 2px 8px; border-radius: 999px; background: rgba(125,211,252,.12); }
+.fest-title { font: 900 22px/1.15 Georgia, serif; color: #f0f9ff; text-shadow: 0 2px 10px rgba(56,189,248,.35); margin-top: 4px; }
+.fest-sub { font: 12px/1.4 system-ui, sans-serif; color: rgba(224,242,254,.72); margin-top: 2px; }
+.fest-mons { display: flex; justify-content: center; gap: 10px; margin: 4px 0 0; min-height: 84px; }
+.fest-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 10px; font: 12px system-ui, sans-serif; }
+.fest-rw { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.fest-rw small { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: rgba(224,242,254,.6); }
+.fest-r { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 6px; background: rgba(125,211,252,.14); font-weight: 800; color: #e0f2fe; }
+.fest-r .icon { color: #7dd3fc; }
+.fest-done { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; color: #86efac; }
+.fest-go { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px; border: 0; border-radius: 9px; cursor: pointer;
+  background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; font: 800 13px system-ui, sans-serif; letter-spacing: .02em; box-shadow: 0 4px 14px rgba(2,132,199,.4); }
+.fest-go:hover { filter: brightness(1.08); }
+.chip.fest-chip { background: rgba(56,189,248,.16); border-color: rgba(125,211,252,.45); color: #bae6fd; }
+.xs-mods .fest { color: #7dd3fc; }
+.fest-prize { display: flex; align-items: center; gap: 10px; margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: rgba(56,189,248,.12); border: 1px solid rgba(125,211,252,.4); color: #e0f2fe; }
+.fest-prize > svg { color: #7dd3fc; flex: none; }
+.fest-prize small { display: block; opacity: .8; }
+:root[data-theme="light"] .fest-prize { color: #0c4a6e; background: rgba(56,189,248,.12); }

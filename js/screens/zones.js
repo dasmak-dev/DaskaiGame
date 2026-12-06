@@ -252,6 +252,32 @@
           h('button', { class: 'wt-link', type: 'button', disabled: !free || !ok, tip: free ? t('zones.freeDesc') : t('zones.freeLocked'), onClick: () => DK.play.start(z.id) }, DK.icon(free ? 'swords' : 'lock', 13), t('zones.free')))));
   }
 
+  /** v5.49: festival de temporada (sólo en sus fechas): tarjeta helada con tres de sus daskai y el premio. */
+  function festCard(params) {
+    const F = DK.festival, a = F && F.active();
+    if (!a || !F.unlocked()) return null;
+    const def = a.def, R = F.rec(a.id), rw = def.reward, k = 'fest.' + def.id + '.';
+    const go = () => {
+      if (!DK.party.aliveActive().length) { DK.ui.toast(t('weekly.noTeam'), { icon: 'alert', kind: 'bad' }); return; }
+      if (!F.start(params.pack || {})) return;
+      params.pack = {}; DK.audio.sfx('select'); DK.router.reset('expedition');
+    };
+    const pool = F.pool(a.id).slice(0, 3);
+    return h('section', { class: 'fest-card fest-' + def.id },
+      h('div', { class: 'fest-snow', 'aria-hidden': 'true' }),
+      h('div', { class: 'fest-top' }, h('span', { class: 'fest-kick' }, DK.icon(def.icon, 13), t('fest.kick')), h('span', { class: 'fest-left' }, DK.icon('clock', 12), t('fest.daysLeft', { n: F.daysLeft() }))),
+      h('div', { class: 'fest-title' }, t(k + 'name')),
+      h('div', { class: 'fest-sub' }, t(k + 'sub', { n: DK.weekly.teamLevel() })),
+      h('div', { class: 'fest-mons' }, pool.map((p, i) => V.sprite(p.species, { size: 84, look: { s: (0x51ab0 + i * 7919) * 256 + 0xac, ev: def.look }, cls: 'float d' + i }))),
+      h('div', { class: 'fest-foot' },
+        R.rewarded ? h('span', { class: 'fest-done' }, DK.icon('check', 13), t('fest.rewarded', { n: R.wins || 1 }))
+          : h('div', { class: 'fest-rw' }, h('small', null, t('wt.reward')),
+            h('span', { class: 'fest-r' }, DK.icon('emblem', 13), '×' + rw.emblems), h('span', { class: 'fest-r' }, DK.icon('coin', 13), rw.coins.toLocaleString(DK.i18n.lang)),
+            rw.runeTier && DK.runes.enabled() ? h('span', { class: 'fest-r' }, DK.icon('rune', 13), t('wt.runeN', { n: ROMAN[rw.runeTier - 1] })) : null,
+            h('span', { class: 'fest-r', tip: t(k + 'decoTip') }, DK.icon('sparkles', 13), t(k + 'deco')))),
+      h('button', { class: 'fest-go', type: 'button', onClick: go }, DK.icon('play', 14), t('fest.go')));
+  }
+
   /** Contrato semanal (el desafío): un pergamino. */
   function contractCard(params) {
     if (!DK.weekly.unlocked()) return null;
@@ -468,7 +494,7 @@
     const go = () => { if (!ok) return; E.start(params.pack); params.pack = {}; DK.audio.sfx('select'); DK.router.reset('expedition'); };
     if (offEnter) offEnter(); offEnter = DK.keys.on('Enter', go); // (sólo uno, aunque se redibuje)
     return h('div', { class: 'wt bt-prep' },
-      h('div', { class: 'wt-left' }, destCard(n, pv, refresh), contractCard(params)),
+      h('div', { class: 'wt-left' }, destCard(n, pv, refresh), festCard(params), contractCard(params)),
       h('div', { class: 'wt-right' }, runesRow(refresh), rulesBox(refresh), formationBox(refresh), bagBox(params, refresh), launchBar(n, pv, params, go, ok)));
   }
 

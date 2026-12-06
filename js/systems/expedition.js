@@ -440,13 +440,13 @@
     nextStart() {
       let n = st().nextExpedition;
       // Por defecto empieza en la zona recomendada para tu equipo (se puede cambiar en el mapa del mundo: setStart)
-      if (!n || !(DK.world.isUnlocked(n.zone) || (n.weekly && D.zones[n.zone]))) { /* v5.40: el desafío semanal puede ser en una zona aún cerrada */ const rec = DK.world.recommended(); const zone = rec ? rec.id : this.pickZone(1); const kind = (n && n.kind) || this.pickKind(); n = st().nextExpedition = { zone, kind, seed: `${zone}-${Date.now()}`, size: this.pickSize(Math.random, kind), mod: this.pickMod() }; DK.store.save(); }
+      if (!n || !(DK.world.isUnlocked(n.zone) || ((n.weekly || n.festival) && D.zones[n.zone]))) { /* v5.40: el desafío semanal puede ser en una zona aún cerrada */ const rec = DK.world.recommended(); const zone = rec ? rec.id : this.pickZone(1); const kind = (n && n.kind) || this.pickKind(); n = st().nextExpedition = { zone, kind, seed: `${zone}-${Date.now()}`, size: this.pickSize(Math.random, kind), mod: this.pickMod() }; DK.store.save(); }
       // El tipo sale al azar (y no cambia hasta que salgas); partidas antiguas: se sortea ahora
       if (!n.kind || !cfg().kinds[n.kind]) { n.kind = this.pickKind(); n.size = this.pickSize(Math.random, n.kind); DK.store.save(); }
       if (!n.size) { n.size = this.pickSize(); DK.store.save(); } // vistas previas guardadas antes de los tamaños
       if (n.mod === undefined) { n.mod = this.pickMod(); DK.store.save(); }
       // v5.0: con la Corrupción desbloqueada siempre se sale, como mínimo, con el nivel I (ya no hay «sin corrupción»)
-      if (DK.corruption && !n.weekly && DK.corruption.max() > 0 && !(n.corruption > 0) && !DK.averno.isZone(n.zone)) { n.corruption = 1; DK.store.save(); }
+      if (DK.corruption && !n.weekly && !n.festival && DK.corruption.max() > 0 && !(n.corruption > 0) && !DK.averno.isZone(n.zone)) { n.corruption = 1; DK.store.save(); }
       // v5.31: el Averno: su tipo y tamaño, sin corrupción ni pesadilla, y sólo runas de bonificación
       if (DK.averno.isZone(n.zone)) {
         if (n.kind !== 'averno' || n.size !== 'averno' || n.corruption || n.nightmare) { n.kind = 'averno'; n.size = 'averno'; n.corruption = 0; n.nightmare = null; DK.store.save(); }
@@ -1042,15 +1042,18 @@
       // v5.16: 2 de base, +1/+2/+3 con la mejora «Ojo de reclutador» (máx. 5) y +1 en las expediciones de captura
       const C = DK.config.expedition, n = Math.min(C.recruitChoicesMax, C.recruitChoices + DK.camp.value('eleccion')) + (this.kindDef().recruit || 0);
       const species = [];
+      const fest = e.festival && DK.festival ? DK.festival.def(e.festival) : null, pool = fest && DK.festival.pool(e.festival).length ? DK.festival.pool(e.festival) : zone.enemies; // v5.49
       for (let i = 0; i < 20 && species.length < n; i++) {
-        const sp = U.weighted(zone.enemies).species;
+        const sp = U.weighted(pool).species;
         if (!species.includes(sp) || i > 12) species.push(sp);
       }
-      const lv = U.clamp(zone.levels[0] + node.row, zone.levels[0], zone.levels[1]) + DK.camp.value('reclutador') + this.levelBonus();
+      let lv = U.clamp(zone.levels[0] + node.row, zone.levels[0], zone.levels[1]) + DK.camp.value('reclutador') + this.levelBonus();
+      if (fest) lv = Math.max(1, (e.weeklyLv || DK.weekly.teamLevel()) - 3 + Math.min(4, node.row >> 1)) + DK.camp.value('reclutador'); // v5.49: en el festival, al nivel de tu equipo
       return species.map((sp) => {
         // Variocolor: más probable que en combate (y aún más en una expedición de captura)
         const shiny = U.chance(cfg().recruitShinyChance + (this.kindDef().shiny || 0) + DK.endgame.shiny(sp) + DK.runes.bonus('shiny'));
         const d = DK.daskai.create(sp, U.clamp(lv + U.rand(-1, 1), 1, DK.config.maxLevel), { wild: true, shiny, dual: U.chance(DK.config.dual.recruit) });
+        if (fest) { DK.looks.of(d); d.look = Object.assign({}, d.look, { ev: fest.look }); } // (con el adorno del festival)
         DK.daskai.fullHeal(d);
         return d;
       });
@@ -1153,6 +1156,8 @@
         emblems: e.log.emblems || 0, timeline: (e.log.timeline || []).slice(), secrets: (e.log.secrets || []).slice(), shortcuts: e.log.shortcuts || 0, runes: (e.log.runes || []).slice(), runesUsed: (e.runesUsed || []).slice(),
         // Desafío semanal: puntos, récord y premio (DK.weekly)
         weekly: e.weekly && DK.weekly ? DK.weekly.record(e, outcome) : null,
+        // v5.49: festival de temporada (DK.festival): premio la primera vez que se vence a su jefe
+        festival: e.festival && DK.festival ? DK.festival.record(e, outcome) : null,
         // v5.9: el equipo (nivel al salir → al volver) y los rivales a los que te enfrentaste
         team: this.teamSnap(e), foes: (e.log.foes || []).slice(0, 80),
       }, extra);

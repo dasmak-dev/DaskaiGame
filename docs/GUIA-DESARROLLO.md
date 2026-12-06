@@ -357,6 +357,68 @@ Se carga la última y sólo sobrescribe: paleta (piedra oscura, bronce, oro `--g
 - **Expedición:** al entrar en el mapa, el equipo, la mochila o un combate durante una expedición, `#zone-backdrop` (creado en `screens/expedition.js` con `screen:enter`) pinta detrás de todo la escena de la zona actual, oscurecida; `body.in-exp`.
 - **Combate:** la arena usa la escena de la zona (`components/scenes.js`, ahora con árboles muertos, ruinas, tumbas, cristales o tentáculos según la zona) y los **jefes tienen su propio fondo**: `DK.scenes.bossScene(zona, secreto)` → `boss_<escena>` (menhires bajo luna roja, bosque muerto, naufragio con tormenta, bosque de cristales, forja de lava, santuario con estatua, fauces del abismo, ruinas entre rayos) y `boss_secret` (cripta) para los jefes ocultos.
 
+### Cambios de la v5.49.0 — sin conexión, Supabase despierto, Estado y Equilibrio en el panel, festival de invierno
+
+- **Ya existía (no se ha tocado):**
+  - sucesos de expedición con elecciones (`data/events.js`, 43 sucesos);
+  - fases de los jefes (`boss.phases` en `data/zones.json`, `battle.bossPhases/checkPhase/enterPhase`: escudo, regeneración, furia y frenesí).
+- **Sin conexión** (`online.js`, `components/netStatus.js`, `css/community.css`):
+  - Cuando el servidor no contesta, `DK.online.net(false)` marca `down` y espera cada vez más antes de volver a intentarlo: 15 s, 30 s, 1 min… hasta 5 min.
+  - Mientras espera, `call()` falla al momento, sin red, y `pollInbox` no hace nada.
+  - Sale una pastilla bajo el HUD («Sin conexión con el servidor · nuevo intento en…» y «Reintentar»).
+  - El buzón y la comunidad del HUD se atenúan y llevan una nube tachada (icono `cloudOff`).
+  - Al volver la conexión hay un aviso y se reenvía lo pendiente (`retryPending`).
+  - Los mensajes de error de los paneles online usan `DK.online.errText()`, que es más claro si no hay conexión.
+- **Supabase despierto:**
+  - `.github/workflows/keepalive.yml` llama cada 3 días a `dk_ping` y lee la URL y la clave de `config.js`.
+  - SQL nuevo: `dk_meta`, `dk_ping`, `admin_status` (docs/ONLINE-SUPABASE.md §12).
+- **Panel de admin:**
+  - Pestaña **Estado**, con comprobaciones en verde, ámbar o rojo:
+    - servidor y latencia;
+    - versión del SQL;
+    - llamadas de GitHub;
+    - jugadores y versiones del juego;
+    - estadísticas;
+    - tamaño de la base de datos;
+    - `pg_cron`;
+    - informe semanal y correo.
+  - El Resumen muestra arriba una línea de estado.
+  - Sin conexión al abrir el panel, sale una pantalla que explica lo del proyecto pausado y **no** cierra la sesión.
+  - Pestaña **Equilibrio**: con las estadísticas anónimas calcula qué parte se gana en cada zona, jefe, runa, nivel de corrupción, tipo de expedición y tamaño de mapa. Da avisos automáticos cuando hay al menos N casos (elegible: 10, 20, 50 o 100):
+    - zonas con menos del 25 % o más del 92 % de expediciones terminadas;
+    - jefes con menos del 35 % o más del 95 % de victorias;
+    - runas a 15 puntos o más de la media;
+    - un nivel de corrupción que se gana más que el anterior;
+    - un piso con el 35 % o más de las derrotas de su zona.
+- **Festival de invierno** (`systems/festival.js`): del 1 de diciembre al 7 de enero, todos los años.
+  - Tarjeta helada en Zonas de batalla (`festCard`), encima del contrato semanal, y aviso al cargar la partida una vez por edición.
+  - Funciona como el desafío semanal: zona Glaciar aunque esté cerrada, rivales al nivel del equipo, sin corrupción ni runas.
+  - Los rivales y los reclutas salen de su propia lista y llevan `look.ev = 'invierno'`. Ese adorno sustituye al accesorio y se ve en todas las etapas: gorro (`santa`), astas (`reindeer`) o bufanda (`wscarf`), en `looks.js → FEST_POOL`.
+  - El jefe es el «Rey de la Ventisca», con fases propias (escudo, regeneración y furia).
+  - La primera victoria del año da 4 emblemas, 1.500 monedas, una runa II y el adorno para el líder.
+  - Estado: `state.festivals['invierno-2026']`.
+  - Para otro festival: una entrada en `DEFS` y sus textos en `fest.<id>`.
+- **Arreglo:** vencer al jefe del desafío semanal (o del festival) en una zona aún cerrada contaba como jefe de esa zona y abría la siguiente. Ahora no cuenta.
+- La telemetría suma `festival` (festival:final).
+
+### Cambios de la v5.48.2 — revisión del online
+
+- **Diagnóstico (6-dic-2026):** la dirección del proyecto de Supabase (`jignfkkbcbbsmxhaomix.supabase.co`) no existe en el DNS (NXDOMAIN). Ninguna función online funciona, porque no hay servidor al que llamar:
+  - tablas;
+  - perfil;
+  - amigos, buzón, chat y clanes;
+  - duelos;
+  - nube;
+  - estadísticas;
+  - informes.
+
+  Lo normal es que el proyecto esté **pausado** (los gratuitos se pausan tras una semana sin uso). Se reactiva desde el panel de Supabase con «Restore project». Si ya no está, hay que crear otro proyecto, ejecutar el SQL de `docs/ONLINE-SUPABASE.md` y cambiar `DK.config.online`.
+- **Service worker** (`sw.js`): ya no toca las peticiones a otros dominios (Supabase, fuentes). Antes, si una petición GET a Supabase fallaba, devolvía `index.html` con un 200, y el juego recibía una página en vez de un error. `index.html` sólo sirve ahora de respaldo al navegar sin conexión. Con cualquier otro fallo se devuelve `Response.error()`.
+- **Reintentos** (`online.js → retryPending`): si no se puede enviar un récord por falta de conexión, ya no se pierde.
+  - El del Averno se queda en `me.pending`.
+  - Los de las otras tablas se quedan en `me.retryScores`, el mejor de cada tabla y periodo.
+  - Se reenvían en cuanto `dk_poll` vuelve a contestar.
+
 ### Cambios de la v5.48.1 — pie del menú principal más discreto
 
 - **Menú principal** (`screens/mainMenu.js → footer()`, estilos `.mm-*` al final de `css/screens.css`): las opciones del menú `'main'` (Ajustes, Recuperar de la nube, Ayuda, Salir y las que añadan otros módulos con `DK.menus.add('main', …)`) ya no son botones grandes que se partían en dos filas.

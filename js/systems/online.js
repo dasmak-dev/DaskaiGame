@@ -22,13 +22,18 @@
   const secret = () => { const a = new Uint8Array(24); crypto.getRandomValues(a); return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join(''); };
 
   async function call(path, { method = 'GET', body = null } = {}) {
+    const N = DK.online;
+    // v5.49: sin conexión no se insiste en cada llamada: se espera (cada vez más) y sólo entonces se vuelve a probar
+    if (N.down && Date.now() < N.retryAt) throw new Error('offline');
     const c = cfg(), ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
     try {
-      const res = await (DK.online.fetch || fetch)(c.supabaseUrl.replace(/\/+$/, '').replace(/\/rest\/v1$/, '') + '/rest/v1/' + path, {
+      let res;
+      try { res = await (N.fetch || fetch)(c.supabaseUrl.replace(/\/+$/, '').replace(/\/rest\/v1$/, '') + '/rest/v1/' + path, {
         method, signal: ctl.signal, body: body ? JSON.stringify(body) : null,
         // v5.33.1: las claves nuevas (sb_publishable_…) van sólo en «apikey»; las antiguas «anon» (JWT), también como Bearer
         headers: Object.assign({ apikey: c.supabaseKey, 'Content-Type': 'application/json', Accept: 'application/json' }, /^sb_/.test(c.supabaseKey) ? {} : { Authorization: 'Bearer ' + c.supabaseKey }),
-      });
+      }); } catch (e) { N.net(false); throw e; } // (sin red, servidor caído o pausado: el navegador no llega a contestar)
+      N.net(true); // (ha contestado, aunque sea con un error: hay conexión)
       if (!res.ok) throw new Error('http ' + res.status);
       return await res.json();
     } finally { clearTimeout(to); }
@@ -60,6 +65,23 @@
 
   DK.online = {
     fetch: null, // (las pruebas ponen aquí un fetch falso)
+
+    /* ---------- v5.49: estado de la conexión ---------- */
+    down: false, retryAt: 0, fails: 0, downSince: 0,
+    /** Apunta si el servidor ha contestado (ok = true) o no; avisa con 'online:status' al cambiar. */
+    net(ok) {
+      const was = this.down;
+      if (ok) { this.fails = 0; this.retryAt = 0; this.down = false; }
+      else { this.fails++; this.down = true; if (!was) this.downSince = Date.now(); this.retryAt = Date.now() + Math.min(300000, 15000 * Math.pow(2, Math.min(5, this.fails - 1))); }
+      if (was !== this.down) { DK.emit('online:status', { down: this.down }); if (!this.down) setTimeout(() => this.pollInbox(true), 50); }
+      else if (!ok) DK.emit('online:status', { down: true });
+    },
+    /** Segundos hasta el siguiente intento (0 si hay conexión). */
+    retryIn() { return this.down ? Math.max(0, Math.ceil((this.retryAt - Date.now()) / 1000)) : 0; },
+    /** Probar ya (botón «Reintentar»). */
+    retryNow() { this.retryAt = 0; this._polling = false; return this.pollInbox(true); },
+    /** Texto para un error: más claro si es que no hay conexión con el servidor. */
+    errText(key = 'online.error') { return this.down ? DK.t('net.downLong') : DK.t(key); },
     /** v5.37: llamada a una función de la base de datos (la usa el intercambio por relé) */
     rpc(name, body) { return call('rpc/' + name, { method: 'POST', body: body || {} }); },
     get(path) { return call(path); },
@@ -155,7 +177,11 @@
       try {
         await this.saveProfile();
         return await this.rpc('submit_score', { p_id: me.id, p_secret: me.secret, p_board: board, p_value: value | 0, p_build: build || null, p_playtime: (st().stats && st().stats.playTime) | 0 });
-      } catch (e) { return 'error'; }
+      } catch (e) { // v5.48.2: sin conexión se guarda (el mejor de cada tabla) y se reintenta cuando vuelve
+        me.retryScores = me.retryScores || {}; const k = board + ':' + this.periodOf(board), o = me.retryScores[k];
+        if (!o || value > o.v) me.retryScores[k] = { v: value, b: build || null };
+        DK.store.save(); return 'error';
+      }
     },
     /** Una tabla (por defecto, la de este periodo). */
     async scoreBoard(board, limit = 50, period = this.periodOf(board)) {
@@ -190,6 +216,21 @@
         for (const [k, o] of Object.entries(ps)) { const [b, per] = k.split(':'); if (+per === this.periodOf(b)) await this.submitScore(b, o.v, o.b); }
       } else { delete me.pending; delete me.pendingScores; DK.store.save(); }
       return out;
+    },
+    /**
+     * v5.48.2: reenvía lo que no se pudo enviar por falta de conexión (el récord del Averno y los de las demás
+     * tablas). Lo llama la comprobación rápida en cuanto el servidor vuelve a contestar.
+     */
+    async retryPending() {
+      const me = this.me();
+      if (!this.ready() || this._retrying || !me || !(me.pending || (me.retryScores && Object.keys(me.retryScores).length))) return;
+      this._retrying = true;
+      try {
+        if (me.pending && me.pending.season !== seasonNow()) { delete me.pending; DK.store.save(); }
+        if (me.pending) { const p = me.pending; await this.submitAverno({ floors: p.p_floors, maps: p.p_maps, level: p.p_level, team: p.p_team, relics: p.p_relics }); }
+        const rs = me.retryScores || {}; delete me.retryScores; DK.store.save();
+        for (const [k, o] of Object.entries(rs)) { const [b, per] = k.split(':'); if (+per === this.periodOf(b)) await this.submitScore(b, o.v, o.b); }
+      } finally { this._retrying = false; }
     },
     /** ¿Hay que preguntar si publicar? (configurado, sin decidir y con algo que enviar) */
     shouldAsk() { const me = this.enabled() ? this.me() : null; return !!(me && me.publish === null && !me.tainted && ((me.pending && me.pending.season === seasonNow()) || (me.pendingScores && Object.keys(me.pendingScores).length))); },
@@ -297,6 +338,7 @@
      */
     async pollInbox(force = false) {
       if (!this.enabled() || !st() || this._polling) return this.unread;
+      if (this.down && Date.now() < this.retryAt) return this.unread; // v5.49: se espera al siguiente intento
       const me = this.me();
       this._polling = true;
       try {
@@ -314,6 +356,7 @@
         if (force || P.news !== prev.news) this._newsN = P.news > (me.newsSeen || 0) ? (await this.news()).filter((x) => +x.id > (me.newsSeen || 0)).length : 0;
         this.recount();
         if (JSON.stringify(P) !== JSON.stringify(prev)) DK.emit('online:change', { P, prev });
+        this.retryPending().catch(() => null); // v5.48.2: el servidor contesta: se envía lo que quedó pendiente
         return this.unread;
       } catch (e) { return this.unread; } finally { this._polling = false; }
     },

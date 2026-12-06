@@ -51,6 +51,7 @@
     (L.runesUsed || []).forEach((id) => { let b = String(id); try { b = DK.runes.parse(id).base; } catch (er) { /* */ } T.add('rune', b + ':' + res); });
     if (L.corruption) T.add('corr', 'c' + L.corruption + ':' + res);
     if (L.nightmare) T.add('nightmare', res);
+    if (L.festival && L.festival.festival) T.add('festival', L.festival.festival + ':' + res); // v5.49
     (L.fallen || []).forEach((f) => T.add('fallen', L.zone + ':' + lvBucket(f.level)));
   });
   DK.on('battle:end', (e) => { if (e && e.boss) T.add('boss', e.zone + ':' + (e.outcome === 'won' ? 'won' : e.outcome)); });

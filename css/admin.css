@@ -217,3 +217,23 @@ body.adm-body {
   .an::-webkit-scrollbar { display: none; }
   .adm-body .an-i { justify-content: center; min-width: 74px; }
 }
+
+/* v5.49: Estado y Equilibrio */
+.ast-list { display: flex; flex-direction: column; gap: 2px; }
+.adm-body .ast-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 4px; border-bottom: 1px solid var(--a-line); }
+.adm-body .ast-row:last-child { border-bottom: 0; }
+.adm-body .ast-row b { font-weight: 700; }
+.adm-body .ast-dot { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; margin-top: 1px; }
+.ast-row.ok .ast-dot { background: rgba(52,211,153,.14); color: #6ee7b7; }
+.ast-row.info .ast-dot { background: rgba(96,165,250,.14); color: #93c5fd; }
+.ast-row.warn .ast-dot { background: rgba(245,176,66,.16); color: #fcd34d; }
+.ast-row.bad .ast-dot { background: rgba(239,68,68,.18); color: #fca5a5; }
+.adm-body .ast-sum { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--a-line); background: var(--a-panel); color: var(--a-text); }
+.adm-body .ast-sum:hover { text-decoration: none; border-color: rgba(245,176,66,.5); }
+.ast-sum.ok > svg { color: #6ee7b7; } .ast-sum.warn > svg { color: #fcd34d; } .ast-sum.bad > svg { color: #fca5a5; }
+.ast-sum.warn { border-color: rgba(245,176,66,.45); } .ast-sum.bad { border-color: rgba(239,68,68,.5); }
+.abal-bar { position: relative; min-width: 120px; height: 18px; border-radius: 6px; background: rgba(255,255,255,.06); overflow: hidden; }
+.abal-bar i { position: absolute; inset: 0 auto 0 0; background: rgba(148,163,184,.35); border-radius: 6px; }
+.abal-bar.ok i { background: rgba(52,211,153,.35); } .abal-bar.warn i { background: rgba(245,176,66,.4); } .abal-bar.bad i { background: rgba(239,68,68,.45); }
+.abal-bar span { position: relative; padding-left: 8px; font-size: .75rem; line-height: 18px; font-variant-numeric: tabular-nums; }
+.adm-body tr.muted td { opacity: .55; }
